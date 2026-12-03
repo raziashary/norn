@@ -2169,18 +2169,18 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P06-T07 — Declare G5 G6 G7 capability and eligibility
 
-- [ ] **P06-T07**
-- **State:** PLANNED.
-- **Files:** `benchmark/adapters/graph_arms.py`, `tests/test_graph_arm_contracts.py`.
+- [x] **P06-T07**
+- **State:** DONE.
+- **Files:** `benchmark/adapters/graph_arms.py`, `tests/test_graph_arm_contracts.py`, `benchmark/runs/graph_pilot.py`.
 - **Depends:** P06-T06.
 - **Source:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode; [design](#graph-algorithms).
-- **Change:** Wire G5 (T0 dense-seed channel plus PPR) and G6 (graph/exact seeds only); G7 stays disabled and returns FEATURE_NOT_SUPPORTED with no recurrent module created (ADR-0029 P06-Q6); the shared-binding interaction R10 is not part of P06; unsupported remains explicit.
+- **Change:** Wire G5 (T0 dense-seed channel plus PPR) and G6 (graph/exact seeds only); G7 stays disabled and returns FEATURE_NOT_SUPPORTED with no recurrent module created (ADR-0029 P06-Q6); the shared-binding interaction R10 is not part of P06; unsupported remains explicit. **Scope as built (3 December 2026):** owner answers (question tool, 22 November 2026): G5 is a dense-only seed (the T0 channel) and G6 an exact-only seed, both walked by the frozen G3 PPR and fused with G0's pool by the conventional RRF rule, so the seed channels are the only difference from G3; `graph_arms.py` is the ledger of G0 to G7 (status, seed channels, walk, reason) and the one walk dispatch, and the T21 pilot runner now calls it instead of a private copy.
 - **Consumer:** Runner and next phase consume genuine supported arm matrix.
 - **Positive proof:** G5 uses the real T0 dense channel and G6 the intended exact/graph channels; G7 disabled returns FEATURE_NOT_SUPPORTED.
 - **Negative proof:** Missing binding cannot silently substitute G5; HNSW/BFS cannot masquerade as learned attractor.
 - **Gate:** G-DIFFUSION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_arm_contracts.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P06-016: the arm ledger and dispatch in `benchmark/adapters/graph_arms.py`, 6 tests in `tests/test_graph_arm_contracts.py` (including a real dense-encoder proof for G5) and the mutation results in the entry.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p06-t08"></a>

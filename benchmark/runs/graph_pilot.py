@@ -29,6 +29,7 @@ from typing import Any
 from benchmark.adapters.baseline import host, interpret
 from benchmark.adapters.common import candidate, validate_result
 from benchmark.adapters.contracts import PublicInput, Result
+from benchmark.adapters.graph_arms import walk
 from benchmark.fixtures.multihop import FAMILIES, PRIMARY, MultiHopCase
 from benchmark.fixtures.noisy_render import STRATUM, label_of, require_labelled
 from benchmark.fixtures.partitions import authorize_partition
@@ -51,10 +52,9 @@ from norn.contracts.identity import canonical, digest
 from norn.embedding.assets import METHODS, MODELS
 from norn.extraction.relations import REVISIONS, TRACK_READBACK, TRACK_TEXT, extract_relations
 from norn.graph.adjacency import build_graph
-from norn.graph.bfs import Limits, bfs, path_candidates
-from norn.graph.heat import HeatLimits, heat
-from norn.graph.paths import damped_paths
-from norn.graph.ppr import PprLimits, activation_candidates, ppr
+from norn.graph.bfs import Limits
+from norn.graph.heat import HeatLimits
+from norn.graph.ppr import PprLimits
 from norn.graph.seeds import CONVENTIONAL, Seed
 from norn.integration.engine import Engine
 from norn.projection import local
@@ -181,39 +181,10 @@ def merge(pool: tuple[Hit, ...], graph: tuple[Hit, ...], limit: int) -> tuple[Hi
 def walk_arms(
     registry: Any, graph: Any, seed: Seed, checkpoint: Callable[[], None]
 ) -> dict[str, dict[str, Any]]:
-    """G1 to G4 on one graph: the proposed stored sources, in rank order, with the walk's cost."""
-    arms: dict[str, dict[str, Any]] = {}
-    for name in GRAPH_ARMS:
-        tick = time.perf_counter_ns()
-        if name == "G1":
-            run: Any = bfs(graph, seed, checkpoint=checkpoint)
-            found: Sequence[Any] = path_candidates(registry, graph, run)
-            nodes = len(run.steps)
-        elif name == "G2":
-            run = damped_paths(graph, seed, checkpoint=checkpoint)
-            found = path_candidates(registry, graph, run)
-            nodes = len(run.steps)
-        elif name == "G3":
-            run = ppr(graph, seed, checkpoint=checkpoint)
-            found = activation_candidates(registry, graph, run)
-            nodes = len(run.entries)
-        else:
-            run = heat(graph, seed, checkpoint=checkpoint)
-            found = activation_candidates(registry, graph, run)
-            nodes = len(run.entries)
-        arms[name] = {
-            "sources": [c.source_id for c in found],
-            "cost": {
-                "graph_ns": time.perf_counter_ns() - tick,
-                "nodes": nodes,
-                "edges": len(run.edges),
-                "counters": dict(run.counters),
-                "flags": list(run.flags),
-                "unlinked": len(run.unlinked),
-                "walk_digest": run.digest(),
-            },
-        }
-    return arms
+    """G1 to G4 on one graph: the proposed stored sources, in rank order, with the walk's cost.
+
+    The dispatch is the arm ledger's (``benchmark.adapters.graph_arms``), shared with G5 and G6."""
+    return {name: walk(name, registry, graph, seed, checkpoint) for name in GRAPH_ARMS}
 
 
 def seed_record(seed: Seed) -> dict[str, Any]:

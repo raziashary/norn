@@ -430,8 +430,9 @@ def self_test(root: Path) -> int:
             shutil.copytree(root.parent / "vision", copied.parent / "vision")
             if (root.parent / "README.md").is_file():
                 shutil.copy2(root.parent / "README.md", copied.parent / "README.md")
-            if (root.parent.parent / "AGENTS.md").is_file():
-                shutil.copy2(root.parent.parent / "AGENTS.md", copied.parent.parent / "AGENTS.md")
+            for name in ("AGENTS.md", "README.md"):
+                if (root.parent.parent / name).is_file():
+                    shutil.copy2(root.parent.parent / name, copied.parent.parent / name)
             for directory in ("src", "benchmark", "tests"):
                 source = root.parent.parent / directory
                 if source.is_dir():

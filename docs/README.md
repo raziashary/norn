@@ -1,8 +1,29 @@
 # Norn documentation
 
-- [Project instructions](../AGENTS.md): one Norn workflow and setup/model policy.
-- [Research vision](vision/subcortical_memory_blueprint.md): the neuroscience-inspired hypotheses and experimental scope.
-- [Development suite](development/README.md): implementation planning, contracts, algorithms, task register, gates, decisions, and evidence.
-- [Master development plan](development/MASTER_DEV_PLAN.md): the detailed technical starting point.
+Start with the [root README](../README.md) for what Norn is, how to run it and where the work stands.
 
-P01 local canonical runtime and P02 synthetic harness are verified (development/EVIDENCE_LOG E-P01-003/E-P02-003). P03 conventional retrieval is verified locally:540 development pairs, installed source/native controls and resolved independent review (E-P03-003; [baseline report](development/evidence/baselines.md)). The exploratory scientific outcome is INCONCLUSIVE. P04 is complete9/9 under approved ADR-0020/0021, with158 passing tests,4,140conditions, installed105-file parity/all7 binding consumers/native/guard proof and resolved end review ([binding evidence](development/evidence/binding.md); E-P04-005). Its scientific result is INCONCLUSIVE; P05+ remain planned. These controls do not imply memory efficacy or measured superiority.
+## Index
+
+| Document | What it is |
+|---|---|
+| [Project instructions](../AGENTS.md) | The one Norn workflow: authority order, evidence and validation rules, Groq and secrets policy, reviewer and live-resource boundaries, closeout and version control |
+| [Research blueprint](vision/subcortical_memory_blueprint.md) | The neuroscience-inspired hypotheses, invariants I1 to I10 and experimental scope; it owns intended outcomes |
+| [Development suite](development/README.md) | How the planning documents fit together and how to validate them |
+| [Master development plan](development/MASTER_DEV_PLAN.md) | The detailed design (contracts, schema, algorithms, flows) and the atomic task register that owns task state |
+| [Current progress](development/PROGRESS.md) | The checkpoint, the derived phase register and the ordered next steps; read this to resume |
+| [Evidence log](development/EVIDENCE_LOG.md) | Exact commands, results, review receipts and the limits of each claim |
+| [Decision log](development/ADR_LOG.md) | Decisions, alternatives and the owner's recorded answers |
+| [Risks and open questions](development/RISKS_AND_OPEN_QUESTIONS.md) | Unresolved choices and known failure mechanisms with owners |
+| [Readiness matrix](development/READINESS_MATRIX.md) | What can actually be used today, with explicit limits |
+
+## Where the work stands
+
+The status owner is [PROGRESS.md](development/PROGRESS.md), and this page does not repeat it. In short:
+phases P00 to P05 are complete (local canonical runtime, synthetic harness, conventional retrieval
+baselines, functional views and binding, loss and separation), with exploratory outcomes that are
+inconclusive or null and no efficacy claim. P06 (typed graph activation) is in progress: its substrate
+and an exploratory G0 to G4 pilot are done and its second stage is under way. P07 to P13 are planned.
+
+Execution evidence for any claim sits in the [evidence log](development/EVIDENCE_LOG.md) and the
+reports under [development/evidence/](development/evidence/). These controls do not imply memory
+efficacy or measured superiority.
