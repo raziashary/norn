@@ -2280,9 +2280,9 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Blueprint stage:** Stage 3.
 - **Design:** [technical contract](#optional-mechanisms).
 - **Source headings:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators.
-- **Entry:** P06-T12; reconstruction requires justified code or separate exploratory approval.
+- **Entry:** P06-T12 (DONE); reconstruction requires justified code or separate exploratory approval: T0 is the justified code and ADR-0030 is read as the exploratory approval, decided in ADR-0032 (delegated, owner may override); plan and frozen margins in [p07_plan](evidence/p07_plan.md).
 - **Exit:** CDZ-A retained control, B/C eligibility/fidelity/cost and S0-S2 matched evidence recorded; no generated fact or biological measurement claim.
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 
 <a id="p07-t01"></a>
 
@@ -2398,7 +2398,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 - [ ] **P07-T07**
 - **State:** PLANNED.
-- **Files:** `benchmark/runs/salience.py`, `tests/test_salience_report.py`.
+- **Files:** `benchmark/runs/salience.py`, `benchmark/fixtures/salience_cases.py`, `benchmark/adapters/salience_arms.py`, `tests/test_salience_report.py`.
 - **Depends:** P07-T06.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
 - **Change:** Matched underlying candidate/token budgets; separate ranking and retention treatments with dramatic distractors and mundane crucial evidence.
@@ -2416,7 +2416,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 - [ ] **P07-T08**
 - **State:** PLANNED.
-- **Files:** `docs/development/evidence/cdz_salience.md`, `docs/development/ADR_LOG.md`, `docs/development/READINESS_MATRIX.md`.
+- **Files:** `docs/development/evidence/cdz_salience.md`, `docs/development/ADR_LOG.md`, `docs/development/READINESS_MATRIX.md`, `docs/development/REQUIREMENTS_TRACEABILITY.md`, `docs/development/TESTING_GATES.md`, `docs/development/RISKS_AND_OPEN_QUESTIONS.md`, `docs/development/PROGRESS.md`, `docs/development/PROJECT_MEMORY.md`, `docs/development/PROJECT_MAP.md`, `docs/development/GOAL.md`.
 - **Depends:** P07-T07.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
 - **Change:** Retain CDZ-A/S0 when complex arms lack value; record unresolved eligibility rather than silently dropping optional questions.
