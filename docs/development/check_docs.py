@@ -413,7 +413,7 @@ def self_test(root: Path) -> int:
             "false-runtime-gate",
             "TESTING_GATES.md",
             lambda s: re.sub(
-                r"(## (?!G-DOC)G-[^\n]*\n\n- \*\*State:\*\*) (?:NOT_RUN|PARTIAL|FAIL|BLOCKED)",
+                r"(## G-CONFIRMATORY[^\n]*\n\n- \*\*State:\*\*) (?:NOT_RUN|PARTIAL|FAIL|BLOCKED)",
                 r"\1 PASS",
                 s,
                 count=1,

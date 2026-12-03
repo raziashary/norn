@@ -38,7 +38,7 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Write/reopen/cite exact original bytes or authenticated observation and every atom/edge/derived lineage under current purpose authority.
 - **Negative / falsification control:** Corrupt bytes/hash/range forged approval model-inference promotion and revoked source never become usable evidence.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P01-003/E-P03-003: exact canonical bytes, qualifiers, hashes and locators revalidated through actual installed recall; poisoned packets reject. P06 graph/path lineage remains NOT_RUN; provenance is not entailment.
+- **Evidence:** E-P01-003/E-P03-003: exact canonical bytes, qualifiers, hashes and locators revalidated through actual installed recall; poisoned packets reject. E-P06-017 (P06-T08): graph-proposed evidence is explained only for sources the recall packet released, after every path edge is re-read from canonical state (authorisation at the query epoch, support span and source, stored row, status, valid window, structural re-derivation) and a failed check raises with no partial path; a hypothesis is never labelled a cause. P06 benchmark-arm path lineage (T10) and the public packet field (T11) remain NOT_RUN; provenance is not entailment.
 
 ## G-IDENTITY — Occurrence delivery and entity identity
 

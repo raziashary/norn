@@ -2187,18 +2187,18 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P06-T08 — Recover path provenance and final source spans
 
-- [ ] **P06-T08**
-- **State:** PLANNED.
-- **Files:** `src/norn/graph/explain.py`, `src/norn/retrieval/service.py`, `tests/test_graph_evidence.py`.
+- [x] **P06-T08**
+- **State:** DONE.
+- **Files:** `src/norn/graph/explain.py`, `tests/test_graph_evidence.py`.
 - **Depends:** P06-T07.
 - **Source:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode; [design](#graph-algorithms).
-- **Change:** Union candidates and re-resolve every edge support, identity and source/time before release.
+- **Change:** Union candidates and re-resolve every edge support, identity and source/time before release. **Scope as built (3 December 2026):** owner answers (question tool, M2 run): the checked path is a separate internal object (`Explanation`) and not a field of the recall packet, and a failed re-check raises and returns no partial explanation. `explain` takes the walks' proposals in priority order and the set of source ids the recall owner's packet released, explains only released sources a walk proposed (the first walk explains, every proposer is named), re-reads current canonical rows for every path edge (endpoint, edge and support-source authorisation at the query epoch, the support span's current source, node kinds, the stored row against the walk's copy, ACTIVE status, the optional valid-at window, structural edges re-derived from atoms and identity events) and refuses a hypothesis promoted to a cause. `src/norn/retrieval/service.py` is unchanged: the packet already owns what is released.
 - **Consumer:** Host receives only independently checked cited evidence and diagnostic path.
 - **Positive proof:** Rollback chronology resolves exact authorized logs and correct release/service.
 - **Negative proof:** Activation cannot upgrade hypothesis to cause; counts/path text cannot leak revoked or denied nodes.
 - **Gate:** G-SOURCE. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_evidence.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P06-017: `src/norn/graph/explain.py` and 15 tests in `tests/test_graph_evidence.py` (rollback chronology through the real packet, union and priority, hypothesis never upgraded, changed, expired, revoked and forged edges refused, structural re-derivation) and the mutation results in the entry.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p06-t09"></a>
