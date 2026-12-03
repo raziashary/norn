@@ -1,5 +1,13 @@
 # Evidence log
 
+## E-P06-021 — P06-T12 graph outcome and downstream eligibility recorded (4 December 2026)
+
+- Owner decision: ADR-0030 delegated answer 4; the decision, its options and its reasons are ADR-0031.
+- Change: documentation only (`ADR_LOG.md` ADR-0031, `READINESS_MATRIX.md` row for typed graph activation, `RISKS_AND_OPEN_QUESTIONS.md` R49 for the P13 comparison, MDP card, progress, memory and map). No source, test or benchmark file changed.
+- Record: the retained configuration is `RETAINED_G0_CONVENTIONAL_R2` (E-P06-019, E-P06-014); G1 to G6 not retained, G7 not supported, `graph` capability `DISABLED_NOT_RETAINED` (E-P06-020); composite R10 not eligible (ADR-0029 P06-Q6); the null is not a refutation of the mechanism; a new study needs its own question and budget. The decision links per-stratum effect, regression, security and resource evidence by name and number.
+- Validation: `check_docs.py` PASS and `--self-test` 15 of 15; the document claims were checked against the attested report (G3 minus G0 +0.044 [0.013, 0.075], G5 minus G0 +0.050 [0.019, 0.088], G1, G2 and G6 equal G0, false association +0.063 [-0.009, 0.143], 0 of 1,280 privacy exposures).
+- Limits: a record, not new evidence; the P13 treatment of the graph comparison is open (R49); the sole M2 end review is still to run, and P06's parent exit closes only after its resolution.
+
 ## E-P06-020 — P06-T11 disabled, truthful graph capability and arm vocabulary through the CLI (4 December 2026)
 
 - Owner decisions: ADR-0030 delegated answer 3 (T11 off by default and truthful; an opt-in flag only if the verdict were `MARGINS_MET`) and the E-P06-019 verdict `G0_RETAINED_NO_BENEFIT`; the five design decisions below are delegated decisions recorded in ADR-0030.

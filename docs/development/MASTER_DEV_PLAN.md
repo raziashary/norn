@@ -2259,18 +2259,18 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P06-T12 — Record graph outcome and downstream eligibility
 
-- [ ] **P06-T12**
-- **State:** PLANNED.
-- **Files:** `docs/development/ADR_LOG.md`, `docs/development/READINESS_MATRIX.md`, `docs/development/EVIDENCE_LOG.md`.
+- [x] **P06-T12**
+- **State:** DONE.
+- **Files:** `docs/development/ADR_LOG.md`, `docs/development/READINESS_MATRIX.md`, `docs/development/EVIDENCE_LOG.md`, `docs/development/RISKS_AND_OPEN_QUESTIONS.md`.
 - **Depends:** P06-T11.
 - **Source:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode; [design](#graph-algorithms).
-- **Change:** Preserve justified graph or conventional/BFS winner, null results and composite R10 eligibility.
+- **Change:** Preserve justified graph or conventional/BFS winner, null results and composite R10 eligibility. **Scope as built (4 December 2026, ADR-0031):** the retained configuration is G0 (the conventional R2 recall), the graph arms are not retained, the composite R10 is not eligible, and the P13 graph comparison is an owner decision at P13.
 - **Consumer:** Later optional studies read versioned retained configuration.
 - **Positive proof:** Decision links per-stratum effect/regression/security/resource evidence.
 - **Negative proof:** No-benefit not biological refutation; new exploration needs distinct question and budget.
 - **Gate:** G-DIFFUSION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: documentation CLI and source-grounded review. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P06-021: ADR-0031, the readiness row and the documentation CLI.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07"></a>
