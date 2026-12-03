@@ -577,3 +577,59 @@ def _downstream(
         contrasts,
         harm,
     )
+
+
+def encoder(model_root: Path, scratch: Path) -> Callable[[Sequence[str]], Array]:
+    """The pinned E5 query encoder through a throwaway engine, one text per call."""
+    from norn.contracts.budgets import QueryBudget
+    from norn.contracts.identity import Namespace
+    from norn.embedding.feature_encoder import FeatureEncoder
+    from norn.governance.access import HostIdentity
+    from norn.integration.engine import Engine
+
+    engine = Engine(
+        scratch,
+        HostIdentity(Namespace("tenant", "workspace", "local"), "operator"),
+        create=True,
+        model_root=model_root,
+        enable_models=True,
+    )
+
+    def encode(texts: Sequence[str]) -> Array:
+        rows = []
+        for text in texts:
+            budget = QueryBudget(600_000)
+            rows.append(FeatureEncoder(engine, budget).texts((text,), query=True)[0])
+        return np.stack(rows)
+
+    encode.close = engine.close  # type: ignore[attr-defined]
+    return encode
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import json
+    import tempfile
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs-root", type=Path, default=Path(".norn"))
+    parser.add_argument("--model-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--epochs", type=int, default=EPOCHS)
+    args = parser.parse_args(argv)
+    require(not args.output.exists(), "REPORT_EXISTS")
+    train = load_train(args.runs_root / TRAIN_RUN)
+    tune = load_tune(args.runs_root / TUNE_RUN)
+    with tempfile.TemporaryDirectory(prefix="norn-cdz-") as scratch:
+        encode = encoder(args.model_root, Path(scratch) / "store")
+        try:
+            report = study(train, tune, encode, epochs=args.epochs)
+        finally:
+            encode.close()  # type: ignore[attr-defined]
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(report["verdict"], sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
