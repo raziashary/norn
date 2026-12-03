@@ -19,6 +19,7 @@ from norn.extraction.atoms import FixtureAtom
 from norn.governance.access import HostIdentity
 from norn.governance.deletion import purge_status
 from norn.governance.temporal import yesterday
+from norn.graph import retention as graph_retention
 from norn.integration.engine import Engine
 from norn.retrieval.contracts import RecallRequest
 
@@ -142,6 +143,9 @@ def parser() -> argparse.ArgumentParser:
     relative.add_argument("--timezone", required=True)
     commands.add_parser("init")
     commands.add_parser("project", help="Explicitly build and read back local projections")
+    commands.add_parser(
+        "graph-status", help="The graph capability beside what this store has published"
+    )
     recall = commands.add_parser("recall", help="Recall against a ready, source-verified snapshot")
     recall.add_argument("--input", type=Path, required=True)
     binding_project = commands.add_parser(
@@ -208,6 +212,7 @@ def execute(args: argparse.Namespace) -> object:
             "models_loaded": [],
             "search": ["R0", "R1", "R2", "R3"],
             "binding": ["B0", "B1", "B2", "B3", "B4", "S3", "S4"],
+            "graph": graph_retention.capability(),
             "denoising": "FEATURE_NOT_SUPPORTED",
             "local_models": "EXPLICIT_ENABLE_AND_PINNED_ASSETS_REQUIRED",
             "external_workers": "FEATURE_NOT_SUPPORTED",
@@ -235,6 +240,8 @@ def execute(args: argparse.Namespace) -> object:
                 return engine.write(request, correction=correction)
             case "project":
                 return engine.project()
+            case "graph-status":
+                return engine.graph_status()
             case "binding-project":
                 return engine.project_binding(
                     args.variant, args.checkpoint, full_fanout=args.full_fanout
@@ -268,6 +275,8 @@ def execute(args: argparse.Namespace) -> object:
                 for field in ("event_start", "event_end"):
                     if data.get(field) is not None:
                         data[field] = parse_instant(data[field])
+                if "arm" in data:
+                    data["arm"] = graph_retention.resolve_arm(data["arm"])
                 recall_request = RecallRequest(clock=query_clock, **data)
                 if args.command == "binding-recall":
                     return engine.recall_binding(

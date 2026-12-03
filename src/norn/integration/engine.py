@@ -19,6 +19,7 @@ from norn.embedding.baseline import LocalModels
 from norn.governance import deletion
 from norn.governance.access import Access, HostIdentity
 from norn.governance.temporal import contains
+from norn.graph import retention as graph_retention
 from norn.retrieval.contracts import RecallRequest
 from norn.retrieval.rerank import EvidenceTokenizer
 from norn.retrieval.service import RecallView
@@ -98,6 +99,41 @@ class Engine:
         from norn.projection.local import build
 
         return build(self, models=self.local_models)
+
+    def graph_status(self) -> dict[str, Any]:
+        """The graph capability beside what this store has actually published.
+
+        The retention state is the product's (``norn.graph.retention``); the projection block is
+        read from the store's newest ready snapshot, so it can only list capabilities that were
+        built and read back. Neither grants authority: the call needs READ and is rechecked before
+        returning."""
+        epoch = self.access.check("READ")
+        seq = int(
+            self.db.connection.execute(
+                "SELECT commit_seq FROM namespaces WHERE ns=?", (self.access.ns,)
+            ).fetchone()[0]
+        )
+        row = self.db.connection.execute(
+            "SELECT canonical_seq,security_epoch,capabilities FROM ready_snapshots WHERE ns=? "
+            "ORDER BY canonical_seq DESC,security_epoch DESC,id DESC LIMIT 1",
+            (self.access.ns,),
+        ).fetchone()
+        if row is None:
+            projection: dict[str, Any] = {"state": "NONE", "published": []}
+        else:
+            current = (row["canonical_seq"], row["security_epoch"]) == (seq, epoch)
+            projection = {
+                "state": "READY" if current else "STALE",
+                "published": json.loads(row["capabilities"]),
+            }
+        result = {
+            "graph": graph_retention.capability(),
+            "projection": projection,
+            "canonical_seq": seq,
+            "security_epoch": epoch,
+        }
+        self.access.recheck("READ", epoch)
+        return result
 
     def project_binding(
         self,

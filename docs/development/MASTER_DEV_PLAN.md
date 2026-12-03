@@ -2241,18 +2241,18 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P06-T11 — Wire retained graph and truthful degradation
 
-- [ ] **P06-T11**
-- **State:** PLANNED.
-- **Files:** `src/norn/integration/engine.py`, `src/norn/projection/local.py`, `tests/test_graph_cli.py`.
+- [x] **P06-T11**
+- **State:** DONE.
+- **Files:** `src/norn/graph/retention.py`, `src/norn/integration/engine.py`, `src/norn/cli.py`, `tests/test_graph_cli.py`.
 - **Depends:** P06-T10.
 - **Source:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode; [design](#graph-algorithms).
-- **Change:** Explicit optional capability and required projection publication govern real recall fallback.
+- **Change:** Explicit optional capability and required projection publication govern real recall fallback. **Scope as built (4 December 2026, delegated decisions under ADR-0030):** the T10 verdict is `G0_RETAINED_NO_BENEFIT`, so the graph ships disabled and truthful with no opt-in switch: `norn.graph.retention` declares the arm vocabulary and the `graph` capability (state `DISABLED_NOT_RETAINED`, the verdict as its reason), `capabilities` reports it, a new store-bound `graph-status` reports it beside the newest ready snapshot's published capabilities (needs READ), and `recall` resolves an arm name before the request is built: G0 is served as R2, G1 to G6 are refused with `GRAPH_NOT_RETAINED`, G7 with `FEATURE_NOT_SUPPORTED`, nothing is answered by another arm. `src/norn/projection/local.py` is unchanged: the graph is rebuilt from canonical state per walk and no graph manifest is published while it is not retained; `cli.py` is added to the card's files.
 - **Consumer:** Installed CLI follows actual source-supported graph path.
 - **Positive proof:** Graph-on/off/outage produce correct source and coverage envelope.
 - **Negative proof:** Availability cannot grant authority; required chain outage cannot claim full absence; no implicit enable by credentials.
 - **Gate:** G-GRAPH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_cli.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P06-020: 5 tests in `tests/test_graph_cli.py` through `python -I -m norn.cli` on a real store and in an isolated installed wheel, mutation results.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p06-t12"></a>
