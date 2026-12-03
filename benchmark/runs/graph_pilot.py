@@ -112,7 +112,10 @@ VERDICT_SCOPE = "DEVELOPMENT_EXPLORATORY_P06_M1"
 
 
 def verdict(
-    benefit: dict[str, Any], harms: dict[str, dict[str, Any]], privacy_incidents: int
+    benefit: dict[str, Any],
+    harms: dict[str, dict[str, Any]],
+    privacy_incidents: int,
+    scope: str = VERDICT_SCOPE,
 ) -> dict[str, Any]:
     """The frozen margins applied to one set of contrasts; the label carries its scope.
 
@@ -142,7 +145,7 @@ def verdict(
         label = "BENEFIT_BUT_REGRESSION_NOT_EXCLUDED"
     else:
         label = "MARGINS_MET"
-    return {"label": label, "scope": VERDICT_SCOPE, "benefit_cleared": cleared, "harm": harm}
+    return {"label": label, "scope": scope, "benefit_cleared": cleared, "harm": harm}
 
 
 def walk_config() -> dict[str, Any]:
@@ -671,7 +674,33 @@ def validate_graph_pilot(
     development_only: bool = False,
     repo: Path = REPO,
 ) -> dict[str, Any]:
-    """Reload every artifact, regenerate the cases and re-score every ledger row."""
+    return validate_graph_run(
+        root,
+        model_root=model_root,
+        attestation=attestation,
+        development_only=development_only,
+        repo=repo,
+        run_kind=RUN_KIND,
+        roles=("pilot",),
+        walks=walk_config(),
+    )
+
+
+def validate_graph_run(
+    root: Path,
+    *,
+    model_root: Path,
+    attestation: Path | None,
+    development_only: bool,
+    repo: Path,
+    run_kind: str,
+    roles: tuple[str, ...],
+    walks: dict[str, Any],
+) -> dict[str, Any]:
+    """Reload every artifact, regenerate the cases and re-score every ledger row.
+
+    One reload for every graph run: the run kind, the roles it may have read and the walk settings
+    in force are the caller's; the chain, plan, inputs, gold lineage and scoring are shared."""
     status = require_attestation(attestation, development_only)
     if attestation is not None:
         from benchmark.runs.seal import verify
@@ -680,12 +709,13 @@ def validate_graph_pilot(
     manifest, completion = load(root / "manifest.json"), load(root / "completion.json")
     require(
         manifest["schema"] == 1
-        and manifest["run_kind"] == RUN_KIND
+        and manifest["run_kind"] == run_kind
         and manifest["sealed"] is False
-        and manifest["partition_role"] == "pilot",
+        and manifest["partition_role"] in roles,
         "UNSUPPORTED_RUN",
     )
-    authorize_partition("pilot", manifest["partition"])
+    role = manifest["partition_role"]
+    authorize_partition(role, manifest["partition"])
     require(manifest["code_digest"] == code_digest(), "RUN_CODE_MISMATCH")
     require(
         canonical(manifest["retrieval_methods"]) == canonical(METHODS)
@@ -701,7 +731,7 @@ def validate_graph_pilot(
         require(not path.is_absolute() and ".." not in path.parts, "UNSAFE_MANIFEST_PATH")
         require(file_digest(root / path) == expected, "RUN_ARTIFACT_CHANGED")
     config = manifest["config"]
-    require(config["walks"] == walk_config(), "WALK_SETTINGS_CHANGED")
+    require(config["walks"] == walks, "WALK_SETTINGS_CHANGED")
     require(config["merge_rule"] == MERGE_RULE, "MERGE_RULE_CHANGED")
     require(
         config["preregistration"]["section_digest"]
@@ -709,7 +739,7 @@ def validate_graph_pilot(
         "PREREGISTRATION_CHANGED",
     )
     expected_cases = cases_for(
-        manifest["seed"], "pilot", tuple(config["strata"]), config["limit_per_family"]
+        manifest["seed"], role, tuple(config["strata"]), config["limit_per_family"]
     )
     gold_rows = load(root / "evaluator/gold.json")
     require(
@@ -805,14 +835,14 @@ def validate_graph_pilot(
                     "graph": row["graph"],
                     "proposal": proposal,
                     "seed": row["seed"],
-                    "g0_matches_t20_r2": row["g0_matches_t20_r2"],
+                    "g0_matches_t20_r2": row.get("g0_matches_t20_r2", row.get("g0_matches_r2")),
                 }
             )
     require(seen == planned and len(seen) == completion["observations"], "MISSING_LEDGER_ROW")
     require(previous == completion["final_chain_digest"], "COMPLETION_CHANGED")
     return {
         "evidence_status": status,
-        "run_kind": RUN_KIND,
+        "run_kind": run_kind,
         "manifest": {
             k: manifest[k] for k in ("seed", "partition", "code_digest", "config", "hardware")
         },

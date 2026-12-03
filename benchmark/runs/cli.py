@@ -101,6 +101,33 @@ def parser() -> argparse.ArgumentParser:
     graph_pilot_report.add_argument("--output", type=Path, required=True)
     graph_pilot_report.add_argument("--attestation", type=Path)
     graph_pilot_report.add_argument("--development-only", action="store_true")
+    tune = commands.add_parser(
+        "run-graph-tune", help="G0-G6 paired ablation on the tune role (development only)"
+    )
+    tune.add_argument("directory", type=Path)
+    tune.add_argument("--role", choices=["pilot", "tune"], required=True)
+    tune.add_argument("--model-root", type=Path, required=True)
+    tune.add_argument("--enable-models", action="store_true")
+    tune.add_argument("--seed", type=int, default=47)
+    tune.add_argument("--strata", nargs="+", default=None)
+    tune.add_argument("--limit-per-family", type=int)
+    tune.add_argument("--wall-cap-seconds", type=float, required=True)
+    tune.add_argument("--cap-basis", required=True)
+    tune.add_argument("--preregistration", type=Path)
+    tune_cap = commands.add_parser(
+        "graph-tune-cap", help="Wall cap of a full graph run from a completed probe run"
+    )
+    tune_cap.add_argument("probe", type=Path)
+    tune_cap.add_argument("--planned-queries", type=int, required=True)
+    tune_cap.add_argument("--ceiling-seconds", type=int)
+    tune_report = commands.add_parser(
+        "graph-tune-report", help="Reopen, validate and score a graph tune run"
+    )
+    tune_report.add_argument("directory", type=Path)
+    tune_report.add_argument("--model-root", type=Path, required=True)
+    tune_report.add_argument("--output", type=Path, required=True)
+    tune_report.add_argument("--attestation", type=Path)
+    tune_report.add_argument("--development-only", action="store_true")
     multihop_report = commands.add_parser(
         "multihop-report", help="Reopen, validate and score a public-v2 baseline run"
     )
@@ -395,6 +422,42 @@ def main(argv: list[str] | None = None) -> int:
                 limit_per_family=args.limit_per_family,
                 **({"preregistration": args.preregistration} if args.preregistration else {}),
             )
+        elif args.command == "run-graph-tune":
+            from benchmark.runs.graph import run_graph_tune
+            from benchmark.runs.multihop_run import STRATA
+
+            result = run_graph_tune(
+                args.directory,
+                role=args.role,
+                seed=args.seed,
+                model_root=args.model_root,
+                enable_models=args.enable_models,
+                wall_cap_seconds=args.wall_cap_seconds,
+                cap_basis=args.cap_basis,
+                limit_per_family=args.limit_per_family,
+                strata=tuple(args.strata) if args.strata else STRATA,
+                **({"preregistration": args.preregistration} if args.preregistration else {}),
+            )
+        elif args.command == "graph-tune-cap":
+            from benchmark.runs.graph import cap_from_probe
+
+            result = cap_from_probe(args.probe, args.planned_queries, args.ceiling_seconds)
+        elif args.command == "graph-tune-report":
+            from benchmark.runs.graph import report_graph_tune
+
+            report = report_graph_tune(
+                args.directory,
+                args.model_root,
+                args.attestation,
+                development_only=args.development_only,
+            )
+            result = {
+                "report_digest": write_once(args.output, report),
+                "evidence_status": report["evidence_status"],
+                "observations": report["completion"]["observations"],
+                "g0_control": report["g0_control"],
+                "verdict": report["verdict"],
+            }
         elif args.command == "graph-pilot-report":
             from benchmark.runs.graph_pilot import report_graph_pilot
 

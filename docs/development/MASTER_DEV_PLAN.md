@@ -2223,18 +2223,18 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P06-T10 — Run paired topology seed diffusion ablations
 
-- [ ] **P06-T10**
-- **State:** PLANNED.
-- **Files:** `benchmark/runs/graph.py`, `tests/test_graph_report.py`, `docs/development/evidence/graph_completion.md`.
+- [x] **P06-T10**
+- **State:** DONE.
+- **Files:** `benchmark/runs/graph.py`, `benchmark/runs/graph_pilot.py`, `benchmark/runs/cli.py`, `tests/test_graph_report.py`, `docs/development/evidence/graph_completion.md`, `docs/development/evidence/p06_graph_tune_report.json`, `docs/development/evidence/run_attestation_p06-t10-tune-001.json`.
 - **Depends:** P06-T09, P06-T21.
 - **Source:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode; [design](#graph-algorithms).
-- **Change:** Same graph/seeds/scope/tokens/work/time across G arms; separate oracle/derived and fixed/shared seed effects.
+- **Change:** Same graph/seeds/scope/tokens/work/time across G arms; separate oracle/derived and fixed/shared seed effects. **Scope as built (3 to 4 December 2026):** owner answers (question tool): the tune stores are built inside T10, the tracks are the pilot's plus the labelled R47 collapsed-edge diagnostic (parallel stored edges collapsed into one with the union of supports, G1 to G6 re-scored, not preregistered, the frozen G1 to G4 results unchanged), G5 is the dense-only and G6 the exact-only seed on the frozen G3 walk, and the first read used a wall cap derived from a probe (capped at the owner's 6 h ceiling). `graph_pilot.py` gained `validate_graph_run` and a verdict scope; the CLI gained `run-graph-tune`, `graph-tune-cap` and `graph-tune-report`.
 - **Consumer:** Research report reads raw paired outcomes including extraction cost.
 - **Positive proof:** Complete evidence, false associations, provenance and cost per family reproduce.
 - **Negative proof:** More neighbors not benefit; stronger hidden graph/budget not diffusion credit.
 - **Gate:** G-RESEARCH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P06-019: the attested tune-role run (384 queries, 6,144 rows, G0 equals R2 on 384 of 384), the attested report, 8 tests in `tests/test_graph_report.py`, mutation results; verdict `G0_RETAINED_NO_BENEFIT`.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p06-t11"></a>
