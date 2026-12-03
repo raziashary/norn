@@ -246,3 +246,18 @@ if __name__ == "__main__":
         print(
             json.dumps(scenario(sys.executable, Path(directory), args.model_root), sort_keys=True)
         )
+
+
+def test_the_attested_reports_verdict_is_recomputed_from_its_own_contrasts():
+    from benchmark.runs.graph_pilot import verdict
+
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    again = verdict(
+        report["contrasts"]["G3_minus_G0"],
+        report["harm"],
+        report["privacy"]["incidents"],
+        scope=report["verdict"]["scope"],
+    )
+    assert again == report["verdict"]
+    shifted = dict(report["contrasts"]["G3_minus_G0"], difference=0.2)
+    assert verdict(shifted, report["harm"], 0, scope="X")["benefit_cleared"] is True  # not stuck

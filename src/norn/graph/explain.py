@@ -127,8 +127,11 @@ def _path_of(run: Any, graph: Graph, candidate: Candidate) -> tuple[str | None, 
         assert edge is not None
         previous = edge.source if edge.target == current else edge.target
         chain.append(edge.id)
-        if previous in seen or previous not in entries:
-            break
+        # Fail closed: the activation keeps no seed set, so a pointer that leads back (a seed that
+        # most of its mass came back to through a symmetric link) or out of the activated nodes
+        # cannot be told from a broken path and is refused rather than anchored at a guess.
+        require(previous not in seen, "PATH_NOT_ACYCLIC")
+        require(previous in entries, "PATH_BROKEN")
         seen.add(previous)
         current = previous
     anchor = current.id if current.kind == "entity" else None

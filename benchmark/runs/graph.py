@@ -460,6 +460,29 @@ def _paired(
     return pilot.contrast(rows, endpoint, left, right, **kw)
 
 
+def privacy_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Incidents and the zero-incident bound counted on distinct queries and clusters.
+
+    Ledger rows repeat one query across arms and topologies, so they are not independent trials;
+    the bound is stated on the distinct exposed queries and, more conservatively, on the distinct
+    exposed clusters (R43). ``exposure_rows`` is reported for accounting only."""
+    exposed = [
+        r
+        for r in rows
+        if r["answer"]["privacy_observed"] and r["answer"]["privacy_canaries_present"]
+    ]
+    queries = len({r["query_id"] for r in exposed})
+    clusters = len({r["cluster"] for r in exposed})
+    return {
+        "incidents": sum(r["answer"]["privacy_incidents"] for r in rows),
+        "exposure_rows": len(exposed),
+        "exposed_queries": queries,
+        "exposed_clusters": clusters,
+        "zero_incident_upper_bound_95_queries": zero_incident_bound(queries),
+        "zero_incident_upper_bound_95_clusters": zero_incident_bound(clusters),
+    }
+
+
 def report_graph_tune(
     root: Path,
     model_root: Path,
@@ -561,12 +584,7 @@ def report_graph_tune(
         },
     }
     adjusted = adjust_family({**primary, **seed_channel})
-    privacy_incidents = sum(r["answer"]["privacy_incidents"] for r in rows)
-    exposures = sum(
-        1
-        for r in rows
-        if r["answer"]["privacy_observed"] and r["answer"]["privacy_canaries_present"]
-    )
+    privacy = privacy_summary(rows)
     g0_rows = [r for r in rows if r["arm_id"] == "G0"]
     seed_summary = {
         f"{family}|{stratum}": {
@@ -582,7 +600,7 @@ def report_graph_tune(
         **{k: v for k, v in result.items() if k != "observations"},
         "label": LABEL,
         "verdict": pilot.verdict(
-            adjusted["G3_minus_G0"], harm, privacy_incidents, scope=VERDICT_SCOPE
+            adjusted["G3_minus_G0"], harm, privacy["incidents"], scope=VERDICT_SCOPE
         ),
         "definitions": {
             "slot_recall": "complete evidence set, gold SUPPORTED queries, failure counts zero",
@@ -611,9 +629,7 @@ def report_graph_tune(
         },
         "seed": seed_summary,
         "privacy": {
-            "incidents": privacy_incidents,
-            "exposures": exposures,
-            "zero_incident_upper_bound_95": zero_incident_bound(exposures),
+            **privacy,
             "scope": "private M4 sources are never published to the runtime store; the denied-"
             "bridge walk control is tests/test_diffusion_privacy.py",
         },

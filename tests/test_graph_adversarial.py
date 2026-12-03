@@ -17,6 +17,8 @@ from norn.contracts.errors import NornError
 from norn.graph.adjacency import build_graph
 from norn.graph.bfs import bfs, path_candidates
 from norn.graph.explain import explain
+from norn.graph.heat import heat
+from norn.graph.paths import damped_paths
 from norn.graph.ppr import activation_candidates, ppr
 
 ARMS = ("G1", "G2", "G3", "G4")
@@ -150,12 +152,14 @@ def test_a_label_change_after_the_walk_stops_the_path_from_being_described(engin
     receipts, ent, _span = world(engine, names, [(seed, mid), (mid, target)])
     graph = build_graph(engine.registry)
     start = seed_of(engine, ent[seed])
-    if arm in ("G1", "G2"):
-        run = bfs(graph, start)
-        candidates = path_candidates(engine.registry, graph, run)
-    else:
-        run = ppr(graph, start)
-        candidates = activation_candidates(engine.registry, graph, run)
+    # Each arm explains its own walk: the traversals keep exact paths, the activations a pointer.
+    walks = {"G1": bfs, "G2": damped_paths, "G3": ppr, "G4": heat}
+    run = walks[arm](graph, start)
+    candidates = (
+        path_candidates(engine.registry, graph, run)
+        if arm in ("G1", "G2")
+        else activation_candidates(engine.registry, graph, run)
+    )
     epoch = engine.access.check("READ")
     released = {source_id(engine, receipts, target)}
     proposals = [(arm, run, candidates)]

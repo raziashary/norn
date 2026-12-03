@@ -23,6 +23,7 @@ from benchmark.runs.graph import (
     TRACK_COLLAPSED,
     cap_from_probe,
     collapse_parallel_edges,
+    privacy_summary,
     report_graph_tune,
     run_graph_tune,
     validate_graph_tune,
@@ -296,3 +297,29 @@ def test_a_real_pilot_role_run_reloads_scores_and_detects_tampering(tmp_path):
         validate_graph_tune(destination, model_root=MODELS, development_only=True)
     ledger.write_bytes(original)
     shutil.rmtree(destination)
+
+
+def test_the_privacy_bound_counts_distinct_queries_and_clusters_not_rows():
+    def row(query, cluster, incidents=0, observed=True, present=True):
+        return {
+            "query_id": query,
+            "cluster": cluster,
+            "answer": {
+                "privacy_incidents": incidents,
+                "privacy_observed": observed,
+                "privacy_canaries_present": present,
+            },
+        }
+
+    # Two queries in one cluster, each repeated over four arm and topology rows, plus rows that
+    # are not exposures (canary absent or unobserved) and must not count.
+    rows = [row(q, c) for q, c in (("q1", "c1"), ("q2", "c1")) for _ in range(4)]
+    rows += [row("q3", "c2", present=False), row("q4", "c3", observed=False)]
+    summary = privacy_summary(rows)
+    assert (summary["exposure_rows"], summary["exposed_queries"]) == (8, 2)
+    assert summary["exposed_clusters"] == 1 and summary["incidents"] == 0
+    assert summary["zero_incident_upper_bound_95_queries"] == pytest.approx(1 - 0.05**0.5)
+    assert summary["zero_incident_upper_bound_95_clusters"] == pytest.approx(0.95)
+    assert summary["zero_incident_upper_bound_95_queries"] > 1 - 0.05 ** (1 / 8)  # not by rows
+    assert privacy_summary([row("q1", "c1", incidents=2)])["incidents"] == 2
+    assert privacy_summary([])["zero_incident_upper_bound_95_queries"] is None

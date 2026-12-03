@@ -124,8 +124,8 @@ class EdgeSpec:
         if self.scope != "*":
             label(self.scope)
         label(self.producer_revision)
-        start = _instant(self.valid_from)
-        require(self.valid_to is None or start < _instant(self.valid_to), "INVALID_VALIDITY")
+        start = instant(self.valid_from)
+        require(self.valid_to is None or start < instant(self.valid_to), "INVALID_VALIDITY")
         if self.relation == "HYPOTHESIZES_CAUSE":
             require(self.epistemic in ("HYPOTHESIS", "MODEL_INFERENCE"), "HYPOTHESIS_NOT_CAUSE")
         if self.relation == "VERIFIED_CAUSE":
@@ -151,7 +151,8 @@ class EdgeSpec:
         )
 
 
-def _instant(value: str) -> datetime:
+def instant(value: str) -> datetime:
+    """An ISO instant with an offset or ``Z``; two spellings of one instant compare equal."""
     require(value.endswith("Z") or "+" in value, "INVALID_VALIDITY")
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00"))

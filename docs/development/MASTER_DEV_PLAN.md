@@ -1892,7 +1892,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode.
 - **Entry:** P05-T09 (DONE). **Mandate (ADR-0029, owner answers of 13 November 2026):** stage M1 only, that is the substrate decisions (migration, identity policy and per-object ACL design, fixture version and pools with a noisy-rendering stratum, endpoints and margin proposal, seed definitions) plus an internal, non-public foundation T01-T06 after the plan corrections listed in ADR-0029; stage M2 (T07-T12, public wiring, retention) needs a separate owner decision. The per-object ACL design goes to the owner before code. No card has started.
 - **Exit:** Gold/derived topology and fixed/shared seeds distinguished; bounded BFS/PPR/heat oracle and security controls pass; incremental evidence measured.
-- **State:** IN_PROGRESS.
+- **State:** DONE.
 - **M1 execution order (ADR-0029):** T14 design and the owner's ACL decision; T13 mechanism check; T15 migration; T16 per-object ACL; T17 identity policy; T18 fixtures; T19 noisy stratum; T20 R0 to R3 re-run; then T01 to T06 in order; then T21 pilot, endpoint preregistration and margin proposal (the owner's answer closes M1). T07 to T12 are M2 and need a separate owner decision; before M2 starts T08 to T11 are split into atomic cards, G-SECURITY, G-ACL, G-GRAPH and G-DIFFUSION ownership and the traceability rows are reconciled, and the owner stops before T11 (arm vocabulary, the meaning of the `graph` capability, CLI) and before retention in T12 are added.
 
 <a id="p06-t13"></a>

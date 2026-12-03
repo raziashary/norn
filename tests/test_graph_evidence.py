@@ -8,6 +8,7 @@ state for every edge. A failed check raises and leaves no partial explanation.
 import json
 from dataclasses import replace
 from threading import Event
+from types import SimpleNamespace
 
 import pytest
 from conftest import clock
@@ -24,7 +25,7 @@ from norn.extraction.relations import TRACK_TEXT, extract_relations
 from norn.graph.adjacency import build_graph, write_edge
 from norn.graph.bfs import bfs, path_candidates
 from norn.graph.contracts import EdgeSpec, NodeRef
-from norn.graph.explain import _Checker, explain
+from norn.graph.explain import _Checker, _path_of, explain
 from norn.graph.paths import damped_paths
 from norn.graph.ppr import activation_candidates, ppr
 from norn.retrieval import exact
@@ -522,3 +523,40 @@ def test_explain_imports_nothing_from_the_benchmark():
     tree = ast.parse(Path(module.__file__).read_text("utf-8"))
     imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
     assert imported and not [m for m in imported if m.startswith("benchmark")]
+
+
+def test_an_activation_pointer_cycle_is_refused_not_reported_as_a_path(engine):
+    names = [name_of(i) for i in range(2)]
+    a, b = names
+    _r, ent, _span = world(engine, names, [(a, b)])
+    graph = build_graph(engine.registry)
+    edge = next(e for e in graph.edges if e.stored and e.source.id == ent[a])
+    node_a, node_b = NodeRef("entity", ent[a]), NodeRef("entity", ent[b])
+    candidate = SimpleNamespace(node=node_b)
+
+    def run(a_via):
+        return SimpleNamespace(
+            entries=[
+                SimpleNamespace(node=node_b, via_edge=edge.id),
+                SimpleNamespace(node=node_a, via_edge=a_via),
+            ]
+        )
+
+    anchor, path = _path_of(run(None), graph, candidate)  # the control: a real path to the seed
+    assert (anchor, path) == (ent[a], (edge.id,))
+    with pytest.raises(NornError, match="PATH_NOT_ACYCLIC"):
+        _path_of(run(edge.id), graph, candidate)  # the seed's pointer leads back to b
+
+
+def test_an_activation_pointer_out_of_the_activated_nodes_is_refused_not_anchored(engine):
+    names = [name_of(i) for i in range(2)]
+    a, b = names
+    _r, ent, _span = world(engine, names, [(a, b)])
+    graph = build_graph(engine.registry)
+    edge = next(e for e in graph.edges if e.stored and e.source.id == ent[a])
+    node_b = NodeRef("entity", ent[b])
+    # b was reached through the edge from a, but a is not among the activated nodes: the walk
+    # cannot show where the path starts, and b is not a seed anchor.
+    run = SimpleNamespace(entries=[SimpleNamespace(node=node_b, via_edge=edge.id)])
+    with pytest.raises(NornError, match="PATH_BROKEN"):
+        _path_of(run, graph, SimpleNamespace(node=node_b))

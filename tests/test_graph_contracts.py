@@ -458,3 +458,22 @@ def test_erasure_reaches_graph_edges_and_a_tombstoned_edge_alone_is_absent(engin
     assert {first, second, extra} <= tombstoned
     after = build_graph(engine.registry)
     assert not {first, second, extra} & {e.id for e in after.edges}
+
+
+def test_valid_time_compares_instants_not_spellings(engine):
+    """An edge valid from 23:00Z written with a +07:00 offset is valid at midnight Z."""
+    _r, _atoms, entities, spans, _edges = chain(engine)
+    ns = engine.access.ns
+    inject(
+        engine.db.connection,
+        ns,
+        "edge_offset_spelling",
+        from_id=entities[0].id,
+        to_id=entities[2].id,
+        span=spans[0],
+        valid_from="2026-06-01T06:00:00+07:00",  # 2026-05-31T23:00:00Z
+    )
+    at = build_graph(engine.registry, GraphSnapshot(engine_seq(engine), "2026-06-01T00:00:00Z"))
+    assert "edge_offset_spelling" in {e.id for e in at.edges}
+    before = build_graph(engine.registry, GraphSnapshot(engine_seq(engine), "2026-05-31T22:00:00Z"))
+    assert "edge_offset_spelling" not in {e.id for e in before.edges}  # before it starts

@@ -33,7 +33,7 @@ The status owner is [docs/development/PROGRESS.md](docs/development/PROGRESS.md)
 | P03 | Conventional retrieval baselines R0 to R3 | Done, outcome inconclusive |
 | P04 | Functional views and shared binding | Done, outcome inconclusive |
 | P05 | Loss and separation frontier | Done, held-out null, conventional baseline retained |
-| P06 | Typed graph activation (G0 to G7) | In progress: stage M1 done, stage M2 under way |
+| P06 | Typed graph activation (G0 to G7) | Done, outcome null: G0 retained, graph disabled |
 | P07 to P13 | CDZ and salience, consolidation, next-turn transfer, quantization, operations, privacy envelope, sealed confirmation | Planned |
 
 P06 stage M1 built the graph substrate (per-object ACL, identity policy, typed graph, relation
@@ -41,7 +41,7 @@ extraction, seeds, BFS, damped paths, PPR, heat kernel) and ran an exploratory p
 clusters. Seeded PPR raised complete-evidence recall by 0.113 over the conventional arm but also raised
 false associations, so under the frozen margins the verdict is "benefit, regression not excluded".
 That is a development result, not a benefit claim. Stage M2 declares G5 to G7, adds source-checked
-path provenance and runs the paired tune-role ablations.
+path provenance and runs the paired tune-role ablations. On the tune role no arm cleared the frozen +0.10 benefit margin (G3 +0.044, G5 +0.050 over G0), so the frozen verdict is `G0_RETAINED_NO_BENEFIT`: the conventional recall stays and the graph ships disabled and truthful (`norn capabilities` and `norn graph-status` say so). It is a null on small synthetic corpora, not a refutation.
 
 ## Repository layout
 
@@ -61,7 +61,7 @@ recreate it. Optional retrieval dependencies (numpy, onnxruntime, faiss, tokeniz
 models are needed only for the dense and reranker paths and live in an ignored model root (`.norn/models`).
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q            # full suite, about 17 minutes
+.venv/Scripts/python.exe -m pytest -q            # full suite, about 23 minutes
 .venv/Scripts/python.exe -m ruff check .
 .venv/Scripts/python.exe -m ruff format --check benchmark src tests
 .venv/Scripts/python.exe -m mypy                 # strict

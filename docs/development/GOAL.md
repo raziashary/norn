@@ -33,7 +33,7 @@ Determine whether distinct functional views, aligned query-memory binding, contr
 | O02 | Current ACL, correction, historical knowledge and deletion controls | P01/P03 local controls verified; P09/P11/P12 remain | IN_PROGRESS |
 | O03 | Fair conventional strong baseline and evidence-qualified recall | P02/P03; E-P03-003; actual local field-support/measurement proof, scientific outcome INCONCLUSIVE | DONE |
 | O04 | Measured views/binding/loss/separation value or justified simpler winner | P04 DONE/E-P04-005, outcome INCONCLUSIVE; P05 DONE (E-P05-001 to E-P05-008, ADR-0028): held-out null, T0 retained as the simpler winner, learned codes carry no cross-pool identity; cards closed at the P05 end review; G-BINDING PASS, G-LEARNING and G-SEPARATION PARTIAL | IN_PROGRESS |
-| O05 | Measured graph activation benefit and false-association tradeoff | P06; G-GRAPH/G-DIFFUSION; fixed-seed topology controls and path source proof | IN_PROGRESS |
+| O05 | Measured graph activation benefit and false-association tradeoff | P06 DONE (E-P06-019 to E-P06-022, ADR-0031): null on the frozen margins, G0 retained, graph off; G-GRAPH/G-DIFFUSION; fixed-seed topology controls and path source proof | DONE_NULL |
 | O06 | Explicit CDZ/salience/consolidation retain/reject decisions | P07/P08; G-CDZ/G-SALIENCE/G-CONSOLIDATION; fidelity, rare exceptions, correction/revoke | PLANNED |
 | O07 | Real next-turn consumer and source-compatible external transfer | P09; G-INTEGRATION/G-TRANSFER; restarted host and separate retrieval/fixed-generator tracks | PLANNED |
 | O08 | Measured compression frontier with source identity preserved | P10; G-QUANTIZATION; exact float32 versus compressed and ANN controls | PLANNED |

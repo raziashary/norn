@@ -31,7 +31,8 @@ network call, no generative model; the local pinned encoder is the only model. E
   attested report `docs/development/evidence/p06_graph_tune_report.json` (report digest `21f5aef9...`, status
   `ATTESTED`). Reloading the run for a report needs this code digest; a source edit changes the digest and the run is then
   refused with `RUN_CODE_MISMATCH` (that is the guard working, not a defect).
-- G0 control: the G0 evidence equals the attested R2 evidence of the same query on 384 of 384 queries (0 mismatches).
+- G0 control: the candidate sources of G0 equal those of a live R2 query of the same run, query by query, on 384 of 384 queries (0 mismatches; a mismatch is counted and reported, it does not fail the run).
+- Normalized code identity (reproducibility anchor, E-P06-022): the run's raw-byte code digest above depends on the line endings of one Windows working tree. The same files with every CRLF read as LF hash to `f459ad7f62611d9783b9689a210731a3aa0f5c56e16dd416745ede758380d64e` both for the copy that ran and for the committed blobs of `b9fe3ee`, so the committed code at `b9fe3ee` is the code that ran. Reloading the run needs that code with the original raw bytes (the ignored `.norn/snap_t10`); commits after `b9fe3ee` change the digest by design.
 
 ## Design
 
@@ -41,7 +42,7 @@ network call, no generative model; the local pinned encoder is the only model. E
 | Equal inputs | one corpus, the 60-candidate pool, the RRF (k = 60) merge of G0's pool with the graph channel, the 10-source and 2,000-token limits, packaging and the frozen walk limits; time is reported, not matched |
 | Topologies | `NOISY_TEXT` (relations derived from the stored text, the realistic track, all four renderings); `TEXT_COLLAPSED_R47` (the same, parallel edges collapsed, non-preregistered diagnostic); `TEMPLATE_READBACK` and `GOLD_DIAGNOSTIC` (control and oracle upper bound, TEMPLATE only, never arms) |
 | Frozen margins | benefit at least +0.10 with a 95 % lower bound above 0; regression upper bound at most +0.02; privacy incidents 0 (`p06_margin_proposal.md` section 2, digest `84ac9ecc...`) |
-| Estimand | equal-cluster mean paired difference of slot recall (complete evidence set on gold SUPPORTED queries), 40 primary clusters, 1,000-sample cluster bootstrap, Holm over the 11 contrasts |
+| Estimand | equal-cluster mean paired difference of slot recall (complete evidence set on gold SUPPORTED queries), 40 primary clusters, 1,000-sample cluster bootstrap, Holm over the 11 contrasts (the preregistered text names a family of five; the G5 and G6 contrasts added in M2 enlarge it to 11, which is conservative, and the verdict uses the unadjusted interval) |
 
 ## Result
 
@@ -59,7 +60,7 @@ Primary pool (M1 to M4, 40 clusters, 160 supported queries per arm and track):
 
 - **No arm reaches the frozen benefit margin.** The best point estimate, G5 at +0.050 with a lower bound of 0.019, is half
   of +0.10, so `benefit_cleared` is false and the frozen rule labels the result **`G0_RETAINED_NO_BENEFIT`**. The small
-  positive G3, G4 and G5 differences are real in the paired data (Holm p below 0.05) and far below the pre-registered
+  positive G3, G4 and G5 differences are detected in this sample (Holm p below 0.05; exploratory, one role, one seed) and far below the pre-registered
   size that would justify the extra mechanism. G1 and G2 add nothing measurable.
 - **Seed effect (same G3 walk, only the seed channel changes).** G5 minus G3 is +0.006 [0.000, 0.019] (Holm p 1.0, no
   difference). G6 minus G3 is -0.044 [-0.075, -0.013] (Holm p 0.040): the exact channel alone seeds nothing on most
@@ -72,7 +73,9 @@ Primary pool (M1 to M4, 40 clusters, 160 supported queries per arm and track):
 - **Oracle and read-back controls (TEMPLATE, 40 clusters, descriptive).** G3 on the oracle (hidden gold graph) and on the
   read-back topology is +0.050 [0.000, 0.125] over G0 (2 of 40 clusters nonzero), and the oracle minus the text-derived
   G3 is 0.000 [0.000, 0.000]. Even a perfect graph moves slot recall by about the same small amount, so relation
-  extraction is not the limit here; the limit is how the walk's proposals reach the packaged evidence.
+  extraction is not what limits the result here. The proposal-to-evidence step is the candidate: on the pilot the graph
+  channel alone completed the gold set in its first 10 proposals for most queries and the preregistered RRF merge delivered
+  few of them (`p06_margin_proposal.md` section 5, the owner kept the merge frozen); that was not re-measured on this role.
 - **More neighbours are not benefit.** `new_to_the_pool` is 0 for every arm and track: the corpora hold 20 to 60 sources
   and the pool holds 60, so a graph arm can only re-rank sources G0 already retrieved. Gold slots gained over G0 are
   reported next to the proposal counts (for example G3 text: 81 gained, 14 lost, 147 of 192 queries with a complete
@@ -80,9 +83,11 @@ Primary pool (M1 to M4, 40 clusters, 160 supported queries per arm and track):
   is the effect. This scale cannot show a reach benefit (more distinct evidence than the conventional pool holds).
 - **Harm (G3 minus G0).** False answer 0.000 and false abstention 0.000, both non-discriminating (every arm abstains on
   every chain question because the question interpreter clears the requested fields, E-P06-001; no status gain or loss is
-  credited). False association +0.063 [-0.009, 0.143] over 48 clusters: the frozen rule cannot exclude a regression
-  (`NOT_EXCLUDED`). Privacy: 0 incidents in 1,280 private-source exposures (not independent trials; 95 % upper bound
-  about 0.23 %), by construction because private M4 sources never enter the runtime store; the denied-bridge walk is
+  credited). False association +0.063 [-0.009, 0.143] over 14 clusters (M3 and M5; 6 nonzero): the frozen rule cannot exclude a regression
+  (`NOT_EXCLUDED`). Privacy: 0 incidents in the 80 distinct private M4 queries (10 clusters), seen in 1,280 ledger rows that repeat those queries across arms and topologies
+  and are not independent trials. The exact one-sided 95 % upper bound is 3.7 % over the 80 queries and about 26 % over
+  the 10 clusters. The attested report's field `zero_incident_upper_bound_95` (0.23 %) divides by ledger rows and must not
+  be cited (erratum, R43); the code now reports the query and cluster bounds. The zero is by construction because private M4 sources never enter the runtime store; the denied-bridge walk is
   proven separately in `tests/test_diffusion_privacy.py` and T09.
 - **Non-primary families (descriptive, not in the pool).** M6 is at ceiling for every arm (16 of 16, including G0). M5
   (same-name twins, 16 supported queries) shows G0 0 of 16, G3 9 of 16, G6 14 of 16, with false associations G0 13, G3 18,
@@ -103,8 +108,9 @@ Primary pool (M1 to M4, 40 clusters, 160 supported queries per arm and track):
   the same synthetic generator, both exploratory; neither confirms the other and neither is the locked evaluation.
 - Not run: the evaluation role, G7, a corpus larger than the pool, tuned walk settings, any non-synthetic data.
 - Why the final evidence completes so few chains although proposals contain them (gold-diagnostic G3: proposals complete
-  in the top 10 on 37 of 48 supported queries, final complete sets on 2 of 40 clusters) was not diagnosed; the merge,
-  the 10-source packaging and the question interpreter are the candidates and none was isolated.
+  in the top 10 on 37 of 48 supported queries over all families, final complete sets on 2 of 40 supported primary-pool
+  queries on the template rendering) was not re-measured on this role; the merge, the 10-source packaging and the question
+  interpreter are the candidates, and the pilot measured the merge as the main one (section 5 of the margin proposal).
 - Operational lesson: the code digest hashes file bytes, so a mutation or format tool that rewrites line endings
   silently changes the digest of an attested run; mutation scripts for this repository must restore bytes, not text.
 

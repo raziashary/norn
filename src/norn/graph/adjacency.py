@@ -25,6 +25,7 @@ from norn.graph.contracts import (
     GraphSnapshot,
     NodeRef,
     Support,
+    instant,
 )
 
 DENIED = "NOT_AUTHORIZED_OR_NOT_FOUND"
@@ -303,12 +304,15 @@ class _Builder:
             "ORDER BY id",
             (self.ns, self.snap.seq),
         ).fetchall()
-        at = self.snap.valid_at
+        at = None if self.snap.valid_at is None else instant(self.snap.valid_at)
         return [
             r
             for r in rows
             if at is None
-            or (r["valid_from"] <= at and (r["valid_to"] is None or at < r["valid_to"]))
+            or (
+                instant(r["valid_from"]) <= at
+                and (r["valid_to"] is None or at < instant(r["valid_to"]))
+            )
         ]
 
     def _stored(self, row: sqlite3.Row) -> None:
