@@ -16,7 +16,7 @@ The explanation is a diagnostic read of the strongest path, not the evidence: th
 the packet assembled by the recall owner, and an explanation never adds a source to it.
 """
 
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -144,8 +144,16 @@ def _instant(value: str) -> datetime:
 class _Checker:
     """Re-reads current canonical state; one instance per release, caching only within it."""
 
-    def __init__(self, registry: Registry, graph: Graph, epoch: int, valid_at: str | None):
+    def __init__(
+        self,
+        registry: Registry,
+        graph: Graph,
+        epoch: int,
+        valid_at: str | None,
+        checkpoint: Callable[[], None] | None = None,
+    ):
         self.registry, self.graph, self.epoch, self.valid_at = registry, graph, epoch, valid_at
+        self.checkpoint = checkpoint or (lambda: None)
         self.db, self.ns, self.access = registry.db.connection, registry.ns, registry.access
         self.done: dict[str, StepRecord] = {}
 
@@ -155,6 +163,7 @@ class _Checker:
     def step(self, edge_id: str) -> StepRecord:
         if edge_id in self.done:
             return self.done[edge_id]
+        self.checkpoint()  # the caller's deadline and cancellation reach every re-read edge
         edge = self.graph.edge(edge_id)
         require(edge is not None, EDGE_CHANGED)
         assert edge is not None
@@ -308,14 +317,16 @@ def explain(
     *,
     epoch: int,
     valid_at: str | None = None,
+    checkpoint: Callable[[], None] | None = None,
 ) -> Explanation:
     """Explain the released sources that the walks proposed, after re-verifying every path edge.
 
     ``proposals`` is ``(walk name, walk result, its candidates)`` in priority order; a source
     proposed by several walks is explained once from the first. ``released`` is the set of stored
     source ids in the recall owner's final evidence; a proposed source outside it is not explained
-    and a released source no walk proposed gets no entry. Any failed check raises."""
-    checker = _Checker(registry, graph, epoch, valid_at)
+    and a released source no walk proposed gets no entry. Any failed check raises, and so does the
+    optional ``checkpoint`` (query deadline or cancellation), before any partial result exists."""
+    checker = _Checker(registry, graph, epoch, valid_at, checkpoint)
     wanted = set(released)
     first: dict[str, tuple[Any, Candidate]] = {}
     by: dict[str, list[str]] = {}

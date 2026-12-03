@@ -2205,18 +2205,18 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P06-T09 — Stress hubs wrong seeds ACL bridges and cancellation
 
-- [ ] **P06-T09**
-- **State:** PLANNED.
-- **Files:** `tests/test_graph_adversarial.py`, `tests/test_graph_budgets.py`.
+- [x] **P06-T09**
+- **State:** DONE.
+- **Files:** `tests/test_graph_adversarial.py`, `tests/test_graph_budgets.py`, `src/norn/graph/explain.py`.
 - **Depends:** P06-T08.
 - **Source:** Pattern completion via graph activation diffusion; Damped graph propagation pseudocode; [design](#graph-algorithms).
-- **Change:** Test eligible normalization, distinct nodes/edges plus repeated transition caps, deadlines and mid-read security change.
+- **Change:** Test eligible normalization, distinct nodes/edges plus repeated transition caps, deadlines and mid-read security change. **Scope as built (3 December 2026):** owner answers (question tool, M2 run): the stress tests call the real arm dispatch `graph_arms.walk` on a real store and then T08's `explain` (no new runtime facade; the graph capability stays for T11), and deadlines and cancellation are proven with deterministic checkpoints and an injected clock (no real wall-clock sleeps). One source change: `explain` takes an optional `checkpoint`, called once per re-read edge, so a deadline or cancellation reaches the explanation (T08 had no time bound).
 - **Consumer:** Real graph facade returns honest bounded or unavailable envelope.
 - **Positive proof:** Allowed path survives; decoy obeys all caps and canceled work terminates.
 - **Negative proof:** Private bridge never traversed; truncated graph not reported exact stationary full-graph result.
 - **Gate:** G-BUDGET. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_adversarial.py`, `tests/test_graph_budgets.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P06-018: 15 tests in `tests/test_graph_adversarial.py` and `tests/test_graph_budgets.py` and the mutation results in the entry.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p06-t10"></a>

@@ -148,7 +148,7 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Shared candidate/token/model/graph unique and repeated work/time/retry/queue bounds are actual; normal input succeeds and cancel closes owned resources.
 - **Negative / falsification control:** Per-iteration-only cap retry storm timeout-as-complete hidden provider and orphan process fail; old services remain untouched.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P03-003: actual query/SQLite/model token-attempt limits, full-packet token checks, redacted stages and installed native in-flight cancel/deadline terminate owned workers; cleanup passes. P06 graph repeated work and P11/P12 queues/security envelopes remain NOT_RUN.
+- **Evidence:** E-P03-003: actual query/SQLite/model token-attempt limits, full-packet token checks, redacted stages and installed native in-flight cancel/deadline terminate owned workers; cleanup passes. E-P06-018 (P06-T09): through the real arm dispatch, dense decoys stay within the default node, edge and transition caps, a capped activation walk is flagged and differs from the converged one, hub fanout cuts are counted, every walking arm and the checked explanation stop at a cancellation or an injected-clock deadline with no partial result, and a private bridge is neither crossed nor visible in any count; the node and edge caps through the facade and a real wall-clock deadline are not exercised. P11/P12 queues/security envelopes remain NOT_RUN.
 
 ## G-BINDING — Complementary views and aligned cue geometry
 
