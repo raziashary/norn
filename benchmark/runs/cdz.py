@@ -77,6 +77,7 @@ class Train:
     memories: tuple[Memory, ...]
     queries: tuple[TrainQuery, ...]
     digest: str
+    excluded: int = 0  # memories dropped because the tune role holds the same event
 
 
 @dataclass(frozen=True)
@@ -124,14 +125,16 @@ def _verified(root: Path, prefixes: tuple[str, ...], extra: tuple[str, ...] = ()
     return {"manifest": manifest, "names": names}
 
 
-def load_train(root: Path) -> Train:
+def load_train(root: Path, exclude: frozenset[str] = frozenset()) -> Train:
     """The train-role memories and their query-to-positive pairs; the manifest digests are checked.
 
-    Only ``captures/train``, ``published/train`` and ``pairs.json`` are read."""
+    Only ``captures/train``, ``published/train`` and ``pairs.json`` are read. A memory whose event
+    id is in ``exclude`` (an event the tune role also holds) is not used for training."""
     _verified(root, ("captures/train/", "published/train/"), ("pairs.json",))
     pairs = load(root / "pairs.json")["pairs"]["pairs"]
     memories: list[Memory] = []
     queries: list[TrainQuery] = []
+    excluded = 0
     for pair in pairs:
         qid = pair["query_id"]
         capture = load(root / "captures" / "train" / f"{qid}.json")
@@ -141,6 +144,9 @@ def load_train(root: Path) -> Train:
         for item in capture["memories"]:
             found = {source_event[s] for s in item["source_ids"]}
             require(len(found) == 1, "CDZ_MEMORY_EVENT")
+            if next(iter(found)) in exclude:
+                excluded += 1
+                continue
             index = len(memories)
             memories.append(
                 Memory(
@@ -161,7 +167,7 @@ def load_train(root: Path) -> Train:
                 TrainQuery(public["query"]["text"], array(capture["query"], (384,)), positives)
             )
     require(bool(memories) and bool(queries), "CDZ_TRAIN_EMPTY")
-    return Train(tuple(memories), tuple(queries), file_digest(root / "manifest.json"))
+    return Train(tuple(memories), tuple(queries), file_digest(root / "manifest.json"), excluded)
 
 
 def load_tune(root: Path) -> Tune:
@@ -427,6 +433,7 @@ def study(
             "train_digest": train.digest,
             "tune_digest": tune.digest,
             "train_memories": len(train.memories),
+            "train_memories_excluded_shared_with_tune": train.excluded,
             "train_examples": len(codes),
             "tune_events": len(tune.memories),
             "tune_episodes": len(eps.ids),
@@ -516,6 +523,7 @@ def _downstream(
     intrusions: dict[tuple[float, str], dict[str, tuple[str, float]]] = defaultdict(dict)
     fabricated = 0
     summary: dict[str, Any] = {}
+    audit: dict[float, list[int]] = {f: [0, 0] for f in FRACTIONS}  # gold facets, wrong ones
     for fraction in FRACTIONS:
         for index, query in enumerate(tune.queries):
             if not query.applicable:
@@ -531,6 +539,10 @@ def _downstream(
             for arm, vector in predicted.items():
                 top[arm], dropped = _top(base, vector, stored, sources)
                 fabricated += dropped if arm == "C_decoder" else 0
+            for gold in sorted(query.relevant):  # the facet error audit needs the gold event
+                wrong = reconstruction.facet_errors(predicted["C_decoder"], stored, gold)
+                audit[fraction][0] += int(stored[gold].mask.sum())
+                audit[fraction][1] += len(wrong)
             best: list[str] = base[:LIMIT]
             best_recall = slot_recall(best, query.relevant)
             for gold in sorted(query.relevant):  # the oracle control uses the gold facets
@@ -572,7 +584,14 @@ def _downstream(
     )
     harm["quantity"] = "CROSS_CLUSTER_INTRUSION_TOP10_C_MINUS_BASELINE"
     return (
-        {"per_fraction": summary, "scope": "POOLED_ALL_TUNE_EPISODES_STRESS_NOT_RETRIEVAL"},
+        {
+            "per_fraction": summary,
+            "facet_error_audit": {
+                str(f): {"gold_facets": a, "nearest_stored_facet_is_another_event": w}
+                for f, (a, w) in audit.items()
+            },
+            "scope": "POOLED_ALL_TUNE_EPISODES_STRESS_NOT_RETRIEVAL",
+        },
         (fabricated),
         contrasts,
         harm,
@@ -618,8 +637,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--epochs", type=int, default=EPOCHS)
     args = parser.parse_args(argv)
     require(not args.output.exists(), "REPORT_EXISTS")
-    train = load_train(args.runs_root / TRAIN_RUN)
     tune = load_tune(args.runs_root / TUNE_RUN)
+    train = load_train(args.runs_root / TRAIN_RUN, frozenset(tune.identities))
     with tempfile.TemporaryDirectory(prefix="norn-cdz-") as scratch:
         encode = encoder(args.model_root, Path(scratch) / "store")
         try:

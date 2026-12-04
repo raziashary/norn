@@ -40,6 +40,18 @@ STALE = "STALE"
 MAX_EVENTS = 256
 
 _NOT_READY = "BINDING_PROJECTION_NOT_READY"
+# A lost authorization, a deadline, a cancellation or an exhausted budget is not a stale facet:
+# the caller must see it raise instead of rebuilding after a timeout.
+_PROPAGATE = frozenset(
+    {
+        "NOT_AUTHORIZED_OR_NOT_FOUND",
+        "QUERY_SECURITY_CHANGED",
+        "QUERY_DEADLINE",
+        "QUERY_CANCELLED",
+        "PROJECTION_ARTIFACT_BUDGET",
+        "STORE_QUERY_UNAVAILABLE",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -123,7 +135,7 @@ def read(
         try:
             identity, payloads = projection.load(engine, corpus, VARIANT, "NONE", owned)
         except NornError as error:
-            if error.code in {"NOT_AUTHORIZED_OR_NOT_FOUND", "QUERY_SECURITY_CHANGED"}:
+            if error.code in _PROPAGATE:
                 raise
             state, code = UNAVAILABLE, error.code
             if error.code != _NOT_READY:

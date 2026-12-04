@@ -122,8 +122,50 @@ def test_event_ids_must_be_a_nonempty_tuple_of_distinct_labels(store, bad):
         cdz.read(store, query(), bad)  # type: ignore[arg-type]
 
 
-def test_the_exact_reader_has_no_decoder_dependency():
+@pytest.mark.parametrize(
+    "code",
+    ["QUERY_DEADLINE", "QUERY_CANCELLED", "PROJECTION_ARTIFACT_BUDGET", "STORE_QUERY_UNAVAILABLE"],
+)
+def test_a_timeout_or_budget_error_is_raised_not_reported_as_a_stale_facet(
+    store, monkeypatch, code
+):
+    event = store.write(request("tuesday"))["event_id"]
+    store.project_binding("B0")
+
+    def broken(*args, **kwargs):
+        raise NornError(code)
+
+    monkeypatch.setattr(projection, "load", broken)
+    with pytest.raises(NornError, match=code):
+        cdz.read(store, query(), (event,))
+
+
+def test_a_genuine_projection_failure_is_still_a_stale_facet(store, monkeypatch):
+    event = store.write(request("tuesday"))["event_id"]
+    store.project_binding("B0")
+
+    def stale(*args, **kwargs):
+        raise NornError("BINDING_MANIFEST_MISMATCH")
+
+    monkeypatch.setattr(projection, "load", stale)
+    assert cdz.read(store, query(), (event,))[event].state == cdz.STALE
+
+
+def test_the_exact_reader_imports_no_decoder():
+    import ast
+
     import norn.embedding.cdz as module
 
-    source = Path(module.__file__).read_text(encoding="utf-8")
-    assert "decoder" not in source.lower().replace("no decoder", "")
+    tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+    imported = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    } | {
+        f"{node.module}.{alias.name}"
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    }
+    assert not any("decoder" in name or "reconstruction" in name for name in imported)

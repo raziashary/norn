@@ -44,12 +44,16 @@ def evaluate(cases: Sequence[fixture.Case]) -> dict[str, Any]:
     rows: dict[str, dict[str, dict[str, Any]]] = {a: {} for a in arms.ARMS}
     cpu: dict[str, float] = dict.fromkeys(arms.ARMS, 0.0)
     ineligible_returned = 0
+    relevance: dict[str, list[float]] = defaultdict(list)
     pools = set()
     for case in cases:
-        pool = arms.eligible(case.records)
+        # derived here from the status field, not through the arms' own filter, so it can disagree
+        pool = tuple(r for r in case.records if r.status == "ELIGIBLE")
         pools.add(len(pool))
         denied = {r.record_id for r in case.records} - {r.record_id for r in pool}
         base_top = None
+        by_relevance = arms.base_order(case.query, pool)[:KEEP]
+        relevance[case.kind].append(len(set(by_relevance) & case.gold) / len(case.gold))
         for arm in arms.ARMS:
             started = time.process_time()
             ranking = arms.rank(arm, case.query, case.records)
@@ -80,6 +84,7 @@ def evaluate(cases: Sequence[fixture.Case]) -> dict[str, Any]:
         "cpu_seconds": cpu,
         "ineligible_returned": ineligible_returned,
         "pool_size": pools.pop(),
+        "relevance_retention": {k: sum(v) / len(v) for k, v in sorted(relevance.items())},
     }
 
 
@@ -233,6 +238,11 @@ def study(cases: Sequence[fixture.Case] | None = None) -> dict[str, Any]:
         "coverage": coverage(cases),
         "contrasts": table,
         "retention": retention(evaluated),
+        "retention_relevance_only_control": {
+            "label": "POST_HOC_ADDED_AFTER_THE_FIRST_REPORT",
+            "needed_retained_by_kind": evaluated["relevance_retention"],
+            "note": "top-8 by the shared BM25 base, no salience; the S0 tier is recency only",
+        },
         "cost": {"cpu_seconds": evaluated["cpu_seconds"], "clusters": len(cases)},
         "ineligible_returned": evaluated["ineligible_returned"],
         "verdict": verdict(table, evaluated["ineligible_returned"]),
