@@ -11,34 +11,39 @@ sees only committed work, and a second writer gives up after five seconds with `
 this phase it leaked a raw SQLite error). faiss is installed for offline studies only. No external vector, graph or
 cache store exists. `norn capabilities` lists this under `backends`.
 
-Two older document lines describe WAL. The code does not run WAL; switching is an owner decision.
+The MDP and the blueprint describe WAL in places. The code does not run WAL; switching is an owner decision.
 
 ## Reads while writes arrive
 
 200 events, lexical projection, 3 reader processes with 400 R0 recalls each planned, 180 s cap per cell.
 
-| Cell | Planned | Issued | Answered | Not published | Store busy | Writer |
+| Cell | Planned | Issued | Returned | Not published | Store busy | Writer |
 |---|---|---|---|---|---|---|
 | readers_only | 1200 | 150 | 150 | 0 | 0 | none |
 | appending | 1200 | 198 | 0 | 15 | 183 | 872 appends |
 | appending_and_republishing | 1200 | 154 | 47 | 54 | 53 | 32 appends, 32 publications |
 
-"Not published" is `PROJECTION_NOT_READY`; "Store busy" is `STORE_QUERY_UNAVAILABLE`. No latency percentile is given:
-no cell reached 1,000 answered reads.
+"Returned" counts recalls that came back with a document. All of them said `NOT_ESTABLISHED` with
+`MISSING_CASE_INPUT`, because the probe named no predicate or requested field: this measures retrieval, not answers.
+"Not published" is `PROJECTION_NOT_READY`; "Store busy" is `STORE_QUERY_UNAVAILABLE`, which stands for any SQLite
+error inside a query. Every cell ended at its 180 s cap, so the planned workload was not completed.
+No latency percentile is given: no cell reached 1,000 returned reads.
 
 Two things produce this, and neither is new code:
 
 - **Recall is slow at this size.** It reads every eligible event before ranking (refactor backlog P1-F7). A separate
   profile of one recall on the seed store took about 3.3 s, ran 27,848 SQL statements and read 200 events.
 - **Recall does not wait for a lock.** The query budget sets SQLite's busy timeout to zero, so a statement that meets a
-  committing writer fails at once. A long recall meets one often.
+  committing writer fails at once (`tests/test_backend_contract.py`). That a long recall meets one often is the likely
+  reading of the "Store busy" counts, not something the run recorded.
 
 On top of that, each write leaves the published projection behind, and recall refuses until the next publication. With a
 writer every 0.2 s and no republication, no read was answered. Options for the owner: WAL, a bounded wait inside the
 query budget, serving the previous publication during a rebuild (P11-T07), and an index or cache for eligibility. None
 was made.
 
-The run did not record process memory or a backlog; there is no queue to measure.
+Not measured: process memory, backlog or queue lag (there is no queue), convergence after a write, purge windows and
+recovery objectives.
 
 ## Upgrades
 
@@ -50,8 +55,14 @@ has been rehearsed.
 ## Restore
 
 Restoring a backup used to bring back whatever was denied or revoked afterwards. `norn restore` copies the backup to a
-new place, re-reads every source, applies the denials, narrowing labels and revocations from a `norn security-ledger`
-export through the engine, rebuilds the projection and then renames the directory into place.
+new place, checks the database's integrity, re-reads every source, applies from a `norn security-ledger` export the
+denials with everything they had withdrawn through lineage, labels set to a specific scope and revocations, through the
+engine, rebuilds the projection and then renames the directory into place. The pre-upgrade copy that opening an older
+backup writes is removed from the new store, since it holds none of those restrictions.
+
+The end review found two holes in the first version, both fixed with tests that failed before: a derived record stayed
+readable when its lineage had been recorded after the backup, and an older backup left an unrestricted copy inside the
+restored directory.
 
 Observed in the tests and in one command-line drill:
 
@@ -72,6 +83,9 @@ What it does not protect against:
 - Replacing `canonical.sqlite3` in the backup with another valid database is not detected.
 - Applied restrictions are recorded as the restoring operator's; the original actor and time are only in the ledger.
 - A ledger is only as new as its export. Restrictions made after it are not in it.
+- The restoring operator needs, under the backup's grants, read access to everything it has to deny; otherwise the
+  restore stops and publishes nothing.
+- If removing a failed staging copy itself fails, the copy stays behind without a separate message.
 
 ## Not run
 

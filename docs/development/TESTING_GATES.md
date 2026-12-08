@@ -88,7 +88,7 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Canonical denial immediate; lineage invalidates aggregate/cache/graph and per-artifact purge acknowledgments reflect declared backup/trace/parameter obligations.
 - **Negative / falsification control:** Outage/rebuild/restore cannot resurrect content; tombstone alone not complete erasure; unknown unlearning remains explicit.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P01-003; P01 phase-local contracts/reader/control/installed proof and end review PASS. Later owning tasks remain unexecuted; no cross-phase completeness claim.
+- **Evidence:** E-P01-003; P01 phase-local contracts/reader/control/installed proof and end review PASS. Later owning tasks remain unexecuted; no cross-phase completeness claim. E-P11-002 (P11-T10): a restored backup withholds what was denied afterwards, including derived records reached through later lineage, only with an unmodified current ledger (R60); purge unmeasured.
 
 ## G-CUSTODY — Hidden world and study information barrier
 

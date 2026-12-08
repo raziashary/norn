@@ -23,6 +23,7 @@
 - **My answer (editable):** Option (a).
 - **Authority:** ADR-0030, ADR-0034, ADR-0038.
 - **Verification:** `evidence/p11_plan.md` committed before code, P11 tests, the phase end review.
+- **Amendment (9 December 2026, end review):** P11-T12 and P11-T14 are recorded done without process memory, backlog, queue lag, convergence, purge or recovery windows, and P11-T10 without recovery objectives; the card texts name them. The owner may reopen those cards.
 
 ## ADR-0038 — P10 outcome: no code is adopted (9 December 2026)
 

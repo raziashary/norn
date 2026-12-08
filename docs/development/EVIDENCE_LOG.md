@@ -1,5 +1,14 @@
 # Evidence log
 
+## E-P11-002 — P11 end review and resolution (9 December 2026)
+
+- Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials, 12 findings; it ran `tests/test_restore.py` only and did not execute its high finding.
+- High, confirmed by a test that failed first: a derivation recorded after the backup was lost by replaying denial selectors, so the restored store served the derived record. The ledger now carries tombstones and restore denies each one the backup holds. Replaying only what was withdrawn cannot widen a denial, since the lineage closure of a withdrawn object lies inside the original closure.
+- Medium, confirmed the same way: an older backup left `canonical.sqlite3.before-upgrade-*` inside the restored store. Removed before publication; the backup it came from is untouched.
+- Also fixed: integrity check on the staged database, path check on it, pinned error codes, tests for an absent target, a non-database file and the busy code under an exclusive lock.
+- Records corrected: every load cell ended at the cap, all returned reads were `NOT_ESTABLISHED` (no predicate asked), busy attribution is inferred, unmeasured windows listed. The 3.3 s profile and the command-line drill were run from uncommitted scratch scripts and have no receipt in the repository.
+- Validation: `python -m pytest -q -p no:cacheprovider tests/test_restore.py tests/test_backend_contract.py`, 23 passed; ruff and mypy clean.
+
 ## E-P11-001 — P11-T01, T08, T10, T12 and T14 local operations (9 December 2026)
 
 - Plan frozen first (`7705e17`, ADR-0039, start adversary Claude Haiku 5.5 high, 14 findings). Code `61043bf`.
