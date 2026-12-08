@@ -470,6 +470,20 @@ class Engine:
         )
         require(not destination.exists(), "BACKUP_EXISTS")
         destination.mkdir(parents=True)
+        try:
+            self._fill_backup(destination)
+        except BaseException:
+            # Only the directory made above. A partial copy must neither look like a backup nor
+            # block a retry.
+            shutil.rmtree(destination, ignore_errors=True)
+            raise
+        return {
+            "path": str(destination),
+            "verified": True,
+            "scope": "local synthetic SQL/blobs/projections; deletion controls preserved",
+        }
+
+    def _fill_backup(self, destination: Path) -> None:
         self.db.backup(destination / "canonical.sqlite3")
         # Synthetic local pilot only. Content-addressed blobs never change after publication.
         blobs = destination / "blobs"
@@ -522,8 +536,3 @@ class Engine:
 
                 for manifest in binding_manifests:
                     binding_readback(restored, manifest[0], current_revision=False)
-        return {
-            "path": str(destination),
-            "verified": True,
-            "scope": "local synthetic SQL/blobs/projections; deletion controls preserved",
-        }

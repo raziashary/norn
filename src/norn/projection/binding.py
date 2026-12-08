@@ -58,12 +58,12 @@ def build(
     checkpoint_digest = ck.sha256 if ck else "NONE"
     revision = method(variant, checkpoint_digest)
     store = artifacts(engine)
-    if ck is not None:
-        assert checkpoint_path is not None
-        require(
-            store.put(checkpoint_path.read_bytes()) == checkpoint_digest,
-            "CHECKPOINT_SOURCE_CHANGED",
-        )
+    if ck is not None and checkpoint_path is not None:
+        # Compare before publishing: a file swapped since the load must not enter the store.
+        with checkpoint_path.open("rb") as stream:
+            held = stream.read(checkpoint.MAX_BYTES + 1)
+        require(digest(held) == checkpoint_digest, "CHECKPOINT_SOURCE_CHANGED")
+        store.put(held)
     now = aware(engine.db.clock())
     request = RecallRequest(
         "binding projection",
