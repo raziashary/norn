@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0038 — P10 outcome: no code is adopted (9 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030 answer 4). The owner may edit the answer below.
+- **Question:** Which vector representation does P11 operate, given the frozen rule's result?
+- **Why:** Only fp16 passed (recall@10 0.999 at half the bytes); it was 6.7 times slower per query than float32 here, and serving has no compressed capability.
+- **Options:** (a) keep the float32 projection and exhaustive scan, record fp16 as a candidate (chosen); (b) add an fp16 projection capability (schema and contract change, slower search); (c) change the vector artifact from JSON to binary float32 (contract change, larger saving than any code, no recall cost).
+- **Recommendation / decision:** (a) for P11. (c) is the recommendation to the owner if storage matters; it was not made.
+- **What affects what:** P11 operates float32; no schema, serving or artifact change; no storage or speed claim beyond the measured store.
+- **My answer (editable):** Option (a); (c) left for the owner.
+- **Authority:** ADR-0030, ADR-0037.
+- **Verification:** `evidence/compression.md`, E-P10-001, P10 tests.
+
 ## ADR-0037 — P10 compression study design (9 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030 answer 4; ADR-0034 question 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 18 findings folded into `evidence/p10_plan.md`).

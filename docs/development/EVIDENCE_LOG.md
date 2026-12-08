@@ -1,5 +1,14 @@
 # Evidence log
 
+## E-P10-001 — P10 compression study (9 December 2026)
+
+- Plan and rule committed first (`e0f86c2`, ADR-0037, start adversary Claude Haiku 5.5 high, 18 findings). Code `c2e4f43`, sampling fix `37cd88c`.
+- Commands: `python -m benchmark.runs.compression --model-root .norn/models --cache .norn/p10/vectors.npz --output docs/development/evidence/p10_compression.json --enable-models`, then `python -m benchmark.runs.compression_ann` with the same cache, output `p10_ann.json`; exit 0, encode 253 s, study 913 s, wall cap 7,200 s, no network, no generation.
+- Discarded first run: all 500 queries used one sentence frame (every 40th statement with four frames) and the cache stamp did not cover the query choice. Receipts kept at `.norn/p10/first_run_*.json` (SHA-256 `bbd64acd…`, `436fa3b1…`). Arms and rule unchanged.
+- Result: storage-eligible and undominated: fp16 only (recall@10 0.999, 15.36 MB against 30.72, p50 10.75 ms against 1.61). int8 0.957, binary and product codes 0.10 to 0.66 with codebooks fitted on unrelated frames. HNSW recall 0.74 to 0.93 in the planned sweep, 1.000 at efSearch 2048. JSON vector artifacts are 8,148 bytes per record.
+- Consumer: compressed codes derived from a real store's verified projection through the public engine, refused after write, denial, codebook or encoder change (`tests/test_compressed_updates.py`, encoder stood in by fixed vectors).
+- Limits: templated synthetic text, one encoder, one machine, one timing run; no serving change.
+
 ## E-P09-003 — P09 resolution check, cue transfer and validation (9 December 2026)
 
 - Resolution check by the same reviewer, who now read the blueprint: 8 of 14 findings resolved, 6 partly, 11 new, none high.
