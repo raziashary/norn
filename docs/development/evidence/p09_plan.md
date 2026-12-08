@@ -140,11 +140,15 @@ comparator, no human-validated Indonesian. Zero observed leaks is not zero risk.
 
 - No compute probe or wall cap was written; the whole run took 290 s, far inside the six-hour limit.
 - Recall deadlines were 600,000 ms, not the 30,000 default; the receipt lists the other three budgets only.
-- The key was read from `.env` by a scratch Python loader and handed to that one command's environment.
+- The key was read from `.env` by a Python loader kept outside the repository (so that step is not reproducible from
+  it) and handed to that one command's environment only.
 - Expectations for the pass after denial were not in this plan's table; they were committed with the fixture
   before the run and match the existing exclusion rule.
 - After the end review: the runner also scans replies and counts wrong non-null answers (not in the stored run,
-  where there were none), and the omission count is absent when a scan is cut short.
+  where no answerable question got a different value), and the omission count is absent when a scan is cut short. The study was not rerun, so `wrong_answer`,
+  `context_status` and the reply scan are exercised by tests only.
+- After the resolution check: a cue transfer measurement was added to the T04 runner (not in this plan), run once
+  with the pinned encoder and no generation.
 
 ## Start adversary
 

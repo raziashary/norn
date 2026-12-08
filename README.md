@@ -250,7 +250,8 @@ frozen for it, which is weaker than showing it cannot help.
 | P08 | Model-written summaries (GPT OSS 120B) | 30 of 30 passed the checks and repeat the counts, errors included: off | E-P08-001 |
 | P08 | A learned update from replayed reports | Passed its target, then failed the opposite question every time: not kept | E-P08-001 |
 | P09 | Next-turn recall over 24 correction histories | Expected status and reason on 144 of 144 questions for R0 and R2, a ceiling the test inputs make easy; a latest-wins shortcut misses every historical question | E-P09-001 |
-| P09 | A fixed generator (GPT OSS 120B) over the same evidence | 47 of 60; 12 wrong answers to unanswerable questions, tied to the prompt asking for a zone code | E-P09-001 |
+| P09 | Cross-language cues over eight reports | Own report first 4 of 8 (dense) and 3 of 8 (hybrid); Indonesian cues found no English report | E-P09-003 |
+| P09 | A fixed generator (GPT OSS 120B) over the same evidence | 47 of 60; 12 wrong answers to unanswerable questions, consistent with the prompt asking for a zone code | E-P09-001 |
 
 What comes next:
 

@@ -58,4 +58,8 @@ def test_latest_wins_answers_the_historical_questions_wrongly(replayed):
 def test_the_gold_table_is_fixed_before_a_run(replayed):
     assert replayed["gold_sha256"] == fixture.gold_sha256(3)
     assert fixture.gold_sha256(3) != fixture.gold_sha256(4)
+    # The digest the P09 study recorded: a later change to a question or expectation shows.
+    assert fixture.gold_sha256(24) == (
+        "d5f9cff88c29920ebbe1b11a61b92b92bdaa229f6436d7e059b96b39e1f81927"
+    )
     assert calibrate.summarize(replayed["rows"])["R0"]["all"]["forbidden_returned"] == 0

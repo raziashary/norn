@@ -23,6 +23,7 @@
 - **My answer (editable):** Option (b).
 - **Authority:** ADR-0030, ADR-0034, ADR-0035.
 - **Verification:** `evidence/p09_plan.md`, P09 tests, the phase end review.
+- **Amendment (9 December 2026, after the resolution check):** to record DONE cards the MDP dependency lines changed, T07 from T06 to T04 and T13 from T12 to T09, because the document checker refuses a done card behind a blocked one. The answer above did not name that edit; the owner may reverse it.
 
 ## ADR-0035 — P08 outcome and retained flags (9 December 2026)
 

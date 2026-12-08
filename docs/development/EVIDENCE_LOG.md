@@ -1,5 +1,14 @@
 # Evidence log
 
+## E-P09-003 — P09 resolution check, cue transfer and validation (9 December 2026)
+
+- Resolution check by the same reviewer, who now read the blueprint: 8 of 14 findings resolved, 6 partly, 11 new, none high.
+- Fixed: the command-line refusal asserts `CONTEXT_SCOPE_MISMATCH` exactly; the recorded gold digest is pinned in a test; a test name that implied wording robustness; record sentences that said "tied to the prompt" (the prompt was never varied, so "consistent with"), "denial at every clock" and "no wrong non-null answer".
+- Added for T04: `python -m benchmark.runs.interactive --store .norn/p09-cues-store --model-root .norn/models --output docs/development/evidence/p09_cue_transfer.json`, exit 0. Cross-language first-place hits 4 of 8 (R1) and 3 of 8 (R2); Indonesian cues never returned an English report. The card is closed as an investigation with that outcome; free-text cross-language retrieval is not established.
+- The study behind E-P09-001 was run at `f73be8e` and not rerun after `d3e384a`. `pack` can also refuse with `PACKET_BUDGET` (more than 64 items), and the reply scan is text-based, so a bare zone code in a reply would not trip it.
+- Validation: full suite at `ddbf833`, `python -m pytest -q -p no:cacheprovider`, 807 passed in 1407.65 s, exit 0; after the fixes above, ruff, ruff format, mypy (166 files) and the P09 runner tests pass. `norn continuity` smoke on a fresh store at `ddbf833`'s source: one item packed, gap `level`, no source text in the packet, resume `CURRENT`.
+- Blueprint notes for the owner: section 15.6 asks every derived artifact to keep lineage so revocation reaches it, which a caller-held packet cannot honour (R56); section 17.2 separates withheld from absent, which bears on R57.
+
 ## E-P09-002 — P09 end review and resolution (9 December 2026)
 
 - Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials; no high finding, 14 medium and low, none executed by the reviewer. It did not read the blueprint in this pass.

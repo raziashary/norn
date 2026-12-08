@@ -33,7 +33,8 @@ corrections were denied. Retained configuration: R2, with R0 beside it.
 | Indonesian question, day resolved from "yesterday" | 11 |
 | value never recorded | 0 |
 
-No answer was a wrong non-null value, no reply was unreadable and no citation named a report that was not given.
+No question that had a supported value got a different value, no reply was unreadable and no citation named a report
+that was not given.
 
 ## Abstention (T08)
 
@@ -43,13 +44,33 @@ Only three reason codes occurred (`SUFFICIENT`, `NO_KNOWN_SUPPORT`, `AMBIGUOUS`)
 contradictory sources, unindexed sources and the corpus budget never occurred: every correction replaces a
 report, so the conflict path was not exercised at all.
 
+Selective coverage was 96 of 144 questions answered, selective risk 0 of 96 and reason classification 144 of 144.
+There is no numeric confidence, so AURC, Brier score and calibration error do not apply. Partial answers and asking
+for the missing fact were not measured.
+
+## Cue transfer across languages (T04)
+
+Here the text is all the system gets: eight reports about one person, four in English and four in Indonesian, and
+no name, field or day filter beyond what the sentences share. The default evidence budget returns three of the
+eight. Rows count cues whose own report came first (chance is 1 in 8). Raw rows: `p09_cue_transfer.json`.
+
+| Cue | R0 | R1 | R2 |
+|---|---|---|---|
+| same language as the report | 5 of 8 | 4 of 8 | 6 of 8 |
+| the other language | 0 of 8 | 4 of 8 | 3 of 8 |
+| mixed | 6 of 8 | 5 of 8 | 5 of 8 |
+
+Cross-language retrieval is not reliable here. The direction matters: with an English cue, R1 put all four
+Indonesian reports first; with an Indonesian cue, neither R1 nor R2 returned any of the four English reports at all.
+Eight hand-written reports are a probe, not an estimate, and the encoder was not changed or tuned in response.
+
 ## How to read this
 
 - The retrieval result is a ceiling, not a strength. The host supplies the name, the field and the day, each
   question matches one to three records, and nothing was ever cut by a budget. It shows that corrections,
   knowledge time, timezone and denial are applied as designed on these cases. It does not compare R0 with R2.
-- The wording of a question selected nothing, in any language, for the same reason. Retrieval driven by
-  Indonesian or mixed text was not measured.
+- The wording of a question selected nothing in these histories, for the same reason. Where wording does decide,
+  see the cue transfer section.
 - The 12 false answers measure my prompt as much as the model. It told the model to reply with a zone code, then
   asked which bay was used. Norn's status for those questions was `NOT_ESTABLISHED`; the prompt did not carry the
   status, and no consumer that obeys it was run. The prompt was not changed and rerun: the 60 calls were used.

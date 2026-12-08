@@ -204,7 +204,5 @@ def test_write_project_exit_and_resume_through_the_command_line(tmp_path):
         str(tmp_path / "resume.json"),
         expected=2,
     )
-    assert refused["error"] == "CONTEXT_SCOPE_MISMATCH" or refused["error"] == (
-        "NOT_AUTHORIZED_OR_NOT_FOUND"
-    )
+    assert refused["error"] == "CONTEXT_SCOPE_MISMATCH"
     assert "ZoneA" not in json.dumps(refused)

@@ -2665,7 +2665,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No prior-user text/citation/count or malicious stored instruction may cross scope or authorize action.
 - **Gate:** G-ACL. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_interactive_scope.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P09-001, E-P09-002: two workspaces, questions in three languages (wording selects nothing, so cross-language retrieval is not measured) and a stored instruction that is quoted and changes nothing.
+- **Evidence:** E-P09-001, E-P09-002: two workspaces, and a stored instruction that is quoted and changes nothing. E-P09-003: cross-language cue transfer measured and not reliable (4 of 8 first with R1, 3 of 8 with R2).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t05"></a>
@@ -2719,7 +2719,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Stronger model/context/tool count cannot be credited to Norn retrieval; no provider call without explicit enablement.
 - **Gate:** G-RESEARCH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_answer_tracks.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P09-001: retrieval track and 60-call fixed-generator track (47 right, 12 false answers tied to the prompt's answer format); native track not run. Ordering edge amended by ADR-0036.
+- **Evidence:** E-P09-001: retrieval track and 60-call fixed-generator track (47 right, 12 false answers, consistent with the prompt's zone-code answer format, which was not varied); native track not run. Dependency changed from T06 under the ADR-0036 amendment.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t08"></a>
@@ -2737,7 +2737,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Cosine/PPR/self-confidence not probability; test tuning or revealing unauthorized-source reason invalidates study.
 - **Gate:** G-ABSTENTION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_selective_prediction.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P09-001, E-P09-002: false answer and false abstention counts with trivial baselines; no numeric confidence; three of the reason codes exercised.
+- **Evidence:** E-P09-001, E-P09-002: false answer and false abstention counts with trivial baselines; no numeric confidence (so no Brier, ECE or AURC), coverage 96 of 144 at selective risk 0; three of the reason codes exercised.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t09"></a>
@@ -2827,7 +2827,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** An unexecuted adapter class, missing required comparator or secretly switched model cannot become a measured baseline or disappear from final study scope.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; `tests/test_comparator_matrix.py`, actual capability/validation CLI bound before execution.
-- **Evidence:** E-P09-001 and `evidence/comparator_capabilities.md`, checked against the repository and read by the end review. Ordering edge amended by ADR-0036.
+- **Evidence:** E-P09-001 and `evidence/comparator_capabilities.md`, checked against the repository and read by the end review. Dependency changed from T12 under the ADR-0036 amendment.
 - **Completion:** Full matrix independently reviewed; no efficacy claim is implied by capability declaration.
 
 <a id="p10"></a>

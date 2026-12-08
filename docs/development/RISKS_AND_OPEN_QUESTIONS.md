@@ -1,6 +1,6 @@
 # Risks and open questions
 
-Updated 22 October 2026 (Asia/Bangkok). Owners are roles, not invented named assignees. A pending decision blocks dependent work only; document creation can complete without pretending runtime choices accepted.
+Updated 9 December 2026. Owners are roles, not invented named assignees. A pending decision blocks dependent work only; document creation can complete without pretending runtime choices accepted.
 
 | ID | Mechanism / consequence | Owner and decision point | Mitigation / proof | State |
 |---|---|---|---|---|
@@ -67,8 +67,8 @@ Updated 22 October 2026 (Asia/Bangkok). Owners are roles, not invented named ass
 | R52 | Undeclared paraphrases count as separate sources: C1 over-counts every poisoned family by 3 and C2 repeats the inflated number | Main; P08; E-P08-001 | The aggregate says "no known copy relation"; `declare_repost` merges known copies; `ADMIN` review is the control; no similarity grouping | OPEN_DISCLOSED |
 | R54 | C2 checks pass universal or independence wording ("all", "every", "distinct") that the counts do not support | Main; P08-T03; E-P08-002 | C2 is off; a later C2 needs these checks frozen with failing controls before generation; review stays mandatory | OPEN_DISCLOSED |
 | R55 | Any principal with WRITE and READ on both atoms can declare a repost, which can lower a count and stale an approval | Owner question; P08; E-P08-002 | Append-only with actor recorded; restrict to ADMIN if the owner wants it | OPEN_OWNER |
-| R56 | A continuity packet is held by the caller: after a denial it still holds identifiers, digests of the quoted spans (checkable against a guessed sentence) and an omission count that included the denied record | Owner question; P09; E-P09-002 | The packet holds no text and resume shows nothing for a denied handle; expiry, salted digests or dropping the count are open; physical erasure plans must name packets | OPEN_OWNER |
-| R57 | Denying a correction also withholds the report it corrected, so erasing a fix loses the older statement too | Owner question; P09; E-P09-001 | Current rule: an event whose relation reaches a denied source is excluded; changing it changes what a denial hides and needs an owner decision | OPEN_OWNER |
+| R56 | A continuity packet is held by the caller: after a denial it still holds identifiers, digests of the quoted spans (checkable against a guessed sentence) and an omission count that included the denied record | Owner question; P09; E-P09-002, E-P09-003; blueprint 15.6 | The packet holds no text and resume shows nothing for a denied handle; expiry, salted digests or dropping the count are open; physical erasure plans must name packets | OPEN_OWNER |
+| R57 | Denying a correction also withholds the report it corrected, so erasing a fix loses the older statement too | Owner question; P09; E-P09-001; blueprint 17.2 | Current rule: an event whose relation reaches a denied source is excluded; changing it changes what a denial hides and needs an owner decision | OPEN_OWNER |
 | R53 | A learned projection over templated synthetic text learns the question shape: C3 met its margin and then answered the opposite question with the rare report every time | Main; P08-T05; E-P08-001 | C3 not retained and off; any later learned update needs opposite-question and reworded controls frozen before the run, and independent wording | OPEN_DISCLOSED |
 
 For a new finding, record source/mechanism/consequence, exact affected task/consumer, severity, evidence, options, recommendation, owner answer and disposition. A substantive unresolved issue keeps its affected capability/gate open; do not hide it under a green aggregate. Retain false/refuted claims as struck history with correction mechanism and new evidence.
