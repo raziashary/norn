@@ -2282,7 +2282,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators.
 - **Entry:** P06-T12 (DONE); reconstruction requires justified code or separate exploratory approval: T0 is the justified code and ADR-0030 is read as the exploratory approval, decided in ADR-0032 (delegated, owner may override); plan and frozen margins in [p07_plan](evidence/p07_plan.md).
 - **Exit:** CDZ-A retained control, B/C eligibility/fidelity/cost and S0-S2 matched evidence recorded; no generated fact or biological measurement claim.
-- **State:** IN_PROGRESS (T01 to T08 DONE; the sole end review and its resolution close the parent).
+- **State:** DONE (E-P07-001 to E-P07-004, ADR-0033; null outcome).
 
 <a id="p07-t01"></a>
 

@@ -63,7 +63,7 @@ Holm over S1 and S2. Labels: `S0_RETAINED_NO_BENEFIT`, `S_BENEFIT_BUT_REGRESSION
 ## Clarifications after the end review (4 December 2026; none changes a decision or a result)
 
 - Salience verdict: the runner also requires a Holm-adjusted p below 0.05 for the benefit (the plan said "Holm over S1 and S2" without a threshold). It was in the runner committed in `a679b2f`, before any S1 or S2 score existed, and it does not change the outcome (S2 already fails the lower-bound condition at -0.008; S1 fails the difference).
-- Wall cap: the cap is 1.5 times the one-epoch probe time times the number of epochs (`decoder.eligibility`), not the probe time times 1.5 alone; for this run 0.169 s x 60 x 1.5 = 15.2 s.
+- Wall cap: the cap is 1.5 times the one-epoch probe time times the number of epochs (`decoder.eligibility`), not the probe time times 1.5 alone; the committed report has 0.391 s x 60 x 1.5 = 35.2 s (the first run had 0.169 s and 15.2 s).
 - Label `C_BENEFIT_BUT_REGRESSION_NOT_EXCLUDED` also covers a cleared benefit where the decoder-identification condition against the mean-facet and shuffled controls fails; it was not reached.
 - Power: the "+0.13" in finding 2 is the pre-result planning figure (SE about 0.067). The observed standard error of the decision contrast was about 0.096 (half-width of the interval 0.19), so a lower end above 0 needed a gain of about +0.19.
 - "Zero fabricated citations" counts decoder proposals dropped for lacking a canonical source (`fabricated_citations` in the report). Returned source ids are the pool's own canonical ids by construction, so this condition could not fail on this pool; it is a guard for later pools, not evidence of citation quality.

@@ -273,3 +273,41 @@ def test_the_real_development_captures_load_with_the_expected_scale():
     assert all(
         e in tune.namespaces and e in tune.identities for e in {m.episode for m in tune.memories}
     )
+
+
+def test_a_train_memory_whose_event_the_tune_role_holds_is_dropped_and_counted(tmp_path):
+    from benchmark.runs.manifest import file_digest
+
+    def memory(source):
+        return {
+            "source_ids": [source],
+            "single": [0.1] * 384,
+            "facets": [[0.1] * 384] * 3,
+            "mask": [1.0] * 3,
+        }
+
+    files = {
+        "captures/train/q.json": {"memories": [memory("s1"), memory("s2")], "query": [0.1] * 384},
+        "published/train/q.json": {
+            "sources": [
+                {"source_id": "s1", "event_id": "shared"},
+                {"source_id": "s2", "event_id": "own"},
+            ],
+            "query": {"text": "synthetic"},
+        },
+        "pairs.json": {
+            "pairs": {"pairs": [{"query_id": "q", "ambiguous": False, "positives": ["s1", "s2"]}]}
+        },
+    }
+    for name, body in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(body), encoding="utf-8")
+    listed = {name: file_digest(tmp_path / name) for name in files}
+    (tmp_path / "manifest.json").write_text(json.dumps({"artifacts": listed}), encoding="utf-8")
+    everything = cdz.load_train(tmp_path)
+    assert len(everything.memories) == 2 and everything.excluded == 0
+    assert everything.queries[0].positives == (0, 1)
+    kept = cdz.load_train(tmp_path, frozenset({"shared"}))
+    assert [m.episode for m in kept.memories] == ["own"] and kept.excluded == 1
+    assert kept.queries[0].positives == (0,)

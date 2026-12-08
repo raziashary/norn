@@ -16,7 +16,7 @@ salience fixture and arms).
 
 A null on the frozen rule is not a refutation: at the 14 tune clusters the CDZ study could not establish a gain below about
 +0.19 (observed standard error about 0.096; +0.13 was the planning figure before the result) and the 60-cluster salience
-fixture one below about +0.10, and the S2 point estimate is positive. The simpler option is
+fixture could not establish one below about +0.10, and the S2 point estimate is positive. The simpler option is
 retained because the preregistered rule was not met, not because the alternative was shown to be worse.
 
 ## CDZ (P07-T01 to T04)
