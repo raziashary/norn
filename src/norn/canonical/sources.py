@@ -157,6 +157,7 @@ class SourceStore:
         return span_of(self.read(version), version, start, end)
 
     def resolve(self, span: SourceSpan) -> bytes:
-        actual = self.span(span.version_id, span.start, span.end)
-        require(actual == span, "SPAN_INTEGRITY")
-        return self.read(span.version_id)[span.start : span.end]
+        # One read: the digest check in ``read`` covers the bytes that are validated and returned.
+        content = self.read(span.version_id)
+        require(span_of(content, span.version_id, span.start, span.end) == span, "SPAN_INTEGRITY")
+        return content[span.start : span.end]
