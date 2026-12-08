@@ -1,8 +1,10 @@
 """P12-T08: the audit view, traces and error envelopes carry no text, names or identifiers."""
 
+import ast
 import json
 import re
 import sys
+from pathlib import Path
 
 import pytest
 from conftest import HOST, TUESDAY, clock, request
@@ -16,6 +18,8 @@ from norn.retrieval.contracts import RecallRequest
 from norn.telemetry.audit import audit
 
 CANARY = "ZoneCanary"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "norn"
+NETWORK = {"urllib", "http", "socket", "requests", "httpx", "groq", "openai"}
 KEYS = {
     "commit_seq",
     "security_epoch",
@@ -83,3 +87,25 @@ def test_error_envelopes_do_not_echo_what_was_refused(engine, tmp_path, monkeypa
         answer = capsys.readouterr()
         assert not occurrences(CANARY, answer.out) and CANARY not in answer.err
         assert re.fullmatch(r"[0-9a-f]{32}", json.loads(answer.out)["correlation_id"])
+
+
+def test_only_the_asset_fetcher_can_reach_a_network():
+    """Traces and error envelopes print ``provider_calls: 0`` as a literal. This is why it holds."""
+    reaching = set()
+    for path in SOURCE.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else []
+            if isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            if any(name.split(".")[0] in NETWORK for name in names):
+                reaching.add(path.relative_to(SOURCE).as_posix())
+    assert reaching == {"embedding/assets.py"}
+
+
+def test_undefended_a_refused_attempt_leaves_no_record(engine):
+    engine.write(request())
+    before = (audit(engine), engine.journal())
+    with Engine(engine.root, HostIdentity(HOST.namespace, "stranger")) as stranger:
+        with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+            stranger.journal()
+    assert (audit(engine), engine.journal()) == before

@@ -66,6 +66,25 @@ def test_undefended_a_write_killed_after_the_blob_link_leaves_an_orphan_blob(eng
         assert counts(reopened)[1] == before[1] + 1
 
 
+def test_a_write_killed_after_commit_survives_and_its_redelivery_adds_nothing(engine):
+    kill("after_commit", engine.root)
+    with Engine(engine.root, HOST) as reopened:
+        survived = counts(reopened)
+        assert survived[1] == 1
+        again = reopened.write(claim("killed", "Alex parked in ZoneZ."))
+        assert counts(reopened) == survived
+        view = reopened.read(again["event_id"], clock()).serialize()
+        assert view["atoms"][0]["citations"][0]["text"] == "Alex parked in ZoneZ."
+
+
+def test_a_backup_whose_cleanup_also_fails_says_so(engine, tmp_path, monkeypatch):
+    engine.write(request())
+    monkeypatch.setattr(engine_module.shutil, "copyfile", storage.no_space)
+    monkeypatch.setattr(engine_module.shutil, "rmtree", lambda *_args, **_kwargs: None)
+    with pytest.raises(NornError, match="BACKUP_PARTIAL_LEFT"):
+        engine.backup(tmp_path / "backup")
+
+
 def test_a_publication_killed_midway_is_not_served_and_can_be_rebuilt(engine):
     engine.write(request())
     kill("during_publication", engine.root)

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from conftest import HOST
 
-from benchmark.failure_injection.malformed import hostile_writes, write_payload
+from benchmark.failure_injection.malformed import hostile_recalls, hostile_writes, write_payload
 from norn import cli
 from norn.contracts.errors import NornError
 from norn.embedding import checkpoint
@@ -16,8 +16,8 @@ from norn.integration.engine import Engine
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "norn"
 MODELS = Path(__file__).resolve().parents[1] / ".norn" / "models"
-UNSAFE_CALLS = {"eval", "exec", "__import__"}
-UNSAFE_MODULES = {"pickle", "marshal", "shelve", "yaml"}
+UNSAFE_CALLS = {"eval", "exec", "compile", "__import__"}
+UNSAFE_MODULES = {"pickle", "marshal", "shelve", "yaml", "joblib", "dill", "importlib"}
 
 
 @pytest.fixture
@@ -112,6 +112,19 @@ def test_hostile_arguments_are_refused_and_leave_the_store_unchanged(norn, argum
     assert state(norn) == before
 
 
+@pytest.mark.parametrize("name", sorted(hostile_recalls()))
+def test_a_hostile_recall_is_refused(norn, tmp_path, name):
+    good = (
+        '{"text": "parked", "clock": '
+        + json.dumps(json.loads(hostile_recalls()["unknown_field"])["clock"])
+        + "}"
+    )
+    assert norn("recall", "--input", save(tmp_path, "good", good))[0] == 0
+    code, answer = norn("recall", "--input", save(tmp_path, name, hostile_recalls()[name]))
+    assert code == 2, answer
+    assert set(answer) >= {"error", "stage", "partial_result_valid"}
+
+
 def unsafe(tree):
     found = []
     for node in ast.walk(tree):
@@ -123,6 +136,9 @@ def unsafe(tree):
                 owner = getattr(node.func.value, "id", "")
                 if owner == "torch":
                     found.append("torch.load")
+        if isinstance(node, ast.keyword) and node.arg == "allow_pickle":
+            if not (isinstance(node.value, ast.Constant) and node.value.value is False):
+                found.append("allow_pickle")
         if isinstance(node, ast.Import):
             found += [a.name for a in node.names if a.name.split(".")[0] in UNSAFE_MODULES]
         if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in UNSAFE_MODULES:
@@ -131,8 +147,11 @@ def unsafe(tree):
 
 
 def test_the_runtime_calls_no_code_loader():
-    sample = ast.parse("import pickle\neval('1')\ntorch.load(x)\nfrom yaml import load")
-    assert sorted(unsafe(sample)) == ["eval", "pickle", "torch.load", "yaml"]
+    sample = ast.parse(
+        "import pickle\neval('1')\ntorch.load(x)\n"
+        "from yaml import load\nnp.load(p, allow_pickle=True)"
+    )
+    assert sorted(unsafe(sample)) == ["allow_pickle", "eval", "pickle", "torch.load", "yaml"]
     offenders = {
         str(path.relative_to(SOURCE)): found
         for path in SOURCE.rglob("*.py")
@@ -174,6 +193,9 @@ def test_an_oversized_or_mismatched_checkpoint_publishes_nothing(tmp_path):
             with pytest.raises(NornError, match=code):
                 engine.project_binding(variant, path)
         assert published(engine) == {}
+        # The same call with the right file publishes it.
+        engine.project_binding("B3", good)
+        assert good.read_bytes() in published(engine).values()
 
 
 def test_a_checkpoint_swapped_after_loading_is_refused_and_never_published(tmp_path, monkeypatch):

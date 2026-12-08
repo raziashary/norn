@@ -1,5 +1,8 @@
 """P12-T07: oversized limits are refused and a stopped query releases nothing."""
 
+import json
+import sys
+import time
 from threading import Event
 
 import pytest
@@ -7,6 +10,7 @@ from conftest import HOST, TUESDAY, clock, request
 
 from benchmark.failure_injection.acl_races import between
 from benchmark.failure_injection.exhaustion import HOSTILE_LIMITS
+from norn import cli
 from norn.contracts.budgets import QueryBudget
 from norn.contracts.errors import NornError
 from norn.contracts.identity import Namespace
@@ -31,7 +35,7 @@ def filled(engine, places=("ZoneA", "ZoneB", "ZoneC")):
 @pytest.mark.parametrize("name", sorted(HOSTILE_LIMITS))
 def test_a_limit_outside_the_allowed_range_is_refused(name):
     assert asked()
-    with pytest.raises(NornError):
+    with pytest.raises(NornError, match="INVALID_CONTRACT"):
         asked(**HOSTILE_LIMITS[name])
 
 
@@ -57,6 +61,35 @@ def test_a_query_cancelled_midway_returns_a_normal_document_with_no_evidence(eng
     monkeypatch.setattr(service, "assemble_hits", between(service.assemble_hits, cancelled.set))
     view = engine.recall(asked(), cancelled=cancelled).serialize()
     assert (view["status"], view["reason"]) == ("VERIFICATION_UNAVAILABLE", "QUERY_CANCELLED")
+    assert view["evidence"] == []
+
+
+def test_a_query_past_its_deadline_exits_zero_with_no_evidence(
+    engine, tmp_path, monkeypatch, capsys
+):
+    filled(engine)
+    clocked = {
+        "evaluation_time": "2030-01-01T00:00:00Z",
+        "timezone": "UTC",
+        "basis": "VALID_TIME",
+        "valid_at": "2026-10-20T09:00:00Z",
+        "knowledge_at": "2030-01-01T00:00:00Z",
+    }
+    payload = tmp_path / "recall.json"
+    payload.write_text(
+        json.dumps({"text": "parked", "clock": clocked, "deadline_ms": 2000}), encoding="utf-8"
+    )
+    namespace = HOST.namespace
+    argv = ["norn", "--store", str(engine.root), "--tenant", namespace.tenant]
+    argv += ["--workspace", namespace.workspace, "--partition", namespace.partition]
+    argv += ["--principal", HOST.principal, "recall", "--input", str(payload)]
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(
+        service, "assemble_hits", between(service.assemble_hits, lambda: time.sleep(2.1))
+    )
+    assert cli.main() == 0
+    view = json.loads(capsys.readouterr().out)
+    assert (view["status"], view["reason"]) == ("VERIFICATION_UNAVAILABLE", "QUERY_DEADLINE")
     assert view["evidence"] == []
 
 

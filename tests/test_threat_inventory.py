@@ -45,4 +45,4 @@ def test_every_undefended_test_in_the_suite_is_listed():
         for name in defined(path.name)
         if name.startswith("test_undefended_")
     }
-    assert written <= listed, written - listed
+    assert written == listed, written ^ listed

@@ -4,7 +4,8 @@
 directory, verifies it, applies the **restrictions** recorded since the backup (denials and
 everything they had withdrawn through lineage, scope labels set to a specific scope,
 revocations) through the public engine, and only then renames the directory into place. Grants
-made after the backup are never applied; they are listed.
+made after the backup are never applied; they are listed. Lineage recorded since the backup is
+carried too, because a later denial follows it. Other later writes are lost.
 
 What this does not do: the ledger digest is unkeyed, so a truncated or rewritten ledger with a
 fresh digest is accepted; writes, corrections and retractions after the backup are lost; applied
@@ -230,6 +231,14 @@ def restore(
         _intact(staging / "canonical.sqlite3")
         with Engine(staging, host, model_root=model_root, enable_models=enable_models) as engine:
             state = ledger(engine)
+            # One ledger restricts one namespace; another's later denials would not be applied.
+            require(
+                engine.db.connection.execute(
+                    "SELECT count(*) FROM namespaces WHERE ns<>?", (engine.access.ns,)
+                ).fetchone()[0]
+                == 0,
+                "MULTI_NAMESPACE_BACKUP_UNSUPPORTED",
+            )
             require(
                 entries["security_epoch"] >= state["security_epoch"]
                 and entries["commit_seq"] >= state["commit_seq"],

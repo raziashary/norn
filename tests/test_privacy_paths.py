@@ -13,6 +13,7 @@ from benchmark.failure_injection.acl_races import between
 from benchmark.failure_injection.erasure import occurrences
 from benchmark.failure_injection.malformed import write_payload
 from norn import cli
+from norn.canonical import corrections
 from norn.canonical.corrections import CorrectionRequest
 from norn.canonical.database import Database
 from norn.canonical.registry import Registry
@@ -197,3 +198,16 @@ def test_a_reader_is_refused_every_command_that_changes_or_administers(
     assert not (tmp_path / "ledger.json").exists() and not (tmp_path / "backup").exists()
     assert command(monkeypatch, capsys, engine, "operator", "journal")[0] == 0
     assert command(monkeypatch, capsys, engine, "operator", "write", *attempts["write"])[0] == 0
+
+
+def test_an_atom_cannot_collect_more_relations_than_a_read_returns(engine, monkeypatch):
+    """R45: appends are capped per atom over its whole life, so a read never has to cut."""
+    monkeypatch.setattr(corrections, "MAX_RELATIONS", 2)
+    first = engine.write(request())
+    link = CorrectionRequest(
+        first["atom_ids"][0], "ADDITIONAL_EVIDENCE", "parking", TUESDAY, None, "source-correction"
+    )
+    for number in range(2):
+        engine.write(request(f"more-{number}"), correction=link)
+    with pytest.raises(NornError, match="ATOM_APPEND_BUDGET"):
+        engine.write(request("one-too-many"), correction=link)

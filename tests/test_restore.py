@@ -15,7 +15,7 @@ from norn.canonical.registry import Registry
 from norn.canonical.sources import SourceStore
 from norn.contracts.errors import NornError
 from norn.contracts.evidence import Epistemic, EpistemicState
-from norn.contracts.identity import canonical, digest
+from norn.contracts.identity import Namespace, canonical, digest
 from norn.governance.access import Access, HostIdentity
 from norn.integration.engine import Engine
 from norn.projection import restore as restoring
@@ -145,7 +145,7 @@ def redigest(held):
     return {**body, "digest": digest(canonical(body).encode())}
 
 
-def test_a_shortened_ledger_with_a_new_digest_is_not_detected(tmp_path):
+def test_undefended_a_shortened_ledger_with_a_new_digest_is_not_detected(tmp_path):
     events, held = scenario(tmp_path)
     shortened = redigest({**held, "denials": [], "tombstones": []})
     receipt = run(tmp_path, shortened)
@@ -164,6 +164,7 @@ def test_a_shortened_ledger_with_a_new_digest_is_not_detected(tmp_path):
         (lambda held: redigest({**held, "commit_seq": 0}), "STALE_SECURITY_LEDGER"),
         (lambda held: redigest({**held, "namespace": "a/b/c"}), "CONTEXT_SCOPE_MISMATCH"),
         (lambda held: {k: v for k, v in held.items() if k != "tombstones"}, "INVALID_LEDGER"),
+        (lambda held: redigest({**held, "schema": 1}), "INVALID_LEDGER"),
     ],
 )
 def test_a_wrong_ledger_publishes_nothing(tmp_path, change, code):
@@ -189,6 +190,16 @@ def test_a_damaged_source_blob_publishes_nothing(tmp_path):
     blob = sorted((tmp_path / "backup" / "blobs").iterdir())[0]
     blob.write_bytes(b"changed")
     with pytest.raises(NornError, match="SOURCE_INTEGRITY"):
+        run(tmp_path, held)
+    assert not list(tmp_path.glob("restored*"))
+
+
+def test_a_store_holding_another_tenant_is_not_restored(tmp_path):
+    _events, held = scenario(tmp_path)
+    other = HostIdentity(Namespace("other", "workspace", "local"), "operator")
+    with Engine(tmp_path / "backup", other) as engine:
+        engine.access.bootstrap()
+    with pytest.raises(NornError, match="MULTI_NAMESPACE_BACKUP_UNSUPPORTED"):
         run(tmp_path, held)
     assert not list(tmp_path.glob("restored*"))
 

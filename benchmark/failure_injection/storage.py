@@ -19,7 +19,7 @@ from norn.integration.engine import Engine
 from norn.projection import local
 
 KILLED = 91
-POINTS = ("before_commit", "after_blob_link", "during_publication")
+POINTS = ("before_commit", "after_blob_link", "after_commit", "during_publication")
 
 
 def die(*_: Any, **__: Any) -> NoReturn:
@@ -38,7 +38,10 @@ def main() -> None:
             local.readback = die
             engine.project()
         else:
-            if point == "before_commit":
+            if point == "after_commit":
+                # The staging file is discarded only after the transaction has committed.
+                setattr(SourceStore, "discard", die)  # noqa: B010
+            elif point == "before_commit":
                 setattr(registry, "publish", die)  # noqa: B010 - a fault trigger
             else:
                 original = SourceStore.publish

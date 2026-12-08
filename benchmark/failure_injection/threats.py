@@ -85,8 +85,12 @@ BOUNDARIES = (
             PATHS + "test_identical_bytes_in_another_tenant_do_not_change_this_tenants_receipt",
             PATHS + "test_a_grant_lost_between_ranking_and_release_releases_nothing",
             PATHS + "test_export_and_restore_need_administration",
+            PATHS + "test_an_atom_cannot_collect_more_relations_than_a_read_returns",
         ),
-        (PATHS + "test_undefended_opening_an_older_store_upgrades_it_before_any_access_check",),
+        (
+            PATHS + "test_undefended_opening_an_older_store_upgrades_it_before_any_access_check",
+            AUDIT + "test_undefended_a_refused_attempt_leaves_no_record",
+        ),
         untested="timing channels; namespace-wide counters visible with READ (R41)",
     ),
     Boundary(
@@ -99,8 +103,9 @@ BOUNDARIES = (
         (
             INPUTS + "test_a_hostile_write_is_refused_and_leaves_the_store_unchanged",
             INPUTS + "test_hostile_arguments_are_refused_and_leave_the_store_unchanged",
+            INPUTS + "test_a_hostile_recall_is_refused",
         ),
-        untested="no fuzzing; hostile recall, continuity and consolidate payloads",
+        untested="no fuzzing; hostile continuity and consolidate payloads",
     ),
     Boundary(
         "model assets and checkpoints",
@@ -108,10 +113,7 @@ BOUNDARIES = (
         "checkpoint files",
         "code runs or an unchecked file enters the store",
         ("binding-project", "binding-recall"),
-        (
-            "test_binding_projection.py::"
-            "test_denial_enumerates_copied_checkpoint_and_preserves_shared_reference",
-        ),
+        (INPUTS + "test_an_oversized_or_mismatched_checkpoint_publishes_nothing",),
         (
             INPUTS + "test_the_runtime_calls_no_code_loader",
             INPUTS + "test_an_oversized_or_mismatched_checkpoint_publishes_nothing",
@@ -129,11 +131,14 @@ BOUNDARIES = (
         (
             RESTORE + "test_a_derivation_recorded_after_the_backup_is_denied_with_its_input",
             RESTORE + "test_an_older_backup_leaves_no_unrestricted_copy_in_the_restored_store",
+            RESTORE + "test_a_store_holding_another_tenant_is_not_restored",
+            ERASURE + "test_a_denial_while_publication_is_down_stays_denied_after_the_rebuild",
+            ERASURE + "test_a_binding_projection_releases_nothing_after_a_denial",
         ),
         (
             ERASURE + "test_undefended_denied_bytes_stay_on_disk",
             ERASURE + "test_undefended_a_context_already_handed_out_keeps_the_text",
-            RESTORE + "test_a_shortened_ledger_with_a_new_digest_is_not_detected",
+            RESTORE + "test_undefended_a_shortened_ledger_with_a_new_digest_is_not_detected",
             RESTORE + "test_undefended_a_correction_made_after_the_backup_is_lost_with_its_effect",
         ),
         untested="physical purge; anything learned from a record",
@@ -147,6 +152,8 @@ BOUNDARIES = (
         (FAULTS + "test_a_publication_killed_midway_is_not_served_and_can_be_rebuilt",),
         (
             FAULTS + "test_a_write_killed_before_commit_leaves_nothing_and_can_be_repeated",
+            FAULTS + "test_a_write_killed_after_commit_survives_and_its_redelivery_adds_nothing",
+            FAULTS + "test_a_backup_whose_cleanup_also_fails_says_so",
             FAULTS + "test_a_write_with_no_space_reports_storage_and_stores_nothing",
             FAULTS + "test_a_backup_that_runs_out_of_space_leaves_nothing_behind",
             FAULTS + "test_a_changed_source_blob_is_refused",
@@ -168,6 +175,7 @@ BOUNDARIES = (
             BUDGET + "test_a_scan_limit_below_the_corpus_is_reported_and_not_called_complete",
             BUDGET + "test_a_query_cancelled_before_it_starts_is_refused",
             BUDGET + "test_a_query_cancelled_midway_returns_a_normal_document_with_no_evidence",
+            BUDGET + "test_a_query_past_its_deadline_exits_zero_with_no_evidence",
             BUDGET + "test_a_failed_model_call_is_counted_with_its_whole_reservation",
             BUDGET + "test_a_failed_model_call_closes_its_worker_and_is_not_retried",
         ),
@@ -184,6 +192,7 @@ BOUNDARIES = (
             AUDIT + "test_the_audit_view_counts_without_naming",
             AUDIT + "test_a_recall_trace_holds_no_source_text",
             AUDIT + "test_error_envelopes_do_not_echo_what_was_refused",
+            AUDIT + "test_only_the_asset_fetcher_can_reach_a_network",
         ),
         untested="operating system logs and crash dumps",
     ),

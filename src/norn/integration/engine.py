@@ -476,6 +476,7 @@ class Engine:
             # Only the directory made above. A partial copy must neither look like a backup nor
             # block a retry.
             shutil.rmtree(destination, ignore_errors=True)
+            require(not destination.exists(), "BACKUP_PARTIAL_LEFT")
             raise
         return {
             "path": str(destination),

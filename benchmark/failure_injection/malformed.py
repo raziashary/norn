@@ -52,6 +52,19 @@ def hostile_writes() -> dict[str, str]:
         "nul_in_label": _atom(predicate="parked\x00in"),
         "oversized_label": _atom(predicate="p" * 5000),
         "unanchored_subject": _atom(subject="Mallory"),
+        "qualifiers_not_an_object": _atom(qualifiers=["scope"]),
+        "too_many_qualifiers": _atom(qualifiers={f"q{n}": "x" for n in range(17)}),
+        "nested_qualifier": _atom(qualifiers={"scope": {"$ne": None}}),
+        "unknown_relation": write_payload(
+            correction={
+                "prior_atom": "atom_" + "0" * 64,
+                "classification": "'; DROP TABLE relationships;--",
+                "scope": "parking",
+                "valid_from": "2026-01-06T09:00:00Z",
+                "valid_to": None,
+                "reason": "source-correction",
+            }
+        ),
         "naive_time": write_payload(observed_at="2026-01-06T09:00:00"),
         "oversized_content": write_payload(content="A" * 2_000_000),
     }
@@ -62,3 +75,25 @@ def hostile_writes() -> dict[str, str]:
     raw["oversized_file"] = " " * 3_000_000
     raw["not_a_number"] = json.dumps(write_payload()).replace('"start": 0', '"start": NaN')
     return raw
+
+
+def hostile_recalls() -> dict[str, str]:
+    """Name to raw ``recall`` request file."""
+    clock = {
+        "evaluation_time": "2030-01-01T00:00:00Z",
+        "timezone": "UTC",
+        "basis": "VALID_TIME",
+        "valid_at": "2026-01-06T09:00:00Z",
+        "knowledge_at": "2030-01-01T00:00:00Z",
+    }
+    good: dict[str, Any] = {"text": "parked", "clock": clock}
+    cases = {
+        "unknown_field": {**good, "tenant": "other"},
+        "huge_text": {**good, "text": "a" * 100_000},
+        "huge_limit": {**good, "candidate_limit": 10**9},
+        "huge_scan": {**good, "max_scan_records": 10**9},
+        "fields_not_a_list": {**good, "requested_fields": "parked_in"},
+        "unknown_arm": {**good, "arm": "R9"},
+        "no_clock": {"text": "parked"},
+    }
+    return {name: json.dumps(case) for name, case in cases.items()}
