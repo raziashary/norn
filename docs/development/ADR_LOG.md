@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0037 — P10 compression study design (9 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030 answer 4; ADR-0034 question 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 18 findings folded into `evidence/p10_plan.md`).
+- **Question:** Where do compressed codes live, and when does a codec count as worth keeping?
+- **Why:** The serving projection allows only lexical and dense capabilities; a stored compressed capability needs a migration and a contract change.
+- **Options:** (a) derive compressed indexes on use from the verified dense projection, persist nothing, adopt none (chosen); (b) add a compressed capability with a schema migration; (c) a side store outside snapshot publication (rejected: no atomic publication).
+- **Recommendation / decision:** (a). The rule in `evidence/p10_plan.md` marks arms storage-eligible and undominated; serving stays on float32 exhaustive until the owner approves a projection change. The new fixture `compression_corpus.py` and the unchanged `projection/local.py` are recorded departures from the cards' file lists.
+- **What affects what:** P10 claims and the representation P11 operates; no schema, serving or shipped-contract change.
+- **My answer (editable):** Option (a).
+- **Authority:** ADR-0028, ADR-0030, ADR-0036.
+- **Verification:** `evidence/p10_plan.md` committed before encoding, P10 tests, the phase end review.
+
 ## ADR-0036 — P09 order, scope and design (9 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030 answer 4; ADR-0034 question 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 23 findings, all accepted in `evidence/p09_plan.md`).
