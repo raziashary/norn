@@ -8,6 +8,8 @@ import sys
 import pytest
 from conftest import HOST, TUESDAY, clock, legacy_writer, request
 
+from benchmark.runs import restore_drill
+from norn.canonical.corrections import CorrectionRequest
 from norn.canonical.database import Database
 from norn.canonical.registry import Registry
 from norn.canonical.sources import SourceStore
@@ -74,8 +76,9 @@ def test_a_restore_keeps_later_restrictions_and_reports_what_it_left_out(tmp_pat
     events, held = scenario(tmp_path)
     receipt = run(tmp_path, held)
     assert receipt["applied"] == {
+        "derivations": 0,
         "denials": 1,
-        "lineage_denials": 0,
+        "withdrawn": 0,
         "labels": 1,
         "revocations": 2,
     }
@@ -267,6 +270,61 @@ def test_a_derivation_recorded_after_the_backup_is_denied_with_its_input(tmp_pat
                 restored.read(receipt["event_id"], clock())
 
 
+def test_a_denial_made_after_restoring_still_follows_lineage_recorded_after_the_backup(tmp_path):
+    derived_origin = EpistemicState(Epistemic.DERIVED_AGGREGATE)
+    with Engine(tmp_path / "live", HOST, create=True) as engine:
+        engine.access.bootstrap()
+        first = engine.write(request())
+        derived = engine.write(request("derived", place="ZoneB", origin=derived_origin))
+        engine.backup(tmp_path / "backup")
+        engine.lineage(derived["atom_ids"][0], (first["atom_ids"][0],), "aggregate-v1")
+        held = restoring.ledger(engine)
+    assert run(tmp_path, held)["applied"]["derivations"] == 1
+    with Engine(tmp_path / "restored", HOST) as restored:
+        assert restored.read(derived["event_id"], clock()).serialize()["atoms"]
+        restored.deny(first["event_id"], "deny-later", "wrong")
+        with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+            restored.read(derived["event_id"], clock())
+
+
+def test_an_output_derived_from_a_later_denied_record_stays_withheld(tmp_path):
+    derived_origin = EpistemicState(Epistemic.DERIVED_AGGREGATE)
+    with Engine(tmp_path / "live", HOST, create=True) as engine:
+        engine.access.bootstrap()
+        derived = engine.write(request("derived", place="ZoneB", origin=derived_origin))
+        engine.backup(tmp_path / "backup")
+        later = engine.write(request("later", place="ZoneC"))
+        engine.lineage(derived["atom_ids"][0], (later["atom_ids"][0],), "aggregate-v1")
+        engine.deny(later["event_id"], "deny-later", "wrong")
+        held = restoring.ledger(engine)
+    receipt = run(tmp_path, held)
+    assert receipt["applied"]["derivations"] == 0 and receipt["applied"]["withdrawn"] > 0
+    with Engine(tmp_path / "restored", HOST) as restored:
+        with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+            restored.read(derived["event_id"], clock())
+
+
+def test_undefended_a_correction_made_after_the_backup_is_lost_with_its_effect(tmp_path):
+    with Engine(tmp_path / "live", HOST, create=True) as engine:
+        engine.access.bootstrap()
+        first = engine.write(request())
+        engine.backup(tmp_path / "backup")
+        fix = engine.write(
+            request("fix", place="ZoneB"),
+            correction=CorrectionRequest(
+                first["atom_ids"][0], "SUPERSEDES", "parking", TUESDAY, None, "source-correction"
+            ),
+        )
+        engine.deny(fix["event_id"], "deny-fix", "wrong")
+        # Live, the old report is withheld together with its denied correction (R57).
+        with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+            engine.read(first["event_id"], clock())
+        held = restoring.ledger(engine)
+    run(tmp_path, held)
+    with Engine(tmp_path / "restored", HOST) as restored:
+        assert restored.read(first["event_id"], clock()).serialize()["atoms"]
+
+
 def test_a_denial_of_a_record_the_backup_never_held_is_listed(tmp_path):
     with Engine(tmp_path / "live", HOST, create=True) as engine:
         engine.access.bootstrap()
@@ -298,3 +356,9 @@ def test_an_older_backup_leaves_no_unrestricted_copy_in_the_restored_store(tmp_p
     with Engine(tmp_path / "restored", HOST) as engine:
         with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
             engine.read(event, clock())
+
+
+def test_the_drill_counts_what_was_kept_lost_and_still_denied(tmp_path):
+    result = restore_drill.run(tmp_path, events=4)
+    assert (result["preserved_events"], result["writes_after_backup_lost"]) == (3, 5)
+    assert result["denied_event_readable"] is False and result["purge_complete"] is False

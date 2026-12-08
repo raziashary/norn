@@ -27,7 +27,7 @@ from norn.contracts.identity import canonical, digest
 from norn.governance.access import HostIdentity
 from norn.integration.engine import Engine
 
-SCHEMA = 1
+SCHEMA = 2
 MAXIMUM_ROWS = 100_000
 RECEIPT = "restore_receipt.json"
 _ROWS = {
@@ -42,6 +42,11 @@ _ROWS = {
     "denials": (
         "SELECT id, selector_id AS selector, reason, serving_denied_seq FROM deletion_requests "
         "WHERE ns=? ORDER BY serving_denied_seq, id LIMIT ?"
+    ),
+    "derivations": (
+        "SELECT d.id AS derivation, d.output_id AS output, d.revision, i.input_id AS input "
+        "FROM derivations d JOIN derivation_inputs i ON i.ns=d.ns AND i.derivation_id=d.id "
+        "WHERE d.ns=? ORDER BY d.created_at, d.id, i.rowid LIMIT ?"
     ),
     "tombstones": (
         "SELECT t.object_id AS object, d.reason FROM tombstones t JOIN deletion_requests d "
@@ -129,9 +134,31 @@ def _intact(database: Path) -> None:
     require(result == "ok", "BACKUP_INTEGRITY")
 
 
+def _carry_lineage(
+    engine: Engine,
+    rows: list[dict[str, Any]],
+    applied: dict[str, int],
+    skipped: dict[str, list[Any]],
+) -> None:
+    """Lineage recorded after the backup is what a later denial follows, so it comes first."""
+    recorded: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        recorded.setdefault(row["derivation"], []).append(row)
+    for derivation, parts in recorded.items():
+        if _holds(engine, derivation):
+            continue
+        output, inputs = parts[0]["output"], tuple(part["input"] for part in parts)
+        if all(_holds(engine, item) for item in (output, *inputs)):
+            engine.lineage(output, inputs, parts[0]["revision"])
+            applied["derivations"] += 1
+        else:
+            skipped["absent_targets"].append(derivation)
+
+
 def _apply(engine: Engine, held: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
-    applied = {"denials": 0, "lineage_denials": 0, "labels": 0, "revocations": 0}
+    applied = {"derivations": 0, "denials": 0, "withdrawn": 0, "labels": 0, "revocations": 0}
     skipped: dict[str, list[Any]] = {"grants": [], "labels": [], "absent_targets": []}
+    _carry_lineage(engine, held["derivations"], applied, skipped)
     known = {row["id"] for row in state["denials"]}
     for row in held["denials"]:
         if row["id"] in known:
@@ -141,13 +168,14 @@ def _apply(engine: Engine, held: dict[str, Any], state: dict[str, Any]) -> dict[
             continue
         engine.deny(row["selector"], row["id"], row["reason"])
         applied["denials"] += 1
-    # A live denial follows lineage recorded after the backup, which replaying its selector here
-    # cannot see. Whatever was withdrawn at the ledger head and is held here is withdrawn too.
+    # A live denial also withdraws dependents reached through records made after the backup, such
+    # as a correction, which replaying its selector here cannot see. Whatever was withdrawn at the
+    # ledger head and is held here is withdrawn too.
     for row in held["tombstones"]:
         if _holds(engine, row["object"]) and not _withdrawn(engine, row["object"]):
             request_id = "restore-" + digest(row["object"].encode())[:32]
             engine.deny(row["object"], request_id, row["reason"])
-            applied["lineage_denials"] += 1
+            applied["withdrawn"] += 1
     before = _latest(state["labels"], "source")
     for key, row in sorted(_latest(held["labels"], "source").items()):
         current = before[key]["scope"] if key in before else "*"
