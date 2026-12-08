@@ -3155,7 +3155,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No silent data regeneration, stale grant resurrection or invented zero-loss guarantee.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_restore.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P11-001: restore with later restrictions, kill drill and command-line drill; ledger unauthenticated, later writes lost (R60). Depends line changed from P11-T09 (ADR-0039).
+- **Evidence:** E-P11-001 to E-P11-003: restore with later restrictions, kill drill, measured restore drill and command-line drill; ledger unauthenticated, later writes lost (R60). Depends line changed from P11-T09 (ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t11"></a>

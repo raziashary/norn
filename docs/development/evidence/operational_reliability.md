@@ -56,8 +56,8 @@ has been rehearsed.
 
 Restoring a backup used to bring back whatever was denied or revoked afterwards. `norn restore` copies the backup to a
 new place, checks the database's integrity, re-reads every source, applies from a `norn security-ledger` export the
-denials with everything they had withdrawn through lineage, labels set to a specific scope and revocations, through the
-engine, rebuilds the projection and then renames the directory into place. The pre-upgrade copy that opening an older
+lineage recorded since the backup, then denials with everything they had withdrawn, labels set to a specific scope and
+revocations, through the engine, rebuilds the projection and then renames the directory into place. The pre-upgrade copy that opening an older
 backup writes is removed from the new store, since it holds none of those restrictions.
 
 The end review found two holes in the first version, both fixed with tests that failed before: a derived record stayed
@@ -83,8 +83,11 @@ What it does not protect against:
 - Replacing `canonical.sqlite3` in the backup with another valid database is not detected.
 - Applied restrictions are recorded as the restoring operator's; the original actor and time are only in the ledger.
 - A ledger is only as new as its export. Restrictions made after it are not in it.
-- The restoring operator needs, under the backup's grants, read access to everything it has to deny; otherwise the
-  restore stops and publishes nothing.
+- The restoring operator needs WRITE to carry lineage and, under the backup's grants, read access to everything it has
+  to deny, including derived records the live store reached without that check; otherwise the restore stops and
+  publishes nothing.
+- A correction made after the backup is lost with what it hid: the older report reads as current again.
+- An upgraded backup's migration history still names the pre-upgrade copy that restore removed.
 - If removing a failed staging copy itself fails, the copy stays behind without a separate message.
 
 ## Not run
@@ -92,3 +95,20 @@ What it does not protect against:
 External vector, graph and cache adapters, delivery leases and dead letters, external snapshot watermarks, shadow
 rebuild, physical purge, replicas and shards, drain and shutdown of workers (P11-T02 to T07, T09, T11, T13). Reasons are
 in `p11_plan.md`. G-OPS, G-SNAPSHOT, G-DELETION and G-BUDGET stay partial.
+
+## Restore drill
+
+`python -m benchmark.runs.restore_drill --work <empty dir> --output <receipt>`; receipt
+`evidence/p11_restore_drill.json`. One run, 200 records, lexical only, on this machine.
+
+| Measure | Observed |
+|---|---:|
+| Backup | 2.0 s |
+| Restore, including re-reading sources and rebuilding the projection | 6.6 s |
+| Publishing after 5 more writes | 5.3 s |
+| Records kept (all but the denied one) | 199 |
+| Writes after the backup lost | 5 of 5 |
+| Denied record readable after restore | no |
+| Physical purge | never completes (P11-T09 blocked) |
+
+The recovery point is the age of the backup; nothing replays later writes. One run gives no distribution.

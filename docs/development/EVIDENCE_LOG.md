@@ -1,5 +1,13 @@
 # Evidence log
 
+## E-P11-003 — P11 resolution check and restore drill (9 December 2026)
+
+- The same reviewer closed the two high and medium holes and raised: lineage recorded after the backup was not carried, so a denial made after restoring missed the derived record; the ledger format had changed under schema 1. Both fixed (ledger schema 2), with tests. Its other residual, a restore that stops where live denial succeeded, fails closed and is listed as a limit.
+- Found while testing: a correction made after the backup is lost with what it hid (`test_undefended_a_correction_made_after_the_backup_is_lost_with_its_effect`).
+- Drill: `python -m benchmark.runs.restore_drill --work .norn/drill --output docs/development/evidence/p11_restore_drill.json`, exit 0.
+- Validation: `python -m pytest -q -p no:cacheprovider tests/test_restore.py`, 23 passed; ruff and mypy clean.
+- Still not done from the review: the load probe asks no predicate and the runner does not mark capped cells (the report says both).
+
 ## E-P11-002 — P11 end review and resolution (9 December 2026)
 
 - Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials, 12 findings; it ran `tests/test_restore.py` only and did not execute its high finding.

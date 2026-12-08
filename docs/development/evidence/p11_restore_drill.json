@@ -1,0 +1,41 @@
+{
+  "backup_seconds": 2.011,
+  "denied_event_readable": false,
+  "events_at_backup": 200,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "preserved_events": 199,
+  "publish_after_writes_seconds": 5.276,
+  "purge_complete": false,
+  "python": "3.14.7",
+  "restore_receipt": {
+    "applied": {
+      "denials": 1,
+      "derivations": 0,
+      "labels": 0,
+      "revocations": 0,
+      "withdrawn": 0
+    },
+    "backup_head": {
+      "commit_seq": 201,
+      "security_epoch": 3
+    },
+    "commits_after_backup": 6,
+    "ledger_digest": "c63a5217dda3276aae3387ac199de9151d52972960b7ca366757296c97825256",
+    "ledger_head": {
+      "commit_seq": 207,
+      "security_epoch": 3
+    },
+    "not_applied": {
+      "absent_targets": [],
+      "grants": [],
+      "labels": []
+    },
+    "projections": [
+      "lexical"
+    ],
+    "seconds": 6.614
+  },
+  "restore_seconds": 6.616,
+  "writes_after_backup": 5,
+  "writes_after_backup_lost": 5
+}
