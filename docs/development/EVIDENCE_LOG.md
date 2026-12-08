@@ -1,5 +1,16 @@
 # Evidence log
 
+## E-P09-001 — P09-T01 to T04, T07, T08, T09 and T13 longitudinal interaction (9 December 2026)
+
+- Plan frozen first (`evidence/p09_plan.md`, ADR-0036, start adversary Claude Haiku 5.5 high, 23 findings accepted). Code and gold committed before any result (`3506f95`, `f73be8e`).
+- Command: `python -m benchmark.runs.answer_tracks --store <new dir> --model-root .norn/models --output docs/development/evidence/p09_study.json --enable-generation --spacing 2.5`, key in the environment of that command only, exit 0, 290.0 s, gold SHA-256 `d5f9cff88c29920ebbe1b11a61b92b92bdaa229f6436d7e059b96b39e1f81927`. An earlier run without generation (scratch output) gave the same retrieval counts.
+- Retrieval track: R0 and R2 each matched status and reason on 144 of 144 questions, and 48 of 48 after eight corrections were denied; no forbidden source in 384 packets. No record was ever left out, so the corpus did not stress retrieval and the two arms cannot be told apart.
+- Latest-wins reader on the same histories: right on 48 of 48 current and Indonesian questions, wrong on 48 of 48 as-of and earlier-day questions, and it answered all 48 questions that have no answer.
+- Generator track (`openai/gpt-oss-120b`, 60 of 60 attempts, no failures, no bad citation): 47 correct (95 percent interval over histories 0.75 to 0.80). All 12 `never_recorded` questions got a false answer: the frozen prompt names the answer as a zone code, so a question about a bay received the zone. Norn's status was `NOT_ESTABLISHED` on those. One false abstention on an Indonesian cue.
+- Consumers: `norn continuity` write, project, exit and resume (`tests/test_next_turn.py`); workspace switching, three cue languages and a stored instruction (`tests/test_interactive_scope.py`).
+- Not run: T05, T06, T10, T11, T12 (no network or new dependency authorized) and any native agent track.
+- Limits: synthetic data by one author, host-supplied query inputs, one hosted model, no external transfer or comparator claim.
+
 ## E-P08-003 — P08 resolution check and closure (9 December 2026)
 
 - Same reviewer, read-only. It found one major defect added by the first fix (a narrower view was told `STALE`, disclosing a hidden copy link) and one minor (superseded undated reports listed as unknown). Both fixed with controls that failed first.
