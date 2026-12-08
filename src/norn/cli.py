@@ -11,6 +11,8 @@ from norn import __version__
 from norn.canonical.corrections import CorrectionRequest, retract
 from norn.canonical.database import SCHEMA_VERSION
 from norn.canonical.registry import WriteRequest
+from norn.consolidation import invalidation, proposals, review
+from norn.consolidation.aggregates import AggregateSpec
 from norn.contracts.errors import NornError, require
 from norn.contracts.evidence import Epistemic, EpistemicState, TaggedValue
 from norn.contracts.identity import Namespace, ObjectRef
@@ -188,9 +190,59 @@ def parser() -> argparse.ArgumentParser:
     retraction.add_argument("--valid-from", required=True)
     retraction.add_argument("--valid-to")
     retraction.add_argument("--reason", required=True)
+    consolidation = commands.add_parser(
+        "consolidate", help="Source-linked counts that are served only after review"
+    )
+    consolidation.add_argument("--input", type=Path, required=True)
     backup = commands.add_parser("backup")
     backup.add_argument("destination", type=Path)
     return result
+
+
+def parse_clock(value: object) -> QueryClock:
+    data = fields(
+        value,
+        {"evaluation_time", "timezone", "basis", "valid_at", "knowledge_at"},
+        {"snapshot"},
+    )
+    return QueryClock(
+        parse_instant(data["evaluation_time"]),
+        data["timezone"],
+        data["basis"],
+        parse_instant(data["valid_at"]),
+        parse_instant(data["knowledge_at"]),
+        data.get("snapshot"),
+    )
+
+
+def consolidate(engine: Engine, request: object) -> object:
+    """Counts with sources: propose, review, show or list what needs a new proposal."""
+    require(type(request) is dict and "action" in request, "INVALID_CONTRACT")
+    assert isinstance(request, dict)
+    action = request["action"]
+    required = {
+        "propose": {"scope", "predicate", "window_start", "window_end"},
+        "review": {"proposal", "decision", "reason"},
+        "show": {"proposal"},
+        "pending": set(),
+    }
+    require(action in required, "FEATURE_NOT_SUPPORTED")
+    data = fields(request, {"action", "clock"} | required[action], set())
+    clock = parse_clock(data["clock"])
+    if action == "propose":
+        spec = AggregateSpec(
+            data["scope"],
+            data["predicate"],
+            parse_instant(data["window_start"]),
+            parse_instant(data["window_end"]),
+        )
+        return {"proposal": proposals.propose(engine, spec, clock), "state": "NOT_APPROVED"}
+    if action == "review":
+        review.decide(engine, data["proposal"], data["decision"], data["reason"], clock)
+        return {"proposal": data["proposal"], "decision": data["decision"]}
+    if action == "show":
+        return review.serve(engine, data["proposal"], clock)
+    return {"stale": invalidation.pending_rederivation(engine, clock)}
 
 
 def execute(args: argparse.Namespace) -> object:
@@ -217,6 +269,7 @@ def execute(args: argparse.Namespace) -> object:
             "local_models": "EXPLICIT_ENABLE_AND_PINNED_ASSETS_REQUIRED",
             "external_workers": "FEATURE_NOT_SUPPORTED",
             "physical_purge": "PENDING_ONLY",
+            "consolidation": "C1_REVIEWED_ONLY",
             "runtime_schema": SCHEMA_VERSION,
         }
     require(args.store is not None, "STORE_REQUIRED")
@@ -240,6 +293,11 @@ def execute(args: argparse.Namespace) -> object:
                 return engine.write(request, correction=correction)
             case "project":
                 return engine.project()
+            case "consolidate":
+                with args.input.open("rb") as stream:
+                    raw = stream.read(131_073)
+                require(len(raw) <= 131_072, "REQUEST_BUDGET")
+                return consolidate(engine, json.loads(raw))
             case "graph-status":
                 return engine.graph_status()
             case "binding-project":
@@ -255,19 +313,7 @@ def execute(args: argparse.Namespace) -> object:
                     {"text", "clock"},
                     set(RecallRequest.__dataclass_fields__) - {"text", "clock"},
                 )
-                clock_data = fields(
-                    data.pop("clock"),
-                    {"evaluation_time", "timezone", "basis", "valid_at", "knowledge_at"},
-                    {"snapshot"},
-                )
-                query_clock = QueryClock(
-                    parse_instant(clock_data["evaluation_time"]),
-                    clock_data["timezone"],
-                    clock_data["basis"],
-                    parse_instant(clock_data["valid_at"]),
-                    parse_instant(clock_data["knowledge_at"]),
-                    clock_data.get("snapshot"),
-                )
+                query_clock = parse_clock(data.pop("clock"))
                 for field in ("predicates", "requested_fields"):
                     if field in data:
                         require(type(data[field]) is list, "INVALID_FIELDS")

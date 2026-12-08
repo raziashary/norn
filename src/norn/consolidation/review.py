@@ -1,0 +1,133 @@
+"""The publication gate and the only reader of approved aggregates.
+
+States: ``APPROVED`` with the counts, supports and review; ``NOT_APPROVED`` for anything
+without an approval at the knowledge time; ``WITHHELD`` when the caller cannot read every
+support; ``STALE`` when the stored support set no longer yields the approved result. The last
+three carry no counts, ids or text.
+"""
+
+import sqlite3
+from typing import Any
+
+from norn.consolidation.aggregates import ABSENT, Aggregate, AggregateSpec, compute
+from norn.contracts.errors import NornError, require
+from norn.contracts.identity import label
+from norn.contracts.time import QueryClock, parse_instant, stamp
+from norn.integration.engine import Engine
+
+MIN_SOURCES = 2
+
+
+def row_of(engine: Engine, proposal: str) -> sqlite3.Row:
+    row = engine.db.connection.execute(
+        "SELECT * FROM consolidation_proposals WHERE ns=? AND id=?", (engine.access.ns, proposal)
+    ).fetchone()
+    require(row is not None, "NOT_AUTHORIZED_OR_NOT_FOUND")
+    return row  # type: ignore[no-any-return]
+
+
+def stored_spec(row: sqlite3.Row) -> AggregateSpec:
+    return AggregateSpec(
+        row["scope"],
+        row["predicate"],
+        parse_instant(row["window_start"]),
+        parse_instant(row["window_end"]),
+    )
+
+
+def stored_pairs(engine: Engine, proposal: str) -> list[tuple[str, str]]:
+    rows = engine.db.connection.execute(
+        "SELECT event_id,atom_id FROM consolidation_supports WHERE ns=? AND proposal_id=? "
+        "ORDER BY atom_id",
+        (engine.access.ns, proposal),
+    ).fetchall()
+    return [(r["event_id"], r["atom_id"]) for r in rows]
+
+
+def reevaluate(engine: Engine, row: sqlite3.Row, clock: QueryClock) -> Aggregate:
+    return compute(engine, stored_spec(row), clock, restrict=stored_pairs(engine, row["id"]))
+
+
+def record(engine: Engine, proposal: str, decision: str, reason: str) -> None:
+    """Write the single review row of a proposal; repeating the same decision is a no-op."""
+    ns = engine.access.ns
+    with engine.db.transaction() as connection:
+        engine.access.check("WRITE")
+        prior = connection.execute(
+            "SELECT decision FROM consolidation_reviews WHERE ns=? AND proposal_id=?",
+            (ns, proposal),
+        ).fetchone()
+        if prior is not None:
+            require(prior["decision"] == decision, "IDEMPOTENCY_CONFLICT")
+            return
+        connection.execute(
+            "INSERT INTO consolidation_reviews VALUES(?,?,?,?,?,?)",
+            (ns, proposal, decision, engine.access.host.principal, engine.db.now(), reason),
+        )
+
+
+def decide(engine: Engine, proposal: str, decision: str, reason: str, clock: QueryClock) -> None:
+    """An ADMIN approves or rejects. Approval re-checks the stored supports in one transaction."""
+    require(decision in {"APPROVED", "REJECTED"}, "INVALID_DECISION")
+    label(reason)
+    ns = engine.access.ns
+    with engine.db.transaction() as connection:
+        engine.access.check("ADMIN")
+        row = row_of(engine, proposal)
+        prior = connection.execute(
+            "SELECT decision FROM consolidation_reviews WHERE ns=? AND proposal_id=?",
+            (ns, proposal),
+        ).fetchone()
+        if prior is not None:
+            require(prior["decision"] == decision, "IDEMPOTENCY_CONFLICT")
+            return
+        if decision == "APPROVED":
+            aggregate = reevaluate(engine, row, clock)
+            require(aggregate.result_digest() == row["result_digest"], "STALE_PROPOSAL")
+            require(aggregate.denominator >= MIN_SOURCES, "INSUFFICIENT_SOURCES")
+            require(not aggregate.ids("CONFLICT"), "LIVE_CONFLICT")
+        connection.execute(
+            "INSERT INTO consolidation_reviews VALUES(?,?,?,?,?,?)",
+            (ns, proposal, decision, engine.access.host.principal, engine.db.now(), reason),
+        )
+
+
+def serve(engine: Engine, proposal: str, clock: QueryClock) -> dict[str, Any]:
+    engine.access.check("READ")
+    row = row_of(engine, proposal)
+    review = engine.db.connection.execute(
+        "SELECT * FROM consolidation_reviews WHERE ns=? AND proposal_id=?",
+        (engine.access.ns, proposal),
+    ).fetchone()
+    bare = {"proposal": proposal}
+    if (
+        review is None
+        or review["decision"] != "APPROVED"
+        or review["recorded_at"] > stamp(clock.knowledge_at)
+    ):
+        return {**bare, "state": "NOT_APPROVED"}
+    try:
+        aggregate = reevaluate(engine, row, clock)
+    except NornError as error:
+        if error.code not in ABSENT:
+            raise
+        return {**bare, "state": "WITHHELD"}
+    if aggregate.result_digest() != row["result_digest"]:
+        return {**bare, "state": "STALE"}
+    return {
+        **bare,
+        "state": "APPROVED",
+        "kind": row["kind"],
+        "statement": row["statement"],
+        "result": aggregate.result(),
+        "supports": [
+            {"atom_id": s.atom_id, "event_id": s.event_id, "role": s.role, "text": s.text}
+            for s in aggregate.supports
+        ],
+        "review": {
+            "actor": review["actor"],
+            "recorded_at": review["recorded_at"],
+            "reason": review["reason"],
+        },
+        "authorizes_action": False,
+    }

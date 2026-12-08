@@ -48,13 +48,13 @@ def names(connection: sqlite3.Connection) -> set[str]:
 
 
 def test_the_catalog_is_version_six_and_a_fresh_store_has_every_graph_table(tmp_path):
-    assert SCHEMA_VERSION == 6 and MIGRATIONS[-1] == "006_graph.sql"
+    assert SCHEMA_VERSION == 7 and MIGRATIONS[5] == "006_graph.sql"
     path = tmp_path / "fresh" / "canonical.sqlite3"
     Database(path, create=True).close()
     reopened = Database(path)  # a second open re-verifies catalog, digests and triggers
     try:
         connection = reopened.connection
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 7
         assert GRAPH_TABLES <= names(connection)
         assert connection.execute("SELECT count(*) FROM relation_types").fetchone()[0] == 13
         causal = connection.execute(
@@ -71,7 +71,7 @@ def test_a_populated_v5_store_upgrades_after_a_verified_backup_and_keeps_its_row
     root, first, extra = seeded_v5_store(tmp_path)
     with Engine(root, HOST) as upgraded:
         connection = upgraded.db.connection
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 7
         backup_ref = connection.execute(
             "SELECT backup_ref FROM schema_migrations WHERE version=6"
         ).fetchone()[0]
@@ -138,7 +138,7 @@ def test_a_restored_backup_is_a_working_v5_store_that_upgrades_again(tmp_path):
     shutil.copy(backup_ref, restored / "canonical.sqlite3")
     shutil.copytree(root / "blobs", restored / "blobs")
     with Engine(restored, HOST) as again:
-        assert again.db.connection.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert again.db.connection.execute("PRAGMA user_version").fetchone()[0] == 7
         assert again.read(first["event_id"], clock()).serialize()["atoms"]
 
 

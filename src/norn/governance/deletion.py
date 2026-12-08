@@ -162,6 +162,15 @@ def deny(registry: Registry, selector: str, request_id: str, reason: str) -> dic
                         "VALUES(?,?,'binding_artifacts',?,'PENDING')",
                         (ns, request_id, artifact[0]),
                     )
+                # Generated consolidation text built on this object copies its content.
+                connection.execute(
+                    "INSERT OR IGNORE INTO purge_obligations "
+                    "SELECT s.ns,?,'consolidation_statements',s.proposal_id,'PENDING' "
+                    "FROM consolidation_supports s JOIN consolidation_proposals p "
+                    "ON p.ns=s.ns AND p.id=s.proposal_id "
+                    "WHERE s.ns=? AND s.atom_id=? AND p.statement IS NOT NULL",
+                    (request_id, ns, object_id),
+                )
             publish(connection, ns, seq, "SERVING_DENIED", objects)
     return purge_status(registry, request_id)
 

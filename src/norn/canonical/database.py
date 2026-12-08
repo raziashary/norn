@@ -15,7 +15,7 @@ from norn.contracts.identity import digest
 from norn.contracts.time import Clock, aware, stamp, wall_clock
 
 APPLICATION_ID = 0x4E4F524E
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 MIGRATIONS = (
     "schema.sql",
     "002_governance.sql",
@@ -23,6 +23,7 @@ MIGRATIONS = (
     "004_binding.sql",
     "005_indexes_support_time.sql",
     "006_graph.sql",
+    "007_consolidation.sql",
 )
 MUTABLE_TABLES = {"namespaces", "migration_state"}
 
