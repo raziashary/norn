@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Each brain-inspired idea is an experiment with a recorded outcome</title>
+<desc id="d">A table drawn as a diagram: neuroscience idea, the engineering test and the result. Results so far are inconclusive or null.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8d99b0"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="439" rx="10" fill="#ffffff" stroke="#d6dcea"/>
+<text x="24" y="34" font-size="17" fill="#1b2438" text-anchor="start" font-weight="600">Each brain-inspired idea is a test that can fail</text>
+<text x="34" y="70" font-size="12.5" fill="#4d586e" text-anchor="start" font-weight="600">Neuroscience idea</text>
+<text x="288" y="70" font-size="12.5" fill="#4d586e" text-anchor="start" font-weight="600">Engineering test</text>
+<text x="686" y="70" font-size="12.5" fill="#4d586e" text-anchor="start" font-weight="600">Result so far</text>
+<rect x="24" y="80" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="106.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Baseline to beat</text>
+<rect x="278" y="80" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="106" font-size="12.5" fill="#1b2438" text-anchor="start">P03: BM25, dense, hybrid, rerank (R0 to R3)</text>
+<rect x="676" y="80" width="260" height="42" rx="8" fill="#f1f2f5" stroke="#9aa3b2" stroke-width="1.4"/>
+<text x="806.0" y="106.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Inconclusive: R0 kept</text>
+<path d="M268 101 L278 101" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="130" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="156.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Distributed engram views</text>
+<rect x="278" y="130" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="156" font-size="12.5" fill="#1b2438" text-anchor="start">P04: views and a shared query-memory code (B0 to B4)</text>
+<rect x="676" y="130" width="260" height="42" rx="8" fill="#f1f2f5" stroke="#9aa3b2" stroke-width="1.4"/>
+<text x="806.0" y="156.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Inconclusive on synthetic data</text>
+<path d="M268 151 L278 151" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="180" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="206.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Dentate-gyrus separation</text>
+<rect x="278" y="180" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="206" font-size="12.5" fill="#1b2438" text-anchor="start">P05: loss factorial, dense and sparse codes</text>
+<rect x="676" y="180" width="260" height="42" rx="8" fill="#f1f2f5" stroke="#9aa3b2" stroke-width="1.4"/>
+<text x="806.0" y="206.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">No arm beat the pinned encoder</text>
+<path d="M268 201 L278 201" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="230" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="256.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">CA3 pattern completion</text>
+<rect x="278" y="230" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="256" font-size="12.5" fill="#1b2438" text-anchor="start">P06: typed graph, BFS, PageRank, heat (G0 to G7)</text>
+<rect x="676" y="230" width="260" height="42" rx="8" fill="#f1f2f5" stroke="#9aa3b2" stroke-width="1.4"/>
+<text x="806.0" y="256.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Null: graph disabled</text>
+<path d="M268 251 L278 251" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="280" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="306.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Convergence-divergence zones</text>
+<rect x="278" y="280" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="306" font-size="12.5" fill="#1b2438" text-anchor="start">P07: stored facets, decoder, hybrid (CDZ-A to C)</text>
+<rect x="676" y="280" width="260" height="42" rx="8" fill="#e6f5ec" stroke="#1f8a5b" stroke-width="1.4"/>
+<text x="806.0" y="306.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Null: stored facets kept</text>
+<path d="M268 301 L278 301" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="330" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="356.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Amygdala modulation</text>
+<rect x="278" y="330" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="356" font-size="12.5" fill="#1b2438" text-anchor="start">P07: no salience, monoamine proxy, task rules</text>
+<rect x="676" y="330" width="260" height="42" rx="8" fill="#e6f5ec" stroke="#1f8a5b" stroke-width="1.4"/>
+<text x="806.0" y="356.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Null: no salience kept</text>
+<path d="M268 351 L278 351" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="380" width="244" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="146.0" y="406.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Complementary learning</text>
+<rect x="278" y="380" width="388" height="42" rx="8" fill="#f6f8fb" stroke="#b9c3d6"/>
+<text x="288" y="406" font-size="12.5" fill="#1b2438" text-anchor="start">P08: aggregates, reviewed summaries, learned update</text>
+<rect x="676" y="380" width="260" height="42" rx="8" fill="#fdf4e3" stroke="#b7791f" stroke-width="1.4"/>
+<text x="806.0" y="406.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">In progress</text>
+<path d="M268 401 L278 401" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

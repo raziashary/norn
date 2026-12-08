@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="t d" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Norn architecture</title>
+<desc id="d">Inputs pass a write pipeline into the canonical store. Derived projections are rebuilt from it. A read passes access checks, retrieval channels, a second check and evidence assembly before an answer envelope leaves.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8d99b0"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="639" rx="10" fill="#ffffff" stroke="#d6dcea"/>
+<text x="24" y="34" font-size="17" fill="#1b2438" text-anchor="start" font-weight="600">Norn architecture: one canonical record, rebuildable views, governed reads</text>
+<rect x="16" y="50" width="928" height="118" rx="10" fill="none" stroke="#c7cfdf" stroke-dasharray="2 4"/>
+<text x="28" y="68" font-size="12" fill="#4d586e" text-anchor="start" font-weight="600">WRITE</text>
+<rect x="32" y="78" width="190" height="76" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="127.0" y="104.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Inputs</text>
+<text x="127.0" y="123.0" font-size="12.5" fill="#4d586e" text-anchor="middle">messages, documents,</text>
+<text x="127.0" y="140.0" font-size="12.5" fill="#4d586e" text-anchor="middle">tool observations</text>
+<rect x="262" y="78" width="200" height="76" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="362.0" y="104.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Validate and scope</text>
+<text x="362.0" y="123.0" font-size="12.5" fill="#4d586e" text-anchor="middle">tenant, workspace,</text>
+<text x="362.0" y="140.0" font-size="12.5" fill="#4d586e" text-anchor="middle">principal, budgets</text>
+<rect x="502" y="78" width="190" height="76" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="597.0" y="104.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Anchor atoms</text>
+<text x="597.0" y="123.0" font-size="12.5" fill="#4d586e" text-anchor="middle">each cites an</text>
+<text x="597.0" y="140.0" font-size="12.5" fill="#4d586e" text-anchor="middle">exact byte span</text>
+<rect x="732" y="78" width="196" height="76" rx="8" fill="#e9f1fd" stroke="#2f6fdf" stroke-width="1.4"/>
+<text x="830.0" y="104.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">One transaction</text>
+<text x="830.0" y="123.0" font-size="12.5" fill="#4d586e" text-anchor="middle">record, journal, outbox</text>
+<text x="830.0" y="140.0" font-size="12.5" fill="#4d586e" text-anchor="middle">commit or nothing</text>
+<path d="M222 116 L262 116" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M462 116 L502 116" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M692 116 L732 116" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="16" y="184" width="928" height="150" rx="10" fill="none" stroke="#c7cfdf" stroke-dasharray="2 4"/>
+<text x="28" y="202" font-size="12" fill="#4d586e" text-anchor="start" font-weight="600">CANONICAL STORE (SQLite + immutable source blobs). Truth lives here.</text>
+<rect x="32" y="214" width="168" height="96" rx="8" fill="#1f2a44" stroke="#1f2a44" stroke-width="1.4"/>
+<text x="116.0" y="250.0" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">Source bytes</text>
+<text x="116.0" y="269.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">digest addressed,</text>
+<text x="116.0" y="286.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">never edited</text>
+<rect x="213" y="214" width="168" height="96" rx="8" fill="#1f2a44" stroke="#1f2a44" stroke-width="1.4"/>
+<text x="297.0" y="250.0" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">Events</text>
+<text x="297.0" y="269.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">distinct occurrences,</text>
+<text x="297.0" y="286.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">three kinds of time</text>
+<rect x="394" y="214" width="168" height="96" rx="8" fill="#1f2a44" stroke="#1f2a44" stroke-width="1.4"/>
+<text x="478.0" y="250.0" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">Atoms</text>
+<text x="478.0" y="269.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">subject, predicate,</text>
+<text x="478.0" y="286.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">value, origin</text>
+<rect x="575" y="214" width="168" height="96" rx="8" fill="#1f2a44" stroke="#1f2a44" stroke-width="1.4"/>
+<text x="659.0" y="250.0" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">Relations</text>
+<text x="659.0" y="269.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">typed, sourced edges,</text>
+<text x="659.0" y="286.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">corrections append</text>
+<rect x="756" y="214" width="168" height="96" rx="8" fill="#1f2a44" stroke="#1f2a44" stroke-width="1.4"/>
+<text x="840.0" y="250.0" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">Access and erasure</text>
+<text x="840.0" y="269.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">labels, grants, denies,</text>
+<text x="840.0" y="286.0" font-size="12.5" fill="#d8e0f2" text-anchor="middle">purge obligations</text>
+<path d="M830 154 L830 214" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="16" y="350" width="452" height="134" rx="10" fill="none" stroke="#c7cfdf" stroke-dasharray="2 4"/>
+<text x="28" y="368" font-size="12" fill="#4d586e" text-anchor="start" font-weight="600">DERIVED PROJECTIONS (rebuild from the store)</text>
+<rect x="32" y="378" width="136" height="90" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="100.0" y="419.5" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Lexical</text>
+<text x="100.0" y="438.5" font-size="12.5" fill="#4d586e" text-anchor="middle">BM25 index</text>
+<rect x="174" y="378" width="136" height="90" rx="8" fill="#f6f8fb" stroke="#b9c3d6" stroke-width="1.4"/>
+<text x="242.0" y="411.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Vectors</text>
+<text x="242.0" y="430.0" font-size="12.5" fill="#4d586e" text-anchor="middle">pinned local</text>
+<text x="242.0" y="447.0" font-size="12.5" fill="#4d586e" text-anchor="middle">encoder</text>
+<rect x="316" y="378" width="136" height="90" rx="8" fill="#f1f2f5" stroke="#9aa3b2" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="384.0" y="411.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Graph</text>
+<text x="384.0" y="430.0" font-size="12.5" fill="#4d586e" text-anchor="middle">built, disabled</text>
+<text x="384.0" y="447.0" font-size="12.5" fill="#4d586e" text-anchor="middle">after P06</text>
+<path d="M400 334 L400 378" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="486" y="350" width="458" height="134" rx="10" fill="none" stroke="#c7cfdf" stroke-dasharray="2 4"/>
+<text x="498" y="368" font-size="12" fill="#4d586e" text-anchor="start" font-weight="600">READ</text>
+<rect x="502" y="378" width="132" height="90" rx="8" fill="#fdecec" stroke="#c0392b" stroke-width="1.4"/>
+<text x="568.0" y="411.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Access gate</text>
+<text x="568.0" y="430.0" font-size="12.5" fill="#4d586e" text-anchor="middle">scope, time,</text>
+<text x="568.0" y="447.0" font-size="12.5" fill="#4d586e" text-anchor="middle">ACL, erasure</text>
+<rect x="656" y="378" width="132" height="90" rx="8" fill="#e9f1fd" stroke="#2f6fdf" stroke-width="1.4"/>
+<text x="722.0" y="411.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Retrieve</text>
+<text x="722.0" y="430.0" font-size="12.5" fill="#4d586e" text-anchor="middle">exact, BM25,</text>
+<text x="722.0" y="447.0" font-size="12.5" fill="#4d586e" text-anchor="middle">dense, rerank</text>
+<rect x="810" y="378" width="118" height="90" rx="8" fill="#fdecec" stroke="#c0392b" stroke-width="1.4"/>
+<text x="869.0" y="411.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Check again</text>
+<text x="869.0" y="430.0" font-size="12.5" fill="#4d586e" text-anchor="middle">same gate,</text>
+<text x="869.0" y="447.0" font-size="12.5" fill="#4d586e" text-anchor="middle">then sources</text>
+<path d="M634 423 L656 423" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M788 423 L810 423" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M468 423 L502 423" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="502" y="522" width="426" height="92" rx="8" fill="#e6f5ec" stroke="#1f8a5b" stroke-width="1.4"/>
+<text x="715.0" y="556.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Answer envelope</text>
+<text x="715.0" y="575.0" font-size="12.5" fill="#4d586e" text-anchor="middle">status, evidence spans with digests, missing fields,</text>
+<text x="715.0" y="592.0" font-size="12.5" fill="#4d586e" text-anchor="middle">snapshot, coverage. It never authorizes an action.</text>
+<path d="M869 468 L869 522" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="32" y="522" width="420" height="92" rx="8" fill="#fdf4e3" stroke="#b7791f" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="242.0" y="556.0" font-size="14" fill="#1b2438" text-anchor="middle" font-weight="600">Benchmark side (separate)</text>
+<text x="242.0" y="575.0" font-size="12.5" fill="#4d586e" text-anchor="middle">hidden world and gold labels stay here;</text>
+<text x="242.0" y="592.0" font-size="12.5" fill="#4d586e" text-anchor="middle">arms reach Norn through public adapters</text>
+<path d="M452 568 L502 568" fill="none" stroke="#8d99b0" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="5 4"/>
+</svg>

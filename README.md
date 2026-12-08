@@ -1,98 +1,305 @@
 # Norn
 
-Norn is a research system for AI memory. It asks one question: do functional views over one
-canonical experience, aligned query-memory binding, bounded graph activation and evidence-governed
-consolidation recall the right episode or fact more often than a strong conventional retriever,
-when every claim stays traceable to source evidence?
+Norn is a research system for AI memory. It stores what happened with its source and its time,
+answers with the evidence it used, and tests brain-inspired retrieval ideas against ordinary
+search under the same rules.
 
-It is built to find out, not to prove a hypothesis. A null result is a valid outcome, and a simpler
-winner (exact lookup, BM25 plus dense retrieval) is recorded as such. Nothing here is a production
-memory product, and no efficacy claim exists beyond the scoped evidence in the log.
+## TL;DR
 
-## How it works
+- Two similar messages stay two memories. A correction adds a record and keeps the old one.
+- A local runtime with a command line works today on synthetic data: write, project, recall,
+  correct, deny access and back up. It calls no generative model.
+- An answer carries a status, source spans with digests and the fields it could not support.
+- Phases P03 to P07 tested binding, separation, graph activation, reconstruction and salience.
+  No tested mechanism has earned a place over the simpler method.
+- Norn is not a production memory product.
 
-- **Canonical records own truth.** Sources, events, atoms, entities and typed edges are stored with
-  provenance, time (event, valid and knowledge time), scope and an epistemic origin. Vectors, graphs,
-  caches and summaries are derived views that can be rebuilt with lineage.
-- **Access is checked before ranking.** Tenant, scope, per-object labels, tombstones and erasure apply
-  before candidate ranking and graph traversal, and again before evidence is returned. A denied node
-  cannot become a bridge, and counts, paths and context cannot reveal it.
-- **Similarity is not truth.** Embedding similarity, graph activation, salience, frequency and model
-  agreement never grant truth, approval or access. A hypothesis stays a hypothesis.
-- **Every arm is compared on the same terms.** The conventional baseline (R0 to R3), learned
-  binding (P04, P05) and the graph arms (G0 to G7, P06) share inputs, token budgets, packaging and
-  evidence rules, with hidden gold kept away from the runtime.
+How to read this page: sections 1 and 2 explain the idea, sections 3 to 6 show what the code does,
+section 7 reports the research, and sections 8 to 10 cover limits, development and terms.
 
-## Where the work stands
+## 1. The problem
 
-The status owner is [docs/development/PROGRESS.md](docs/development/PROGRESS.md); this is a snapshot.
+On Monday someone writes that Alex parked in ZoneA. On Tuesday, that Alex parked in ZoneC. On
+Wednesday you ask where Alex parked yesterday.
 
-| Phase | Subject | State |
+A memory can fail here in several ways. An embedding may rate the two messages as the same
+event. A novelty filter may drop the second one. A graph walk may drift to Monday through the
+shared garage. A time parser may count "yesterday" from the moment of ingestion. The right
+answer needs four things together: the identity of each episode, the query clock, retrieval from
+a short cue, and a check of the evidence.
+
+The wider goal is a memory that can tell similar events apart, recall from partial cues, keep
+who said what and when, apply corrections without overwriting history, forget content on
+request, and say so when the evidence is missing.
+
+## 2. The vision
+
+Neuroscience suggests mechanisms: memories spread over several brain systems, the hippocampus
+separating similar episodes and completing partial ones, emotion weighting what is kept, and slow
+consolidation beside fast storage. Norn treats each as an engineering hypothesis that has to beat
+a simpler method. It makes no claim that the software works like a brain.
+
+| Claim | Question |
+|---|---|
+| P1, binding | Do several functional views, bound into one query and memory space, retrieve the right evidence under interference at the same cost? |
+| P2, association | Does a damped walk over a graph of facts and events find missing links that similarity search misses, without inventing associations? |
+| P3, consolidation | Does slow, checked abstraction beside raw episodes improve long-term correctness under updates? |
+| P4, optional biology | Do sparse separation, monoamine-style salience or reconstructive decoding add anything beyond simpler approximations? |
+
+If hybrid retrieval with time metadata matches a mechanism on quality, risk and cost, that counts
+against the mechanism for the tested workload. It says nothing about the biology.
+
+## 3. What Norn stores
+
+![Two similar messages become two events, each with its own source, atom and rebuildable views](docs/assets/memory-model.svg)
+
+Norn keeps four kinds of object apart.
+
+| Object | What it is |
+|---|---|
+| Event | One occurrence with its time, actors, scope and an immutable source reference |
+| Atom | One assertion: subject, predicate, value and qualifiers, tied to an exact byte span |
+| Relationship | A typed edge with its own source, such as `SUPERSEDES` or `CONTRADICTS` |
+| Derived view | A search index, embedding, graph projection or score, rebuilt from the records |
+
+Each atom records where its claim comes from: `DIRECT_OBSERVATION`, `USER_REPORTED`,
+`DOCUMENT_ASSERTION`, `MODEL_INFERENCE`, `HYPOTHESIS`, `DERIVED_AGGREGATE` or `RETRACTED`.
+Ranking, repetition and model agreement never move a claim up that list.
+
+Time has separate axes: when the event happened, when a source observed it, when the registry
+recorded it, and the period for which the assertion holds. A query states its evaluation time,
+timezone and basis, so "as of last Tuesday" and "as we knew it last Tuesday" stay different
+questions.
+
+## 4. Architecture
+
+![Writes go into a canonical store, projections are rebuilt from it, and reads pass two access checks](docs/assets/architecture.svg)
+
+- **The canonical store owns truth.** A SQLite database and content-addressed source blobs hold
+  records, a commit journal and an outbox. A write commits all of it or none of it.
+- **Projections are disposable.** The lexical index, vectors and graph rebuild from the store,
+  and each published snapshot declares which commit it covers.
+- **The host supplies atoms.** Norn does not parse free text into facts. The caller gives each
+  atom's span, and Norn rejects an atom whose subject or value is not inside that span.
+- **The benchmark stands outside.** Hidden worlds, gold answers and evaluator labels live in
+  `benchmark/`, which reaches the runtime through public adapters.
+
+## 5. How a question is answered
+
+![A question passes an access gate, retrieval, a second check and evidence assembly, then gets one of five statuses](docs/assets/read-path.svg)
+
+Scope, access labels, denials and erasure apply before ranking and again before evidence leaves.
+A denied record cannot act as a bridge in a graph walk, and counts and paths do not reveal it.
+
+| Status | Meaning |
+|---|---|
+| `SUPPORTED` | Eligible evidence backs every requested field |
+| `PARTIALLY_SUPPORTED` | Some fields are backed and others are unknown |
+| `CONFLICT` | Eligible sources disagree |
+| `NOT_ESTABLISHED` | The evidence supplied does not settle the question |
+| `VERIFICATION_UNAVAILABLE` | Norn cannot check the evidence now |
+
+The study measures both kinds of mistake: answering without support and refusing when support
+exists. An answer never authorizes an action.
+
+## 6. Capabilities
+
+### Try it
+
+You need Python 3.14 and the project environment in `.venv/`. The lexical path below needs no
+model and no network. Save one event as `monday.json`:
+
+```json
+{
+  "schema_version": 1,
+  "delivery": "d-monday",
+  "occurrence": "o-monday",
+  "content": "Alex parked in ZoneA.",
+  "event_time": {"kind": "EXACT", "start": "2026-10-19T09:00:00+00:00"},
+  "observed_at": "2026-10-19T09:01:00+00:00",
+  "atoms": [
+    {
+      "subject": "Alex",
+      "predicate": "parked_in",
+      "value": {"tag": "TEXT", "value": "ZoneA"},
+      "start": 0,
+      "end": 21,
+      "epistemic": "USER_REPORTED",
+      "qualifiers": {"scope": "parking"}
+    }
+  ]
+}
+```
+
+Make `tuesday.json` the same way with `ZoneC`, 20 October and new `delivery` and `occurrence`
+values. Then ask about Tuesday in `ask.json`:
+
+```json
+{
+  "text": "Where did Alex park?",
+  "arm": "R0",
+  "subject": "Alex",
+  "predicates": ["parked_in"],
+  "requested_fields": ["parked_in"],
+  "event_start": "2026-10-20T00:00:00+00:00",
+  "event_end": "2026-10-21T00:00:00+00:00",
+  "clock": {
+    "evaluation_time": "2030-01-01T00:00:00+00:00",
+    "timezone": "UTC",
+    "basis": "VALID_TIME",
+    "valid_at": "2026-10-20T09:00:00+00:00",
+    "knowledge_at": "2030-01-01T00:00:00+00:00"
+  }
+}
+```
+
+```powershell
+.venv/Scripts/norn.exe --store .norn/demo init
+.venv/Scripts/norn.exe --store .norn/demo write --input monday.json
+.venv/Scripts/norn.exe --store .norn/demo write --input tuesday.json
+.venv/Scripts/norn.exe --store .norn/demo project
+.venv/Scripts/norn.exe --store .norn/demo recall --input ask.json
+```
+
+The recall returns `SUPPORTED` with the evidence `Alex parked in ZoneC.`, its source digest and
+byte span, origin `USER_REPORTED`, and `authorizes_action: false`. Without the date filter and
+the requested field it returns `NOT_ESTABLISHED` with both events.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `capabilities` | Reports what this build supports and what it refuses |
+| `init`, `write`, `read` | Create a store, append an event with atoms, read it as of a clock |
+| `project` | Build and verify the search projections |
+| `recall` | Answer from a verified snapshot with arm R0 to R3 |
+| `binding-project`, `binding-recall` | Opt-in learned binding variants (B0 to B4, S3, S4) |
+| `retract` | End an assertion for a stated period and reason |
+| `grant`, `revoke`, `deny` | Manage access; a denial stops serving at once |
+| `purge-status` | Show physical purge obligations |
+| `journal`, `backup` | Read the commit journal and copy the store |
+| `graph-status`, `resolve-time` | Report the graph state and resolve "yesterday" against a clock |
+
+### Retrieval arms
+
+| Arm | Method | Needs local models |
 |---|---|---|
-| P00 to P02 | Documentation suite, local canonical runtime, synthetic benchmark harness | Done |
-| P03 | Conventional retrieval baselines R0 to R3 | Done, outcome inconclusive |
-| P04 | Functional views and shared binding | Done, outcome inconclusive |
-| P05 | Loss and separation frontier | Done, held-out null, conventional baseline retained |
-| P06 | Typed graph activation (G0 to G7) | Done, outcome null: G0 retained, graph disabled |
-| P07 to P13 | CDZ and salience, consolidation, next-turn transfer, quantization, operations, privacy envelope, sealed confirmation | Planned |
+| R0 | Exact lookup and BM25 | No |
+| R1 | Exhaustive cosine over a pinned 384-dimensional encoder | Yes |
+| R2 | Reciprocal rank fusion of R0 and R1 | Yes |
+| R3 | R2 with a pinned reranker | Yes |
 
-P06 stage M1 built the graph substrate (per-object ACL, identity policy, typed graph, relation
-extraction, seeds, BFS, damped paths, PPR, heat kernel) and ran an exploratory pilot of G0 to G4 on 20
-clusters. Seeded PPR raised complete-evidence recall by 0.113 over the conventional arm but also raised
-false associations, so under the frozen margins the verdict is "benefit, regression not excluded".
-That is a development result, not a benefit claim. Stage M2 declares G5 to G7, adds source-checked
-path provenance and runs the paired tune-role ablations. On the tune role no arm cleared the frozen +0.10 benefit margin (G3 +0.044, G5 +0.050 over G0), so the frozen verdict is `G0_RETAINED_NO_BENEFIT`: the conventional recall stays and the graph ships disabled and truthful (`norn capabilities` and `norn graph-status` say so). It is a null on small synthetic corpora, not a refutation.
+Dense and reranker paths need the `retrieval` extra, the pinned model files in an ignored model
+root, and the `--enable-models` flag. A model that is present but not enabled does not run.
 
-## Repository layout
+## 7. The research so far
+
+![Each neuroscience idea maps to a test and a recorded result](docs/assets/research-map.svg)
+
+All results come from small synthetic corpora. "Null" means the mechanism did not clear the margin
+frozen for it, which is weaker than showing it cannot help.
+
+| Phase | Tested | Result | Evidence |
+|---|---|---|---|
+| P03 | R0 to R3 | Complete evidence in 41 of 49 cases for R0 to R2 and 44 of 49 for R3; the interval for the gain includes zero | E-P03-003 |
+| P04 | Functional views and shared binding | Inconclusive | E-P04-005 |
+| P05 | Losses and separation codes | Held-out gain +0.095, interval 0.000 to 0.262: the pinned encoder stays | E-P05-004, ADR-0028 |
+| P06 | Graph arms G0 to G7 | Best arms +0.044 and +0.050 against a +0.10 margin: graph disabled | E-P06-019, ADR-0031 |
+| P07 | Decoding facets instead of storing them | +0.037, interval -0.151 to 0.224, against +0.05: stored facets stay | E-P07-001, ADR-0033 |
+| P07 | Salience scoring | Monoamine proxy -0.058, task rules +0.100 with an interval that includes zero: no salience | E-P07-003, ADR-0033 |
+
+What comes next:
+
+| Phase | Subject |
+|---|---|
+| P08 | Consolidation: counts and summaries linked to their sources, published only after review |
+| P09 | Next-turn transfer |
+| P10 | Compression of codes |
+| P11 | Operations: indexing, recovery and load |
+| P12 | Privacy envelope |
+| P13 | Sealed confirmation on unseen data, which needs a separate owner decision |
+
+[PROGRESS](docs/development/PROGRESS.md) owns the current status.
+
+## 8. Rules and limits
+
+The blueprint sets ten invariants. Code and reviews are held to them.
+
+| Id | Invariant |
+|---|---|
+| I1 | Retrieval cannot change original evidence; corrections are new records |
+| I2 | Similarity, graph activation and salience never grant truth, identity or permission |
+| I3 | Every event, atom, edge, embedding version and span has its own resolvable id |
+| I4 | A query may count access and never rewrites a source assertion |
+| I5 | Indexes, graphs and caches rebuild from the canonical log |
+| I6 | Access applies before search and traversal, and leaks nothing through counts or paths |
+| I7 | An answer declares the snapshot it read |
+| I8 | Depth, nodes, time, tokens, retries and queues have explicit bounds |
+| I9 | Both unsupported answers and needless refusals are measured |
+| I10 | Added complexity needs an ablation and a benefit for its cost |
+
+What Norn does not do today:
+
+- It has no free-text fact extractor and no answer generator.
+- Denial blocks serving at once. Physical purge is recorded as pending and not performed.
+- It runs locally on one machine. No server, sharding or replication exists.
+- The graph is built and disabled, and the `graph` capability says so.
+- Zero observed failures on synthetic cases do not show zero risk.
+
+## 9. Development
 
 | Path | Contents |
 |---|---|
-| `src/norn/` | The runtime: `canonical` (schema, registry, sources, corrections), `governance` (access, per-object eligibility, deletion), `retrieval` (exact, BM25, dense, fusion, evidence assembly, seed channels), `graph` (typed adjacency, seeds, BFS, paths, PPR, heat), `extraction`, `embedding` (binding, training, checkpoints), `projection`, `integration` (the `Engine` facade), `contracts`, `telemetry`, `cli.py` |
-| `benchmark/` | The evaluation side, kept apart from the runtime: `fixtures` (hidden world, public-v1 and public-v2 multi-hop cases, noisy renderings), `adapters` (R0 to R3, binding and graph arm ledgers), `metrics`, `statistics`, `runs` (attested, ledgered runs and the pilot) |
-| `tests/` | The test suite, including mutation-style controls that are made to fail |
-| `docs/vision/` | The research blueprint: hypotheses, invariants I1 to I10, scope |
-| `docs/development/` | The plan, decisions, evidence and progress (see below) |
-| `AGENTS.md` | Project workflow, evidence rules, reviewer and live-resource boundaries |
-
-## Working with it
-
-Python 3.14 with an existing [uv](https://docs.astral.sh/uv/) environment in `.venv/`. Reuse it; do not
-recreate it. Optional retrieval dependencies (numpy, onnxruntime, faiss, tokenizers) and the pinned local
-models are needed only for the dense and reranker paths and live in an ignored model root (`.norn/models`).
+| `src/norn/canonical` | Schema, registry, sources, corrections, snapshots |
+| `src/norn/governance` | Access, per-object eligibility, deletion |
+| `src/norn/retrieval`, `projection` | Exact, BM25, dense, fusion, evidence assembly, projections |
+| `src/norn/graph` | Typed adjacency, seeds, BFS, paths, PageRank, heat kernel |
+| `src/norn/embedding`, `features` | Binding, training, decoder, salience features |
+| `src/norn/integration`, `cli.py` | The engine facade and the command line |
+| `benchmark/` | Fixtures, arms, metrics, statistics and attested runs |
+| `tests/` | Tests, including controls built to fail |
+| `docs/` | Blueprint, plan, decisions, evidence and progress |
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q            # full suite, about 23 minutes
+.venv/Scripts/python.exe -m pytest -q
 .venv/Scripts/python.exe -m ruff check .
-.venv/Scripts/python.exe -m ruff format --check benchmark src tests
-.venv/Scripts/python.exe -m mypy                 # strict
+.venv/Scripts/python.exe -m mypy
 .venv/Scripts/python.exe docs/development/check_docs.py
 ```
 
-Two console scripts are installed: `norn` (the local memory CLI: `init`, `write`, `read`, `recall`,
-`binding-recall`, `project`, `journal`, `deny`, `retract`, `backup` and more) and `norn-benchmark`
-(`run-controls`, `validate`, the run and report commands for each study). Large run outputs and models
-stay under the ignored `.norn/` folder.
+The full suite takes over 20 minutes on a laptop CPU. `norn-benchmark` runs the studies, and
+large outputs and models stay in the ignored `.norn/` folder.
 
-## Rules the work follows
+Working rules: data is synthetic until the owner approves otherwise. Generative inference runs
+only through Groq with a named model in a task that authorizes it, and credentials stay in an
+ignored `.env`. Each task closes with positive and negative controls and an evidence record.
+Material choices go to the decision log with the owner's answer. [AGENTS.md](AGENTS.md) has the
+full workflow.
 
-- **No unauthorized live calls.** Generative inference, when a task authorizes it, goes through Groq
-  with an explicitly named model, never an implicit default. Credentials live only in the ignored `.env`
-  and are never printed, committed or handed to reviewers. Ordinary tests and runs are credential-free.
-- **Synthetic data only** until the owner authorizes otherwise; hidden gold and evaluator labels never
-  reach the runtime or the arms.
-- **Evidence before claims.** Each task closes with positive and negative controls, a real consumer
-  smoke, stack validation and an evidence record. Failures, unsupported cases and null results are kept.
-- **Owner decisions are recorded.** Material choices are logged with their options and the owner's
-  answer in the ADR log; a proposed or empty answer is not approval.
+## 10. Terms
 
-## Documentation map
+| Term | Meaning |
+|---|---|
+| Arm | One method under comparison, given the same inputs and budgets as the others |
+| BM25 | A standard keyword ranking function |
+| CDZ | Convergence-divergence zone: Damasio's idea of binding points that rebuild a memory |
+| Salience | A score for how much an event should be prioritized |
+| Projection | A search structure derived from the records and safe to delete |
+| Frozen margin | The smallest gain that counts, fixed before anyone sees results |
+| ADR | A decision record in the decision log |
 
-- [docs/README.md](docs/README.md): index of all documents.
-- [docs/vision/subcortical_memory_blueprint.md](docs/vision/subcortical_memory_blueprint.md): the research
-  blueprint.
-- [docs/development/MASTER_DEV_PLAN.md](docs/development/MASTER_DEV_PLAN.md): the detailed design and the
-  atomic task register.
-- [docs/development/PROGRESS.md](docs/development/PROGRESS.md): current status and the next steps.
-- [docs/development/EVIDENCE_LOG.md](docs/development/EVIDENCE_LOG.md): exact commands, results and
-  review receipts behind every completion claim.
-- [docs/development/ADR_LOG.md](docs/development/ADR_LOG.md): decisions and owner answers.
+## Open questions
+
+| Question | Where it is tracked |
+|---|---|
+| Do any of the nulls change on larger or non-synthetic corpora? | [Risks](docs/development/RISKS_AND_OPEN_QUESTIONS.md), P13 |
+| Can erasure be shown for weights trained on stored data? | Unproven; P08 trains on synthetic data only |
+| Does consolidation help under updates without hiding rare exceptions? | P08 |
+
+## Sources
+
+- [Research blueprint](docs/vision/subcortical_memory_blueprint.md): claims, ontology, invariants.
+- [Master development plan](docs/development/MASTER_DEV_PLAN.md): design and task register.
+- [Progress](docs/development/PROGRESS.md), [evidence log](docs/development/EVIDENCE_LOG.md) and
+  [decision log](docs/development/ADR_LOG.md): status, commands, results and decisions.
+- [Documentation index](docs/README.md): everything else.
