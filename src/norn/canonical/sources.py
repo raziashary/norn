@@ -14,11 +14,21 @@ from norn.contracts.identity import digest
 MAX_SOURCE_BYTES = 1_048_576
 
 
+# Only Windows defines the junction tag and reports it in ``st_reparse_tag``.
+_JUNCTION_TAG = getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
+
+
+def _is_link(path: Path) -> bool:
+    """Symlink or junction, from one ``lstat``; a path that cannot be inspected is neither."""
+    try:
+        found = os.lstat(path)
+    except OSError, ValueError:
+        return False
+    return stat.S_ISLNK(found.st_mode) or getattr(found, "st_reparse_tag", 0) == _JUNCTION_TAG
+
+
 def safe_path(path: Path) -> None:
-    require(
-        not any(p.is_symlink() or p.is_junction() for p in (path, *path.parents)),
-        "UNSAFE_SOURCE_PATH",
-    )
+    require(not any(_is_link(p) for p in (path, *path.parents)), "UNSAFE_SOURCE_PATH")
 
 
 @dataclass(frozen=True)
