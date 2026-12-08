@@ -37,8 +37,13 @@ def store(
     kind: str,
     aggregate: Aggregate,
     statement: str | None,
+    rejection: str | None = None,
 ) -> str:
-    """Insert a proposal and its support set once; repeating it returns the same id."""
+    """Insert a proposal and its support set once; repeating it returns the same id.
+
+    ``rejection`` writes the rejecting review in the same transaction, so a failed statement never
+    exists in a state that could be approved.
+    """
     ns = engine.access.ns
     spec = aggregate.spec.payload()
     result_digest = aggregate.result_digest()
@@ -77,6 +82,11 @@ def store(
                 for s in aggregate.supports
             ],
         )
+        if rejection is not None:
+            connection.execute(
+                "INSERT INTO consolidation_reviews VALUES(?,?,'REJECTED',?,?,?)",
+                (ns, proposal, engine.access.host.principal, engine.db.now(), rejection),
+            )
     return proposal
 
 
@@ -150,9 +160,6 @@ def summarize(
     raw = generator(text)
     statement, reasons = check(raw, aggregate, aliases)
     kept = statement if statement is not None else raw[:MAX_STATEMENT] or "(empty)"
-    proposal = store(engine, "C2", aggregate, kept)
-    if reasons:
-        from norn.consolidation.review import record
-
-        record(engine, proposal, "REJECTED", "CHECK:" + ",".join(reasons))
+    failed = "CHECK:" + ",".join(reasons) if reasons else None
+    proposal = store(engine, "C2", aggregate, kept, failed)
     return {"proposal": proposal, "passed": not reasons, "reasons": reasons, "statement": statement}

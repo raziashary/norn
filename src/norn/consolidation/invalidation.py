@@ -15,7 +15,7 @@ MAX_APPROVED = 1024
 
 
 def pending_rederivation(engine: Engine, clock: QueryClock) -> list[str]:
-    """Approved C1 and C2 proposals whose supports no longer give the approved result."""
+    """Approved C1 and C2 proposals that no longer serve: a support changed or became unreadable."""
     engine.access.check("ADMIN")
     rows = engine.db.connection.execute(
         "SELECT proposal_id FROM consolidation_reviews WHERE ns=? AND decision='APPROVED' "
@@ -23,7 +23,8 @@ def pending_rederivation(engine: Engine, clock: QueryClock) -> list[str]:
         (engine.access.ns,),
     ).fetchall()
     require(len(rows) <= MAX_APPROVED, "AGGREGATE_BUDGET")
-    return [r[0] for r in rows if serve(engine, r[0], clock)["state"] == "STALE"]
+    lost = {"STALE", "WITHHELD"}
+    return [r[0] for r in rows if serve(engine, r[0], clock)["state"] in lost]
 
 
 def rederive(engine: Engine, proposal: str, clock: QueryClock) -> str:

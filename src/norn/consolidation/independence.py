@@ -2,7 +2,8 @@
 
 Two atoms share an origin when their source bytes are identical (``independence_group``) or a
 host-declared repost connects them. An undeclared paraphrase stays separate, so the count means
-"distinct sources with no known copy relation", not proven independence.
+"distinct sources with no known copy relation", not proven independence. A link through an atom
+the caller may not read is ignored, so a hidden report cannot change a visible count.
 """
 
 from collections.abc import Iterable
@@ -60,6 +61,8 @@ def origin_groups(registry: Registry, atom_ids: Iterable[str]) -> dict[str, str]
         ).fetchall()
         require(len(links) <= MAX_LINKED, "ORIGIN_BUDGET")
         for row in links:
+            if not registry.access.eligible("READ", row[0]):
+                continue
             groups.union(atom, row[0])
             pending.append(row[0])
     return {atom: groups.find(atom) for atom in wanted}

@@ -9,7 +9,7 @@ from typing import Any
 from norn.consolidation.independence import origin_groups
 from norn.contracts.errors import NornError, require
 from norn.contracts.identity import canonical, digest, label
-from norn.contracts.time import QueryClock, aware, parse_instant, stamp
+from norn.contracts.time import QueryClock, aware, stamp
 from norn.integration.engine import ASSERTING_ORIGINS, Engine
 
 REVISION = "c1-v1"
@@ -82,22 +82,35 @@ class Aggregate:
 
 
 def candidates(engine: Engine, spec: AggregateSpec) -> list[tuple[str, str]]:
-    """(event, atom) pairs of the predicate, scope and window; access is applied later."""
+    """(event, atom) pairs of the predicate and scope that are in the window or undated.
+
+    Denied and tombstoned sources are excluded before the limit, so they neither spend the budget
+    nor show through it. ``Engine.read`` applies the full access rule afterwards.
+    """
     rows = engine.db.connection.execute(
-        "SELECT a.id,a.event_id,e.event_time FROM atoms a "
+        "SELECT a.id,a.event_id FROM atoms a "
         "JOIN events e ON a.ns=e.ns AND a.event_id=e.id "
+        "JOIN source_versions v ON e.ns=v.ns AND e.source_version=v.id "
         "WHERE a.ns=? AND a.predicate=? AND EXISTS (SELECT 1 FROM json_each(a.qualifiers) q "
         "WHERE json_extract(q.value,'$[0]')='scope' AND json_extract(q.value,'$[1]')=?) "
-        "ORDER BY a.id LIMIT 1025",
-        (engine.access.ns, spec.predicate, spec.scope),
+        "AND (json_extract(e.event_time,'$.start') IS NULL OR "
+        "(json_extract(e.event_time,'$.start')>=? AND json_extract(e.event_time,'$.start')<?)) "
+        "AND v.source_id NOT IN (SELECT value FROM json_each(?)) "
+        "AND NOT EXISTS (SELECT 1 FROM tombstones t WHERE t.ns=a.ns "
+        "AND t.object_id IN (a.id,a.event_id,v.source_id)) "
+        "ORDER BY a.id LIMIT ?",
+        (
+            engine.access.ns,
+            spec.predicate,
+            spec.scope,
+            stamp(spec.window_start),
+            stamp(spec.window_end),
+            engine.access.labels.denied_sources_json("READ"),
+            MAX_CANDIDATES + 1,
+        ),
     ).fetchall()
     require(len(rows) <= MAX_CANDIDATES, "AGGREGATE_BUDGET")
-    found = []
-    for row in rows:
-        start = json.loads(row["event_time"]).get("start")
-        if start is not None and spec.window_start <= parse_instant(start) < spec.window_end:
-            found.append((row["event_id"], row["id"]))
-    return found
+    return [(row["event_id"], row["id"]) for row in rows]
 
 
 def compute(
@@ -116,12 +129,15 @@ def compute(
     engine.access.check("READ")
     pairs = candidates(engine, spec) if restrict is None else list(restrict)
     views: dict[str, dict[str, Any] | None] = {}
+    undated: set[str] = set()
     current: list[tuple[str, str, str, str | None, str]] = []
     for event_id, atom_id in pairs:
         if event_id not in views:
             try:
                 data = engine.read(event_id, clock).serialize()
                 views[event_id] = {a["atom_id"]: a for a in data["atoms"]}
+                if data["event_time"].get("start") is None:
+                    undated.add(event_id)
             except NornError as error:
                 if restrict is not None or error.code not in ABSENT:
                     raise
@@ -133,7 +149,11 @@ def compute(
         text = atom["citations"][0]["text"]
         if atom["origin"] not in ASSERTING_ORIGINS:
             continue
-        if atom["applicability"] == "CONFLICT":
+        if event_id in undated:
+            # Its place in the window is unknown: listed, never counted.
+            if atom["assertion_status"] in {"ACTIVE", "UNRESOLVED"}:
+                current.append((atom_id, event_id, "UNKNOWN", None, text))
+        elif atom["applicability"] == "CONFLICT":
             current.append((atom_id, event_id, "CONFLICT", None, text))
         elif atom["assertion_status"] == "UNRESOLVED" or atom["value"]["tag"] == "JSON_NULL":
             current.append((atom_id, event_id, "UNKNOWN", None, text))

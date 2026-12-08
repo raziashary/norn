@@ -1,4 +1,4 @@
-"""The consolidate command through the installed entry point, across separate processes."""
+"""The consolidate command through the module entry point, across separate processes."""
 
 import json
 import subprocess

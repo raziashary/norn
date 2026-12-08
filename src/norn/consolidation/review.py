@@ -7,6 +7,7 @@ three carry no counts, ids or text.
 """
 
 import sqlite3
+from dataclasses import replace
 from typing import Any
 
 from norn.consolidation.aggregates import ABSENT, Aggregate, AggregateSpec, compute
@@ -48,26 +49,10 @@ def reevaluate(engine: Engine, row: sqlite3.Row, clock: QueryClock) -> Aggregate
     return compute(engine, stored_spec(row), clock, restrict=stored_pairs(engine, row["id"]))
 
 
-def record(engine: Engine, proposal: str, decision: str, reason: str) -> None:
-    """Write the single review row of a proposal; repeating the same decision is a no-op."""
-    ns = engine.access.ns
-    with engine.db.transaction() as connection:
-        engine.access.check("WRITE")
-        prior = connection.execute(
-            "SELECT decision FROM consolidation_reviews WHERE ns=? AND proposal_id=?",
-            (ns, proposal),
-        ).fetchone()
-        if prior is not None:
-            require(prior["decision"] == decision, "IDEMPOTENCY_CONFLICT")
-            return
-        connection.execute(
-            "INSERT INTO consolidation_reviews VALUES(?,?,?,?,?,?)",
-            (ns, proposal, decision, engine.access.host.principal, engine.db.now(), reason),
-        )
-
-
 def decide(engine: Engine, proposal: str, decision: str, reason: str, clock: QueryClock) -> None:
-    """An ADMIN approves or rejects. Approval re-checks the stored supports in one transaction."""
+    """An ADMIN approves or rejects. Approval re-checks, in one transaction, that the stored
+    supports still give the result and that they are everything the approver could read when the
+    proposal was made."""
     require(decision in {"APPROVED", "REJECTED"}, "INVALID_DECISION")
     label(reason)
     ns = engine.access.ns
@@ -84,6 +69,11 @@ def decide(engine: Engine, proposal: str, decision: str, reason: str, clock: Que
         if decision == "APPROVED":
             aggregate = reevaluate(engine, row, clock)
             require(aggregate.result_digest() == row["result_digest"], "STALE_PROPOSAL")
+            made_at = row["support_seq"]
+            if clock.snapshot is not None:
+                made_at = min(made_at, clock.snapshot)
+            whole = compute(engine, stored_spec(row), replace(clock, snapshot=made_at))
+            require(whole.result_digest() == row["result_digest"], "INCOMPLETE_SUPPORT")
             require(aggregate.denominator >= MIN_SOURCES, "INSUFFICIENT_SOURCES")
             require(not aggregate.ids("CONFLICT"), "LIVE_CONFLICT")
         connection.execute(
@@ -114,10 +104,17 @@ def serve(engine: Engine, proposal: str, clock: QueryClock) -> dict[str, Any]:
         return {**bare, "state": "WITHHELD"}
     if aggregate.result_digest() != row["result_digest"]:
         return {**bare, "state": "STALE"}
+    current = engine.db.connection.execute(
+        "SELECT commit_seq FROM namespaces WHERE ns=?", (engine.access.ns,)
+    ).fetchone()[0]
     return {
         **bare,
         "state": "APPROVED",
         "kind": row["kind"],
+        "support_seq": row["support_seq"],
+        "snapshot": current if clock.snapshot is None else clock.snapshot,
+        "knowledge_at": stamp(clock.knowledge_at),
+        "valid_at": stamp(clock.valid_at),
         "statement": row["statement"],
         "result": aggregate.result(),
         "supports": [
