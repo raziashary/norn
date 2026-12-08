@@ -67,7 +67,7 @@ class Registry:
         ).fetchone()
         require(event is not None, "NOT_AUTHORIZED_OR_NOT_FOUND")
         atoms = self.db.connection.execute(
-            "SELECT id FROM atoms WHERE ns=? AND event_id=? ORDER BY id", (self.ns, event_id)
+            "SELECT id FROM atoms WHERE ns=? AND event_id=? ORDER BY +id", (self.ns, event_id)
         ).fetchall()
         return {
             "event_id": event_id,
@@ -76,7 +76,7 @@ class Registry:
                 r[0]
                 for r in self.db.connection.execute(
                     "SELECT r.id FROM relationships r JOIN atoms a ON r.ns=a.ns AND r.from_id=a.id "
-                    "WHERE a.ns=? AND a.event_id=? ORDER BY r.id",
+                    "WHERE a.ns=? AND a.event_id=? ORDER BY +r.id",
                     (self.ns, event_id),
                 ).fetchall()
             ],

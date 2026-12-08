@@ -223,7 +223,7 @@ class Engine:
         self.access.check("READ", version["source_id"])
         require(len(self.sources.read(version["id"])) == version["byte_length"], "SOURCE_INTEGRITY")
         rows = self.db.connection.execute(
-            "SELECT * FROM atoms WHERE ns=? AND event_id=? ORDER BY id", (ns, event_id)
+            "SELECT * FROM atoms WHERE ns=? AND event_id=? ORDER BY +id", (ns, event_id)
         ).fetchall()
         require(len(rows) <= 64, "ATOM_BUDGET")
         result = []
@@ -247,13 +247,15 @@ class Engine:
             edges = self.db.connection.execute(
                 "SELECT r.*,e.recorded_at FROM relationships r JOIN atoms a "
                 "ON r.ns=a.ns AND r.from_id=a.id JOIN events e ON a.ns=e.ns AND a.event_id=e.id "
-                "WHERE r.ns=? AND (r.to_id=? OR r.from_id=?) AND r.commit_seq<=? "
+                "WHERE r.ns=? AND r.id IN (SELECT id FROM relationships "
+                "WHERE ns=? AND to_id=? UNION "
+                "SELECT id FROM relationships WHERE ns=? AND from_id=?) AND r.commit_seq<=? "
                 "AND e.recorded_at<=? AND NOT EXISTS (SELECT 1 FROM atoms o JOIN events oe "
                 "ON o.ns=oe.ns AND o.event_id=oe.id JOIN source_versions ov ON oe.ns=ov.ns "
                 "AND oe.source_version=ov.id WHERE o.ns=r.ns AND o.id IN (r.from_id,r.to_id) "
                 "AND ov.source_id IN (SELECT value FROM json_each(?))) "
-                "ORDER BY r.id LIMIT 257",
-                (ns, row["id"], row["id"], snapshot, known, denied),
+                "ORDER BY +r.id LIMIT 257",
+                (ns, ns, row["id"], ns, row["id"], snapshot, known, denied),
             ).fetchall()
             # A label-denied neighbour is absent, not an error, and spends no relation budget.
             edges = [e for e in edges if self.access.acl_allows("READ", e["id"])]
@@ -297,7 +299,7 @@ class Engine:
                 "JOIN atom_support_times t ON x.ns=t.ns AND x.id=t.support_id "
                 "JOIN source_spans s ON x.ns=s.ns AND x.span_id=s.id JOIN source_versions v "
                 "ON s.ns=v.ns AND s.version_id=v.id WHERE x.ns=? AND x.atom_id=? "
-                "AND x.recorded_seq<=? AND t.recorded_at<=? ORDER BY x.id LIMIT 65",
+                "AND x.recorded_seq<=? AND t.recorded_at<=? ORDER BY +x.id LIMIT 65",
                 (ns, row["id"], snapshot, known),
             ).fetchall()
             require(0 < len(supports) <= corrections.MAX_SUPPORTS, "SUPPORT_INTEGRITY_OR_BUDGET")

@@ -117,15 +117,18 @@ def eligible(
         "AND t.object_id IN (b.id,b.subject_ref,b.object_ref,sv.source_id) "
         "WHERE b.ns=a.ns AND b.event_id=a.event_id)"
     )
-    clauses.append(
-        "NOT EXISTS (SELECT 1 FROM atoms b JOIN relationships rel ON b.ns=rel.ns "
-        "AND b.id IN (rel.from_id,rel.to_id) JOIN atoms endpoint ON "
-        "endpoint.ns=rel.ns AND endpoint.id IN (rel.from_id,rel.to_id) "
-        "JOIN events ee ON endpoint.ns=ee.ns AND endpoint.event_id=ee.id "
-        "JOIN source_versions ev ON ee.ns=ev.ns AND ee.source_version=ev.id "
-        "JOIN tombstones t ON t.ns=rel.ns AND t.object_id IN "
-        "(rel.id,endpoint.id,ev.source_id) WHERE b.ns=a.ns AND b.event_id=a.event_id)"
-    )
+    # One clause per relation end, with a fixed join order: from the event's atoms to their
+    # relations by index, instead of walking every relation of the namespace once per candidate.
+    for end in ("from_id", "to_id"):
+        clauses.append(
+            "NOT EXISTS (SELECT 1 FROM atoms b CROSS JOIN relationships rel ON rel.ns=b.ns "
+            f"AND rel.{end}=b.id CROSS JOIN atoms endpoint ON "
+            "endpoint.ns=rel.ns AND endpoint.id IN (rel.from_id,rel.to_id) "
+            "CROSS JOIN events ee ON endpoint.ns=ee.ns AND endpoint.event_id=ee.id "
+            "CROSS JOIN source_versions ev ON ee.ns=ev.ns AND ee.source_version=ev.id "
+            "CROSS JOIN tombstones t ON t.ns=rel.ns AND t.object_id IN "
+            "(rel.id,endpoint.id,ev.source_id) WHERE b.ns=a.ns AND b.event_id=a.event_id)"
+        )
     sql = (
         "SELECT DISTINCT a.id,a.event_id FROM atoms a JOIN events e ON a.ns=e.ns "
         "AND a.event_id=e.id JOIN source_versions v ON e.ns=v.ns AND e.source_version=v.id "
