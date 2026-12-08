@@ -34,3 +34,17 @@ def test_the_support_bound_refuses_and_never_samples(engine):
         write(engine, f"d{index}")
     with pytest.raises(NornError, match="AGGREGATE_BUDGET"):
         compute(engine, SPEC, clock())
+
+
+def test_other_scopes_do_not_consume_the_candidate_budget(engine, monkeypatch):
+    from norn.consolidation import aggregates
+
+    monkeypatch.setattr(aggregates, "MAX_CANDIDATES", 2)
+    for index in range(5):
+        write(engine, f"other{index}", scope="elsewhere")
+    write(engine, "a")
+    write(engine, "b")
+    assert compute(engine, SPEC, clock()).denominator == 2
+    write(engine, "c")
+    with pytest.raises(NornError, match="AGGREGATE_BUDGET"):
+        compute(engine, SPEC, clock())

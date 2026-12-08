@@ -84,20 +84,18 @@ class Aggregate:
 def candidates(engine: Engine, spec: AggregateSpec) -> list[tuple[str, str]]:
     """(event, atom) pairs of the predicate, scope and window; access is applied later."""
     rows = engine.db.connection.execute(
-        "SELECT a.id,a.event_id,a.qualifiers,e.event_time FROM atoms a "
+        "SELECT a.id,a.event_id,e.event_time FROM atoms a "
         "JOIN events e ON a.ns=e.ns AND a.event_id=e.id "
-        "WHERE a.ns=? AND a.predicate=? ORDER BY a.id LIMIT 1025",
-        (engine.access.ns, spec.predicate),
+        "WHERE a.ns=? AND a.predicate=? AND EXISTS (SELECT 1 FROM json_each(a.qualifiers) q "
+        "WHERE json_extract(q.value,'$[0]')='scope' AND json_extract(q.value,'$[1]')=?) "
+        "ORDER BY a.id LIMIT 1025",
+        (engine.access.ns, spec.predicate, spec.scope),
     ).fetchall()
     require(len(rows) <= MAX_CANDIDATES, "AGGREGATE_BUDGET")
     found = []
     for row in rows:
         start = json.loads(row["event_time"]).get("start")
-        if (
-            dict(json.loads(row["qualifiers"])).get("scope") == spec.scope
-            and start is not None
-            and spec.window_start <= parse_instant(start) < spec.window_end
-        ):
+        if start is not None and spec.window_start <= parse_instant(start) < spec.window_end:
             found.append((row["event_id"], row["id"]))
     return found
 
