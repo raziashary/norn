@@ -1,0 +1,64 @@
+{
+ "c3_top1": 1.0,
+ "contrast": {
+  "bootstrap_p_two_sided": 0.0009995002498750624,
+  "bootstrap_seed": 8,
+  "clusters": 30,
+  "confidence_interval": [
+   1.0,
+   1.0
+  ],
+  "confidence_level": 0.95,
+  "difference": 1.0,
+  "estimand": "EQUAL_CLUSTER_MEAN_DIFFERENCE",
+  "pairs": 30,
+  "power": "NOT_ESTABLISHED",
+  "samples": 2000,
+  "state": "EXPLORATORY_CLUSTER_BOOTSTRAP",
+  "training_seeds": [
+   null
+  ]
+ },
+ "eval_families": 30,
+ "eval_reports": 533,
+ "frozen_top1": 0.0,
+ "label": "DEVELOPMENT_EXPLORATORY_P08_C3",
+ "margins": {
+  "benefit": 0.05,
+  "regression": 0.02
+ },
+ "post_hoc_top1": {
+  "opposite_question": {
+   "c3": 0.0,
+   "frozen": 1.0
+  },
+  "ordinary_unit_question": {
+   "c3": 1.0,
+   "frozen": 0.6333333333333333
+  },
+  "rare_question_reworded": {
+   "c3": 0.9333333333333333,
+   "frozen": 0.0
+  }
+ },
+ "receipt": {
+  "checkpoint_sha256": "dba79c00b74949aee53b4ee543abd1f7ac6953cf566af19917edf293b470dc29",
+  "data_class": "SYNTHETIC",
+  "erasure_from_weights": "UNPROVEN",
+  "first_loss": 3.7122162513914683,
+  "input_digest": "1d436d080cff47476a46b03f81d81296dd3848993b2f46827cafaa74aa845841",
+  "inputs": 1217,
+  "last_loss": 0.016317988975978515,
+  "pairs": 280,
+  "parameters": 147456,
+  "retraining_required_if_any_input_is_denied": true,
+  "revision": "c3-v1",
+  "seconds": 0.952,
+  "seed": 8,
+  "steps_requested": 200,
+  "steps_run": 200
+ },
+ "target": "the one report with latency unchanged, ranked first among all evaluation reports",
+ "train_families": 70,
+ "verdict": "C3_BENEFIT_EXPLORATORY"
+}

@@ -88,7 +88,8 @@ def train(
         logits -= logits.max(axis=1, keepdims=True)
         probability = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)
         # Identical positives in one batch are the same answer, not negatives of each other.
-        same = (p @ p.T > 1 - 1e-9).astype(np.float64)
+        direction = p / np.linalg.norm(p, axis=1, keepdims=True)
+        same = np.maximum(direction @ direction.T > 1 - 1e-6, np.eye(size)).astype(np.float64)
         target = same / same.sum(axis=1, keepdims=True)
         losses.append(float(-(target * np.log(probability + 1e-12)).sum(axis=1).mean()))
         residual = (probability - target) / (size * policy.temperature)

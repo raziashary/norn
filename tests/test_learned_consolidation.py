@@ -56,3 +56,13 @@ def test_the_wall_bound_stops_training_and_is_visible_in_the_receipt():
         clock=lambda: next(ticks),
     )
     assert 0 < receipt["steps_run"] < receipt["steps_requested"]
+
+
+def test_float32_vectors_that_are_only_nearly_unit_length_still_train():
+    queries, positives = pairs()
+    queries, positives = (
+        queries.astype(np.float32) * 0.99999,
+        positives.astype(np.float32) * 0.99999,
+    )
+    _, receipt = train(TrainingPolicy(enabled=True, steps=3), queries, positives, INPUTS)
+    assert receipt["steps_run"] == 3

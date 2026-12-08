@@ -37,16 +37,33 @@ def questions(case: Family) -> list[tuple[str, str]]:
     return asked[:4]
 
 
+def probes(case: Family) -> dict[str, tuple[str, frozenset[str]]]:
+    """Chosen after the first result; they limit its reading and never change the verdict."""
+    slower = frozenset(r.name for r in case.reports if r.name != case.exception)
+    return {
+        "rare_question_reworded": (
+            f"Where did response time stay the same in {case.scope}?",
+            frozenset({case.exception}),
+        ),
+        "opposite_question": (f"Which {case.scope} deployment got slower?", slower),
+        "ordinary_unit_question": (
+            f"What happened to latency on {case.scope} unit 2?",
+            frozenset({f"{case.scope}-r2"}),
+        ),
+    }
+
+
 def run(model_root: Path, scratch: Path) -> dict[str, Any]:
     cases = families()
     host = HostIdentity(Namespace("study", "p08c3", "local"), "operator")
     with Engine(scratch, host, create=True, model_root=model_root, enable_models=True) as engine:
 
         def encode(texts: list[str], *, query: bool) -> Any:
+            # One text per call keeps the full 512-token allowance and the 3-text limit.
             out: list[Any] = []
-            for start in range(0, len(texts), 32):
+            for text in texts:
                 encoder = FeatureEncoder(engine, QueryBudget(600_000))
-                out.extend(encoder.texts(tuple(texts[start : start + 32]), query=query))
+                out.append(encoder.texts((text,), query=query)[0])
             return np.stack(out)
 
         def reports(group: Sequence[Family]) -> dict[str, str]:
@@ -65,11 +82,23 @@ def run(model_root: Path, scratch: Path) -> dict[str, Any]:
         names = list(test_texts)
         memory = encode([test_texts[n] for n in names], query=False)
         asked = encode([q for q, _ in test_rare], query=True)
+        probed = {
+            kind: (
+                encode([probes(c)[kind][0] for c in cases[TRAIN:]], query=True),
+                [probes(c)[kind][1] for c in cases[TRAIN:]],
+            )
+            for kind in probes(cases[TRAIN])
+        }
 
     def top1(w: Any) -> list[float]:
         scores = apply(w, asked) @ apply(w, memory).T
         best = scores.argmax(axis=1)
         return [float(names[int(i)] == gold) for i, (_, gold) in zip(best, test_rare, strict=True)]
+
+    def probe(w: Any, kind: str) -> float:
+        vectors, gold = probed[kind]
+        best = (apply(w, vectors) @ apply(w, memory).T).argmax(axis=1)
+        return sum(names[int(i)] in g for i, g in zip(best, gold, strict=True)) / len(gold)
 
     frozen = top1(np.zeros_like(weights))
     learned = top1(weights)
@@ -97,6 +126,10 @@ def run(model_root: Path, scratch: Path) -> dict[str, Any]:
         "contrast": contrast,
         "margins": {"benefit": BENEFIT, "regression": REGRESSION},
         "verdict": verdict,
+        "post_hoc_top1": {
+            kind: {"frozen": probe(np.zeros_like(weights), kind), "c3": probe(weights, kind)}
+            for kind in probed
+        },
         "receipt": receipt,
     }
 
