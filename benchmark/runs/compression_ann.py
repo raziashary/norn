@@ -32,6 +32,8 @@ from norn.embedding.quantization import Floats
 M = 16
 EF_CONSTRUCTION = 40
 EF_SEARCH = (16, 32, 64, 128)
+# Outside the planned sweep: shows whether low HNSW recall is the search width or a broken graph.
+DIAGNOSTIC_EF = 2048
 REPRESENTATIONS = ("float32", "int8", "pq48")
 
 
@@ -56,12 +58,14 @@ def _empty(kind: str) -> tuple[Any, Any]:
     return flat, graph
 
 
-def cells(fit: Floats, stored: Floats, queries: Floats) -> dict[str, Any]:
+def cells(fit: Floats, stored: Floats, queries: Floats) -> tuple[dict[str, Any], dict[str, float]]:
+    """The planned cells, and HNSW recall at the diagnostic search width."""
     import faiss
 
     n = len(stored)
     truth = np.asarray(queries @ stored.T, dtype=np.float32)
     out: dict[str, Any] = {}
+    wide: dict[str, float] = {}
     previous = faiss.omp_get_max_threads()
     try:
         for kind in REPRESENTATIONS:
@@ -99,9 +103,13 @@ def cells(fit: Floats, stored: Floats, queries: Floats) -> dict[str, Any]:
                     "build_seconds": seconds,
                     "search": timed(one_by_one(index, queries, K), len(queries)),
                 }
+            graph_index.hnsw.efSearch = DIAGNOSTIC_EF
+            values, ids = index.search(queries, K)
+            found = listed(ids, np.asarray(values, dtype=np.float32), n)
+            wide[kind] = float(recall_rows(truth, found, K)[0].mean())
     finally:
         faiss.omp_set_num_threads(previous)
-    return out
+    return out, wide
 
 
 def main() -> None:
@@ -112,7 +120,7 @@ def main() -> None:
     parser.add_argument("--enable-models", action="store_true")
     args = parser.parse_args()
     vectors, *_rest = encode(args.model_root, args.cache, SIZES, enabled=args.enable_models)
-    measured = cells(vectors["fit"], vectors["index"], vectors["queries"])
+    measured, wide = cells(vectors["fit"], vectors["index"], vectors["queries"])
     result = {
         "schema": 1,
         "code_digest": code_digest(),
@@ -121,6 +129,7 @@ def main() -> None:
         "m": M,
         "ef_construction": EF_CONSTRUCTION,
         "cells": measured,
+        "diagnostic_hnsw_recall_at_ef2048": wide,
     }
     write_once(args.output, result)
     print(canonical({name: round(c["recall_at_10"], 4) for name, c in measured.items()}))

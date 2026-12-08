@@ -40,16 +40,30 @@ MAXIMUM_BYTE_RATIO = 0.51
 Scores = NDArray[np.float32]
 
 
+def query_sample(index: Sequence[corpus.Statement], count: int) -> tuple[corpus.Statement, ...]:
+    """Statements spread over the whole pool, taking each sentence frame in turn."""
+    frames = len({row.template for row in index})
+    step = len(index) // count
+    require(step >= frames, "CORPUS_CONFIG")
+    # A plain every-nth sample picks one frame only when n is a multiple of the frame count.
+    return tuple(index[i * step - (i * step) % frames + i % frames] for i in range(count))
+
+
 def encode(model_root: Path, cache: Path, sizes: dict[str, int], *, enabled: bool) -> Any:
     """The fixture's vectors, read from ``cache`` when it was built from the same inputs."""
     require(enabled, "LOCAL_MODELS_NOT_ENABLED")
     fit = corpus.statements("fit", sizes["fit"])
     index = corpus.statements("index", sizes["index"])
     require(not corpus.shared_vocabulary(), "CORPUS_POOLS_OVERLAP")
-    require(sizes["queries"] <= len(index), "CORPUS_CONFIG")
-    asked = index[:: len(index) // sizes["queries"]][: sizes["queries"]]
+    asked = query_sample(index, sizes["queries"])
     stamp = canonical(
-        [fingerprint("encoder"), corpus.corpus_digest(fit), corpus.corpus_digest(index), sizes]
+        [
+            fingerprint("encoder"),
+            corpus.corpus_digest(fit),
+            corpus.corpus_digest(index),
+            corpus.corpus_digest(asked),
+            sizes,
+        ]
     )
     if cache.exists():
         held = np.load(cache)

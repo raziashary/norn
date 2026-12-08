@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from benchmark.fixtures import compression_corpus
 from benchmark.runs import compression
 from norn.contracts.errors import NornError
 from norn.embedding import quantization
@@ -85,6 +86,15 @@ def test_vectors_that_are_not_unit_geometry_are_refused():
     for bad in (vectors(3) * 2, np.zeros((3, 383), dtype=np.float32), vectors(3) * np.nan):
         with pytest.raises(NornError, match="INVALID_VECTOR_GEOMETRY"):
             quantization.matrix(bad)
+
+
+def test_the_queries_use_every_sentence_frame():
+    index = compression_corpus.statements("index", compression.SIZES["index"])
+    asked = compression.query_sample(index, compression.SIZES["queries"])
+    frames = [row.template for row in asked]
+    assert len({row.key for row in asked}) == compression.SIZES["queries"]
+    assert sorted(set(frames)) == [0, 1, 2, 3]
+    assert {frames.count(f) for f in range(4)} == {compression.SIZES["queries"] // 4}
 
 
 def test_encoding_needs_the_enable_flag(tmp_path):
