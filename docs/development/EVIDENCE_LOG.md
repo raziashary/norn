@@ -9,7 +9,7 @@
 - Review findings left open for the owner: writer-declared origin (blueprint I2, 19.2), no trail of refused attempts. Disputed: R45, which the only relation writer caps per atom.
 - Resolution check by the same reviewer on bfde053 (123 passed): R45 closure confirmed from source; it held T04 and T08 open over refusal codes and the unsupported provider literal. Pinned codes, watched sockets and a failed-call trace were added afterwards and were not re-reviewed.
 - Smoke through `.venv/Scripts/norn.exe`: init, write, project, audit, deny, audit, refused audit by an unknown principal (exit 2), backup.
-- Validation: `ruff check`, `ruff format --check`, `mypy` (187 files), the P12 and restore test files. Full suite: recorded below.
+- Validation: `ruff check`, `ruff format --check`, `mypy` (187 files), the P12 and restore test files. Full suite at 08b2aa4 with a clean tree, `python -m pytest -q -p no:cacheprovider`: 984 passed in 26 min 20 s, exit 0. An earlier run during P11 had 867 passed and 4 failed while sources were being edited; the 4 passed when rerun.
 
 ## E-P11-003 — P11 resolution check and restore drill (9 December 2026)
 
