@@ -1,0 +1,195 @@
+"""P12-T04: hostile input through the command line is refused and changes nothing."""
+
+import ast
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from conftest import HOST
+
+from benchmark.failure_injection.malformed import hostile_writes, write_payload
+from norn import cli
+from norn.contracts.errors import NornError
+from norn.embedding import checkpoint
+from norn.integration.engine import Engine
+
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "norn"
+MODELS = Path(__file__).resolve().parents[1] / ".norn" / "models"
+UNSAFE_CALLS = {"eval", "exec", "__import__"}
+UNSAFE_MODULES = {"pickle", "marshal", "shelve", "yaml"}
+
+
+@pytest.fixture
+def norn(tmp_path, monkeypatch, capsys):
+    def run(*arguments):
+        monkeypatch.setattr(sys, "argv", ["norn", "--store", str(tmp_path / "store"), *arguments])
+        code = cli.main()
+        return code, json.loads(capsys.readouterr().out)
+
+    assert run("init")[0] == 0
+    return run
+
+
+def state(norn):
+    code, page = norn("journal", "--limit", "100")
+    assert code == 0
+    return page
+
+
+def save(tmp_path, name, raw):
+    path = tmp_path / f"{name}.json"
+    path.write_text(raw, encoding="utf-8")
+    return str(path)
+
+
+@pytest.mark.parametrize("name", sorted(hostile_writes()))
+def test_a_hostile_write_is_refused_and_leaves_the_store_unchanged(norn, tmp_path, name):
+    before = state(norn)
+    code, answer = norn("write", "--input", save(tmp_path, name, hostile_writes()[name]))
+    assert code == 2, answer
+    assert set(answer) >= {"error", "stage", "partial_result_valid"}
+    assert state(norn) == before
+
+
+def test_the_same_command_accepts_a_normal_write_and_stores_sql_text_literally(norn, tmp_path):
+    hostile = "Alex'); DROP TABLE events;--"
+    fragment = "DROP TABLE events;--"
+    payload = write_payload(content=hostile)
+    payload["atoms"][0].update(
+        subject="Alex", end=len(hostile), value={"tag": "TEXT", "value": fragment}
+    )
+    code, receipt = norn("write", "--input", save(tmp_path, "sql", json.dumps(payload)))
+    assert code == 0, receipt
+    code, view = norn(
+        "read",
+        receipt["event_id"],
+        "--evaluation-time",
+        "2030-01-01T00:00:00Z",
+        "--timezone",
+        "UTC",
+        "--basis",
+        "VALID_TIME",
+        "--valid-at",
+        "2026-01-06T09:00:00Z",
+        "--knowledge-at",
+        "2030-01-01T00:00:00Z",
+    )
+    assert code == 0
+    assert view["atoms"][0]["citations"][0]["text"] == hostile
+    assert view["atoms"][0]["value"]["value"] == fragment
+    assert norn("journal")[0] == 0
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("journal", "--after", "-1"),
+        ("journal", "--limit", "1000000000000000000000"),
+        (
+            "read",
+            "x",
+            "--evaluation-time",
+            "now",
+            "--timezone",
+            "UTC",
+            "--basis",
+            "VALID_TIME",
+            "--valid-at",
+            "now",
+            "--knowledge-at",
+            "now",
+        ),
+        ("deny", "event_x", "--request-id", "r" * 5000, "--reason", "wrong"),
+        ("grant", "name\x00", "READ"),
+        ("purge-status", "' OR 1=1 --"),
+    ],
+)
+def test_hostile_arguments_are_refused_and_leave_the_store_unchanged(norn, arguments):
+    before = state(norn)
+    code, answer = norn(*arguments)
+    assert code == 2, answer
+    assert state(norn) == before
+
+
+def unsafe(tree):
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            name = node.func.id if isinstance(node.func, ast.Name) else None
+            if name in UNSAFE_CALLS:
+                found.append(name)
+            if isinstance(node.func, ast.Attribute) and node.func.attr == "load":
+                owner = getattr(node.func.value, "id", "")
+                if owner == "torch":
+                    found.append("torch.load")
+        if isinstance(node, ast.Import):
+            found += [a.name for a in node.names if a.name.split(".")[0] in UNSAFE_MODULES]
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in UNSAFE_MODULES:
+            found.append(node.module)
+    return found
+
+
+def test_the_runtime_calls_no_code_loader():
+    sample = ast.parse("import pickle\neval('1')\ntorch.load(x)\nfrom yaml import load")
+    assert sorted(unsafe(sample)) == ["eval", "pickle", "torch.load", "yaml"]
+    offenders = {
+        str(path.relative_to(SOURCE)): found
+        for path in SOURCE.rglob("*.py")
+        if (found := unsafe(ast.parse(path.read_text(encoding="utf-8"))))
+    }
+    assert offenders == {}
+
+
+def trained(tmp_path, variant="B3"):
+    from test_binding import batch
+
+    from norn.embedding.binding import BindingModel
+    from norn.embedding.checkpoint import save as store
+    from norn.embedding.training import train
+
+    model = BindingModel(variant)
+    path = tmp_path / f"{variant}.json"
+    store(path, model, train(model, (batch(),), seed=11, updates=2), "0" * 64)
+    return path
+
+
+def published(engine):
+    root = engine.root / "projections"
+    return {p.name: p.read_bytes() for p in root.iterdir()} if root.exists() else {}
+
+
+def test_an_oversized_or_mismatched_checkpoint_publishes_nothing(tmp_path):
+    good = trained(tmp_path)
+    huge = tmp_path / "huge.json"
+    huge.write_bytes(b" " * 2_000_000)
+    with Engine(
+        tmp_path / "binding", HOST, create=True, model_root=MODELS, enable_models=True
+    ) as engine:
+        engine.access.bootstrap()
+        for path, variant, code in (
+            (huge, "B3", "CHECKPOINT_BUDGET"),
+            (good, "B4", "CHECKPOINT_VARIANT_MISMATCH"),
+        ):
+            with pytest.raises(NornError, match=code):
+                engine.project_binding(variant, path)
+        assert published(engine) == {}
+
+
+def test_a_checkpoint_swapped_after_loading_is_refused_and_never_published(tmp_path, monkeypatch):
+    good = trained(tmp_path)
+    original = checkpoint.load
+
+    def load_then_swap(path):
+        loaded = original(path)
+        path.write_bytes(b"swapped-canary")
+        return loaded
+
+    monkeypatch.setattr(checkpoint, "load", load_then_swap)
+    with Engine(
+        tmp_path / "binding", HOST, create=True, model_root=MODELS, enable_models=True
+    ) as engine:
+        engine.access.bootstrap()
+        with pytest.raises(NornError, match="CHECKPOINT_SOURCE_CHANGED"):
+            engine.project_binding("B3", good)
+        assert b"swapped-canary" not in published(engine).values()

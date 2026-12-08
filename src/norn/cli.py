@@ -28,6 +28,7 @@ from norn.integration.engine import Engine
 from norn.projection.contracts import BACKENDS
 from norn.projection.restore import ledger, restore
 from norn.retrieval.contracts import RecallRequest
+from norn.telemetry.audit import audit
 
 
 def fields(data: object, required: set[str], optional: set[str] | None = None) -> dict[str, Any]:
@@ -187,6 +188,7 @@ def parser() -> argparse.ArgumentParser:
     deny.add_argument("selector")
     deny.add_argument("--request-id", required=True)
     deny.add_argument("--reason", required=True)
+    commands.add_parser("audit", help="Namespace counts without text, names or identifiers")
     purge = commands.add_parser("purge-status")
     purge.add_argument("request_id")
     retraction = commands.add_parser("retract")
@@ -407,6 +409,8 @@ def execute(args: argparse.Namespace) -> object:
                 return {"updated": True}
             case "deny":
                 return engine.deny(args.selector, args.request_id, args.reason)
+            case "audit":
+                return audit(engine)
             case "purge-status":
                 return purge_status(engine.registry, args.request_id)
             case "retract":
