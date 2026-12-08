@@ -57,7 +57,8 @@ C1). The runner wrote the verdict `C1_BENEFIT_ON_CONSTRUCTION_CHECK` from the co
 **Retraction (9 December 2026).** The first version of this report and of ADR-0035 said C1 met its
 frozen margin. The plan fixes that margin "within the common token budget"; the runner never
 matched the budgets and has no check for it, and I read the verdict string instead of the margin
-text. The +0.61 is an observation about reading more reports, not evidence for the margin.
+text. The +0.61 is an observation about reading more reports, not evidence for the margin. The
+verdict field inside both study JSON files is the runner's and is superseded by this paragraph.
 
 ## C2
 

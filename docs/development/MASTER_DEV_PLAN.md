@@ -2437,14 +2437,14 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention.
 - **Entry:** P07-T08 (DONE); C1 needs canonical episodes not a winning graph/decoder. Plan and frozen margins in [p08_plan](evidence/p08_plan.md); owner answers in ADR-0034.
 - **Exit:** C0-C3 eligibility and longitudinal aggregate/exception/correction behavior measured; raw episodes remain addressable and authority unchanged.
-- **State:** IN_PROGRESS.
+- **State:** DONE (E-P08-001 to E-P08-003, ADR-0035; matched-budget primary not evaluated).
 
 <a id="p08-t01"></a>
 
 ### P08-T01 — Group supports by true source independence
 
-- [ ] **P08-T01**
-- **State:** IN_PROGRESS.
+- [x] **P08-T01**
+- **State:** DONE.
 - **Files:** `src/norn/consolidation/independence.py`, `tests/test_independence.py`.
 - **Depends:** P07-T08.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2461,8 +2461,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T02 — Implement C1 deterministic typed aggregates
 
-- [ ] **P08-T02**
-- **State:** IN_PROGRESS.
+- [x] **P08-T02**
+- **State:** DONE.
 - **Files:** `src/norn/consolidation/aggregates.py`, `tests/test_aggregates.py`.
 - **Depends:** P08-T01.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2479,8 +2479,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T03 — Specify C2 source-constrained summary proposals
 
-- [ ] **P08-T03**
-- **State:** IN_PROGRESS.
+- [x] **P08-T03**
+- **State:** DONE.
 - **Files:** `src/norn/consolidation/proposals.py`, `tests/test_summary_proposals.py`.
 - **Depends:** P08-T02.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2497,8 +2497,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T04 — Own authorized publication and drilldown
 
-- [ ] **P08-T04**
-- **State:** IN_PROGRESS.
+- [x] **P08-T04**
+- **State:** DONE.
 - **Files:** `src/norn/consolidation/review.py`, `tests/test_consolidation_review.py`.
 - **Depends:** P08-T03.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2516,8 +2516,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T05 — Specify C3 slow learned-update eligibility
 
-- [ ] **P08-T05**
-- **State:** IN_PROGRESS.
+- [x] **P08-T05**
+- **State:** DONE.
 - **Files:** `src/norn/consolidation/learned.py`, `tests/test_learned_consolidation.py`.
 - **Depends:** P08-T04.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2534,8 +2534,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T06 — Invalidate aggregates on support correction or revoke
 
-- [ ] **P08-T06**
-- **State:** IN_PROGRESS.
+- [x] **P08-T06**
+- **State:** DONE.
 - **Files:** `src/norn/consolidation/invalidation.py`, `tests/test_aggregate_invalidation.py`.
 - **Depends:** P08-T05.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2553,8 +2553,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T07 — Preserve rare episodes across repeated consolidation
 
-- [ ] **P08-T07**
-- **State:** IN_PROGRESS.
+- [x] **P08-T07**
+- **State:** DONE.
 - **Files:** `benchmark/fixtures/longitudinal.py`, `tests/test_rare_event_retention.py`.
 - **Depends:** P08-T06.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2571,8 +2571,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 
 ### P08-T08 — Measure C0 to C3 growth correctness and outcome
 
-- [ ] **P08-T08**
-- **State:** IN_PROGRESS.
+- [x] **P08-T08**
+- **State:** DONE.
 - **Files:** `benchmark/runs/consolidation.py`, `tests/test_consolidation_report.py`, `docs/development/evidence/consolidation.md`.
 - **Depends:** P08-T07.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2582,7 +2582,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Unmeasured slow learning or sleep analogy cannot be called validated memory consolidation.
 - **Gate:** G-RESEARCH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_consolidation_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P08-001 and `evidence/consolidation.md`: C1 0.80 against C0 0.19 exact counts on 100 families (construction check), poisoned families all wrong, C2 contrast not computed, C3 not retained, failed first run preserved.
+- **Evidence:** E-P08-001 and `evidence/consolidation.md`: C1 0.80 against C0 0.19 exact counts on 100 families with unequal reading budgets (equal where C0's 10 items suffice; frozen primary not evaluated), poisoned families all wrong, C2 contrast not computed, C3 not retained, failed first run preserved.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09"></a>

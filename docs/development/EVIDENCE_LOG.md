@@ -1,5 +1,12 @@
 # Evidence log
 
+## E-P08-003 — P08 resolution check and closure (9 December 2026)
+
+- Same reviewer, read-only. It found one major defect added by the first fix (a narrower view was told `STALE`, disclosing a hidden copy link) and one minor (superseded undated reports listed as unknown). Both fixed with controls that failed first.
+- Full suite on the committed code: 721 passed in 24m33s, exit 0 (the uncommitted query-plan tests of the next refactor pass excluded); ruff check, ruff format --check and mypy over 157 files clean. CLI smoke through the installed `norn consolidate`: propose, hidden until approved, review, served with both sources.
+- Reading of the card's negative proof, open to the owner: unknown values are listed beside the denominator and never folded into it; their presence does not block approval.
+- Disclosed and left: no command for `summarize`, `rederive` or repost declaration; the C3 regression bound covers only its target contrast; the study JSON files keep the runner's superseded verdict string.
+
 ## E-P08-002 — P08 end review and resolution (9 December 2026)
 
 - Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials; 4 major and 11 minor findings from reading, none executed by the reviewer. Limits: it did not read blueprint sections 17 to 27 and used read-only shell commands beyond git.
