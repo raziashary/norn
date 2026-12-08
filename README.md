@@ -13,8 +13,8 @@ search under the same rules.
 - An answer carries a status, source spans with digests and the fields it could not support.
 - Phases P03 to P07 tested binding, separation, graph activation, reconstruction and salience.
   None of them earned a place over the simpler method.
-- P08 kept one addition: counts over many reports, shown with their sources after a review. The
-  evidence for it is a synthetic check written by the same author as the method.
+- P08 added counts over many reports, shown with their sources after a review. It is kept as a
+  feature; no advantage over ordinary recall at an equal budget has been shown.
 - Norn is not a production memory product.
 
 How to read this page: sections 1 and 2 explain the idea, sections 3 to 6 show what the code does,
@@ -245,7 +245,7 @@ frozen for it, which is weaker than showing it cannot help.
 | P06 | Graph arms G0 to G7 | Best arms +0.044 and +0.050 against a +0.10 margin: graph disabled | E-P06-019, ADR-0031 |
 | P07 | Decoding facets instead of storing them | +0.037, interval -0.151 to 0.224, against +0.05: stored facets stay | E-P07-001, ADR-0033 |
 | P07 | Salience scoring | Monoamine proxy -0.058, task rules +0.100 with an interval that includes zero: no salience | E-P07-003, ADR-0033 |
-| P08 | Counts with sources against counting recalled items | Exact on 0.80 of 100 families against 0.19, and wrong on all 20 with reworded copies: kept behind review | E-P08-001, ADR-0035 |
+| P08 | Counts with sources against counting recalled items | Exact on 0.80 of 100 families against 0.19, but the counter read up to 64 reports and recall 10; the two tie where 10 is enough. Wrong on all 20 with reworded copies. Kept behind review | E-P08-002, ADR-0035 |
 | P08 | Model-written summaries (GPT OSS 120B) | 30 of 30 passed the checks and repeat the counts, errors included: off | E-P08-001 |
 | P08 | A learned update from replayed reports | Passed its target, then failed the opposite question every time: not kept | E-P08-001 |
 
@@ -281,7 +281,8 @@ The blueprint sets ten invariants. Code and reviews are held to them.
 What Norn does not do today:
 
 - It has no free-text fact extractor and no answer generator.
-- A count merges identical texts and declared reposts. A reworded copy counts as a new source.
+- A count merges identical texts and reposts declared through the Python API. A reworded copy
+  counts as a new source.
 - Denial blocks serving at once. Physical purge is recorded as pending and not performed.
 - It runs locally on one machine. No server, sharding or replication exists.
 - The graph is built and disabled, and the `graph` capability says so.

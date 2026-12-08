@@ -2508,7 +2508,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Repeated observations cannot grant policy authority; rejected proposal not served as validated assertion.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_consolidation_review.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P08-001, ADR-0034: `ADMIN` review in one transaction and a dedicated reader with `APPROVED`, `NOT_APPROVED`, `WITHHELD` and `STALE`; no canonical event or atom is created; `norn consolidate` is the CLI consumer.
+- **Superseded wording:** ADR-0034 replaces "append approved derived assertion" and "recall reads aggregate": no atom is created and a dedicated reader serves the aggregate.
+- **Evidence:** E-P08-001, E-P08-002, ADR-0034: `ADMIN` review in one transaction and a dedicated reader with `APPROVED`, `NOT_APPROVED`, `WITHHELD` and `STALE`; no canonical event or atom is created; `norn consolidate` is the CLI consumer.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t05"></a>
@@ -2544,7 +2545,8 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Offline rederivation cannot keep stale aggregate eligible; source deletion cannot leak via summary.
 - **Gate:** G-DELETION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_aggregate_invalidation.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P08-001: invalidation is computed on read; retraction, supersession, contradiction, tombstone and access change take effect on the next read; denial adds a purge obligation for C2 text.
+- **Superseded wording:** ADR-0034 replaces the lineage index and "canonical recall denies": staleness is computed by the aggregate reader.
+- **Evidence:** E-P08-001, E-P08-002: invalidation is computed on read; retraction, supersession, contradiction, tombstone and access change take effect on the next read; denial adds a purge obligation for C2 text.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t07"></a>

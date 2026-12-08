@@ -50,7 +50,7 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | H5 | Reconstruction downstream value | [design](MASTER_DEV_PLAN.md#evaluation) | P07-T04 | G-CDZ | DONE_NULL (ADR-0033, E-P07-001) |
 | H6 | Salience utility without substitution | [design](MASTER_DEV_PLAN.md#evaluation) | P07-T07 | G-SALIENCE | DONE_NULL (ADR-0033, E-P07-003) |
 | H7 | Evidence identity temporal gate value | [design](MASTER_DEV_PLAN.md#evaluation) | P03-T08,P09-T03 | G-ABSTENTION | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; later ownership NOT_RUN |
-| H8 | Consolidation long-horizon correctness | [design](MASTER_DEV_PLAN.md#evaluation) | P08-T08 | G-CONSOLIDATION | DONE_DEV (E-P08-001: construction check only) |
+| H8 | Consolidation long-horizon correctness | [design](MASTER_DEV_PLAN.md#evaluation) | P08-T08 | G-CONSOLIDATION | PARTIAL (E-P08-002: construction check; matched-budget comparison not evaluated) |
 | H9 | Projection coherence and revocation | [design](MASTER_DEV_PLAN.md#evaluation) | P11-T06,P11-T09,P11-T10 | G-OPS | PLANNED / NOT_RUN |
 | H10 | Compression quality resource frontier | [design](MASTER_DEV_PLAN.md#evaluation) | P10-T07 | G-QUANTIZATION | PLANNED / NOT_RUN |
 | E1 | Near-duplicate episode | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P01-T05,P05-T08 | G-IDENTITY | P01 PASS E-P01-003; P05-T08 PARTIAL E-P05-007 (descriptive); later ownership NOT_RUN |
@@ -110,7 +110,7 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | S1 | Salience controls | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P07-T05,P07-T07 | G-SALIENCE | DONE_NULL (ADR-0033, E-P07-003) |
 | S2 | Salience controls | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P07-T06,P07-T07 | G-SALIENCE | DONE_NULL (ADR-0033, E-P07-003) |
 | C0 | Consolidation variants | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P08-T07,P08-T08 | G-CONSOLIDATION | DONE_RETAINED (ADR-0035, E-P08-001) |
-| C1 | Consolidation variants | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P08-T02,P08-T08 | G-CONSOLIDATION | DONE_RETAINED (ADR-0035, E-P08-001; construction check) |
+| C1 | Consolidation variants | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P08-T02,P08-T08 | G-CONSOLIDATION | DONE_RETAINED (ADR-0035, E-P08-002; capability only, primary not evaluated) |
 | C2 | Consolidation variants | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P08-T03,P08-T08 | G-CONSOLIDATION | EXPLORATORY_OFF (ADR-0035, E-P08-001; contrast not computed) |
 | C3 | Consolidation variants | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P08-T05,P08-T08 | G-CONSOLIDATION | DONE_NOT_RETAINED (ADR-0035, E-P08-001) |
 | R0 | Required comparator families; R4-R6 version/native deployment verified before study | [design](MASTER_DEV_PLAN.md#evaluation) | P03-T02,P02-T07 | G-RESEARCH | P02 mechanics PASS E-P02-003; P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE |
