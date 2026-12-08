@@ -3,7 +3,8 @@
 Nothing here is published or served: recall ranks the float32 projection (ADR-0037). A codec
 turns unit vectors into fixed-size byte rows and scores a query against them. ``derive`` builds
 codes from the current dense projection and ``search`` refuses them as soon as that projection,
-the codebook or the encoder is no longer the one they came from.
+the codebook or the encoder is no longer the one they came from. Both also refuse a record list
+taken before the latest write, denial or access change.
 """
 
 from collections.abc import Sequence
@@ -154,8 +155,21 @@ def _manifest(codec: Codec, keys: tuple[str, ...], snapshot: str) -> tuple[tuple
     )
 
 
+def _current(engine: Engine, corpus: EligibleCorpus) -> None:
+    """A caller can hold a record list; it counts only while the store has not moved."""
+    epoch = engine.access.check("READ")
+    latest = engine.db.connection.execute(
+        "SELECT commit_seq FROM namespaces WHERE ns=?", (engine.access.ns,)
+    ).fetchone()[0]
+    require(
+        (corpus.security_epoch, corpus.snapshot) == (epoch, int(latest)),
+        "COMPRESSED_PROJECTION_STALE",
+    )
+
+
 def derive(engine: Engine, corpus: EligibleCorpus, codec: Codec, budget: QueryBudget) -> Compressed:
     """Codes for the eligible records, read from the verified dense projection."""
+    _current(engine, corpus)
     require(bool(corpus.records), "NO_ELIGIBLE_RECORD")
     snapshot, projection = load(engine, corpus, ("dense",), budget)
     keys = tuple(sorted(r.key for r in corpus.records))
@@ -174,6 +188,7 @@ def search(
 ) -> tuple[Hit, ...]:
     """Rank the eligible records' codes. Only codes of currently eligible records are scored."""
     require(1 <= limit <= 1000, "CONTROL_BUDGET")
+    _current(engine, corpus)
     if not corpus.records:
         return ()
     # The projection owner refuses a state that has moved on since the last publication.
@@ -191,4 +206,7 @@ def search(
         Hit(record, float(score), "compressed")
         for record, score in zip(corpus.records, scores, strict=True)
     ]
-    return tuple(sorted(hits, key=lambda h: (-h.score, h.record.key))[:limit])
+    ranked = tuple(sorted(hits, key=lambda h: (-h.score, h.record.key))[:limit])
+    # A change that arrived while scoring must not slip into the answer.
+    _current(engine, corpus)
+    return ranked

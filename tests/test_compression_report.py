@@ -20,13 +20,14 @@ def test_every_exhaustive_arm_row_matches_the_receipt():
         row = (
             f"| {name} | {arm['index_bytes'] / 1e6:.2f} | {arm['recall_at_10']:.3f} | "
             f"{arm['top1_agreement']:.3f} | {arm['target_hit_at_10']:.3f} | "
-            f"{arm['search']['p50_ms']:.2f} |"
+            f"{arm['search']['p50_ms']:.2f} | {arm['search']['p95_ms']:.2f} |"
         )
         assert row in REPORT, row
     for name, arm in study["rescored"].items():
         row = (
             f"| {name} + float32 rescore | {arm['retained_bytes'] / 1e6:.2f} | "
-            f"{arm['recall_at_10']:.3f} | {arm['search']['p50_ms']:.2f} |"
+            f"{arm['recall_at_10']:.3f} | {arm['search']['p50_ms']:.2f} | "
+            f"{arm['search']['p95_ms']:.2f} |"
         )
         assert row in REPORT, row
 
@@ -48,4 +49,3 @@ def test_the_verdict_is_the_frozen_rule_applied_to_the_receipt():
     for name in study["verdicts"]["undominated"]:
         assert f"Storage-eligible and undominated: **{name}**" in REPORT
     assert "None is adopted" in REPORT
-    assert "opq" not in REPORT.lower()

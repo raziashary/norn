@@ -34,3 +34,12 @@ def test_non_finite_input_and_unknown_kinds_are_refused():
         scalar.train("int4", vectors(10))
     with pytest.raises(NornError, match="INVALID_VECTOR_GEOMETRY"):
         scalar.train("fp16", vectors(10)).codes(broken)
+
+
+def test_int8_clips_a_value_outside_the_fitted_range():
+    codec = scalar.train("int8", vectors(300, 1))
+    spike = np.zeros((1, 384), dtype=np.float32)
+    spike[0, 0] = 1.0
+    # The fitted vectors never came near 1 in any dimension, so the stored value is the bound.
+    seen = codec.scores(spike, codec.codes(spike))[0, 0]
+    assert seen < 0.5

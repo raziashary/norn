@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from conftest import HOST, TUESDAY, clock, request
 
+from norn.canonical.corrections import CorrectionRequest
 from norn.contracts.budgets import QueryBudget
 from norn.contracts.errors import NornError
 from norn.embedding import binary, quantization, scalar
@@ -68,12 +69,17 @@ def test_codes_rank_the_stored_records_and_keep_their_identity(tmp_path, kind):
         assert dict(held.manifest)["codec"] == kind
 
 
-def test_old_codes_other_codebooks_and_other_encoders_are_refused(tmp_path, monkeypatch):
-    codec = scalar.train("int8", FIT)
+@pytest.mark.parametrize("kind", ["int8", "binary_sign"])
+def test_old_codes_other_codebooks_and_other_encoders_are_refused(tmp_path, monkeypatch, kind):
+    family = scalar if kind == "int8" else binary
+    codec = family.train(kind, FIT)
     engine, _events = store(tmp_path / "store", ["ZoneA", "ZoneB"])
     with engine:
         held = quantization.derive(engine, eligible(engine), codec, QueryBudget(60_000))
-        other = scalar.train("int8", FIT[:200])
+        if kind == "int8":
+            other = family.train(kind, FIT[:200])
+        else:
+            other = binary.train("binary_centred", FIT)
         with pytest.raises(NornError, match="COMPRESSED_PROJECTION_STALE"):
             ranked(engine, held, other)
         with monkeypatch.context() as patched:
@@ -88,7 +94,25 @@ def test_old_codes_other_codebooks_and_other_encoders_are_refused(tmp_path, monk
             ranked(engine, held, codec)
 
 
-def test_a_denial_takes_effect_before_any_rebuild(tmp_path):
+@pytest.mark.parametrize("change", ["deny", "write"])
+def test_a_record_list_taken_before_a_change_is_refused(tmp_path, change):
+    codec = scalar.train("int8", FIT)
+    engine, events = store(tmp_path / "store", ["ZoneA", "ZoneB"])
+    with engine:
+        before = eligible(engine)
+        held = quantization.derive(engine, before, codec, QueryBudget(60_000))
+        if change == "deny":
+            engine.deny(events["ZoneB"], "deny-1", "wrong")
+        else:
+            engine.write(request("day-ZoneD", place="ZoneD"))
+        # The old list still names the record and still matches the old publication.
+        with pytest.raises(NornError, match="COMPRESSED_PROJECTION_STALE"):
+            quantization.search(engine, held, before, codec, QUERY, 5, QueryBudget(60_000))
+        with pytest.raises(NornError, match="COMPRESSED_PROJECTION_STALE"):
+            quantization.derive(engine, before, codec, QueryBudget(60_000))
+
+
+def test_a_denial_refuses_held_codes_at_once_and_a_rebuild_never_holds_the_record(tmp_path):
     codec = scalar.train("int8", FIT)
     engine, events = store(tmp_path / "store", ["ZoneA", "ZoneB", "ZoneC"])
     with engine:
@@ -106,3 +130,37 @@ def test_a_denial_takes_effect_before_any_rebuild(tmp_path):
         clean = quantization.derive(never, eligible(never), codec, QueryBudget(60_000))
         assert ranked(never, clean, codec) == after
     assert not any("ZoneB" in text for text in after)
+
+
+def test_a_correction_refuses_held_codes_and_the_rebuild_keeps_both_sources(tmp_path):
+    codec = scalar.train("int8", FIT)
+    engine, _events = store(tmp_path / "store", ["ZoneA"])
+    with engine:
+        first = eligible(engine).records[0]
+        held = quantization.derive(engine, eligible(engine), codec, QueryBudget(60_000))
+        engine.write(
+            request("day-ZoneB", place="ZoneB"),
+            correction=CorrectionRequest(
+                first.atom_id, "SUPERSEDES", "parking", TUESDAY, None, "source-correction"
+            ),
+        )
+        with pytest.raises(NornError, match="PROJECTION_NOT_READY"):
+            ranked(engine, held, codec)
+        engine.project()
+        rebuilt = quantization.derive(engine, eligible(engine), codec, QueryBudget(60_000))
+        # Codes rank text and decide no truth: the corrected report stays a source.
+        assert first.key in rebuilt.keys and len(rebuilt.keys) == 2
+
+
+def test_a_query_or_vectors_of_another_dimension_are_refused(tmp_path):
+    codec = scalar.train("int8", FIT)
+    engine, _events = store(tmp_path / "store", ["ZoneA", "ZoneB"])
+    with engine:
+        held = quantization.derive(engine, eligible(engine), codec, QueryBudget(60_000))
+        short = np.full((1, 128), 1 / np.sqrt(128), dtype=np.float32)
+        with pytest.raises(NornError, match="INVALID_VECTOR_GEOMETRY"):
+            quantization.search(
+                engine, held, eligible(engine), codec, short, 5, QueryBudget(60_000)
+            )
+        with pytest.raises(NornError, match="INVALID_VECTOR_GEOMETRY"):
+            codec.codes(short)

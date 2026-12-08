@@ -5,7 +5,7 @@ from test_quantization_control import vectors
 from benchmark.runs import compression_ann
 
 
-def test_every_cell_returns_the_same_k_from_the_same_records():
+def test_every_cell_returns_ten_per_query():
     out, wide = compression_ann.cells(vectors(600, 1), vectors(300, 2), vectors(12, 3))
     kinds = compression_ann.REPRESENTATIONS
     assert set(out) == {f"exhaustive/{k}" for k in kinds} | {
