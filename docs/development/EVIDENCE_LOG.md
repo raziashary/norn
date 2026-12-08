@@ -1,5 +1,14 @@
 # Evidence log
 
+## E-P11-001 — P11-T01, T08, T10, T12 and T14 local operations (9 December 2026)
+
+- Plan frozen first (`7705e17`, ADR-0039, start adversary Claude Haiku 5.5 high, 14 findings). Code `61043bf`.
+- Tests: `tests/test_{backend_contract,populated_migrations,restore,load_accounting,operations_report}.py`; ruff, ruff format, mypy (177 files).
+- Load: `python -m benchmark.runs.load --workdir .norn/p11-load --output docs/development/evidence/p11_load.json`, exit 0, three cells of about 3 minutes; answered 150 of 150, 0 of 198, 47 of 154 issued reads; no percentile.
+- Profile of one recall on the seed store (scratch script, not part of the study): about 3.3 s, 27,848 SQL statements, 200 event reads.
+- Consumer: installed `norn` on a new store: init, write, project, backup, deny, security-ledger, restore (0.093 s, one commit lost after the backup); reading the denied event from the restored store returned `NOT_AUTHORIZED_OR_NOT_FOUND` and from the plain backup returned it.
+- Limits: one machine, synthetic, one-event upgrade stores, unauthenticated ledger, no external backend. Blocked cards: T02 to T07, T09, T11, T13.
+
 ## E-P10-002 — P10 end review and resolution (9 December 2026)
 
 - Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials, 13 findings. The reviewer executed nothing.

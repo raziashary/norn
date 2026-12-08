@@ -253,13 +253,14 @@ frozen for it, which is weaker than showing it cannot help.
 | P09 | Cross-language cues over eight reports | Own report first 4 of 8 (dense) and 3 of 8 (hybrid); Indonesian cues found no English report | E-P09-003 |
 | P09 | A fixed generator (GPT OSS 120B) over the same evidence | 47 of 60; 12 wrong answers to unanswerable questions, consistent with the prompt asking for a zone code | E-P09-001 |
 | P10 | Compressed vector codes against float32, 20,000 templated statements | Half-size floats kept 0.999 of the ten nearest and were slower here; smaller codes fitted on other sentences lost more: float32 stays | E-P10-001, ADR-0038 |
+| P11 | Reads while writes arrive, 200 records, one laptop | Recall took seconds; with a writer every 0.2 s no read was answered. Restore now reapplies later denials and revocations | E-P11-001 |
 
 What comes next:
 
 | Phase | Subject |
 |---|---|
 | P09 | The rest of next-turn transfer: external datasets and comparators, blocked on network access and dependency decisions |
-| P11 | Operations: indexing, recovery and load |
+| P11 | The rest of operations: external stores, delivery workers, rebuild switching and purge, each needing an owner decision |
 | P12 | Privacy envelope |
 | P13 | Sealed confirmation on unseen data, which needs a separate owner decision |
 

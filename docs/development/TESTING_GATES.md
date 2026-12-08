@@ -262,13 +262,13 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 
 ## G-OPS — Operational coherence recovery and fault envelope
 
-- **State:** NOT_RUN.
+- **State:** PARTIAL.
 - **Owner phases:** P11,P12.
 - **Owning atomic tasks:** P11-T01, P11-T05, P11-T07, P11-T08, P11-T10, P11-T11, P11-T13, P11-T14, P12-T06.
 - **Positive / completion contract:** Approved real isolated backend delivery/fence/retry/readback/shadow/backup/restore/shutdown with measured convergence/purge/RPO/RTO.
 - **Negative / falsification control:** Pre-existing meaningful state never destructively tested without backup/authority; lost data not regenerated silently; no unmeasured durability/SLO.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** NOT_RUN; exact command/artifact/reader and scope receipt required.
+- **Evidence:** E-P11-001: SQLite writer and reader behaviour, copy-upgrade rehearsal, restore with later restrictions and a kill drill, load cells on one machine. No external backend, delivery, shadow switch, purge or replica; convergence and purge windows unmeasured.
 
 ## G-SECURITY — Actual trust boundaries and poisoned memory
 

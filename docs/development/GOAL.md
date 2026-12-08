@@ -37,7 +37,7 @@ Determine whether distinct functional views, aligned query-memory binding, contr
 | O06 | Explicit CDZ/salience/consolidation retain/reject decisions | P07 DONE (ADR-0033: CDZ-A and S0 retained); P08 (ADR-0035: reviewed C1 retained as a capability with no matched-budget advantage shown, C2 off, C3 not retained), P08 closed (E-P08-003); G-CDZ/G-SALIENCE/G-CONSOLIDATION; fidelity, rare exceptions, correction/revoke | PARTIAL |
 | O07 | Real next-turn consumer and source-compatible external transfer | P09; G-INTEGRATION/G-TRANSFER; restarted host and separate retrieval/fixed-generator tracks (E-P09-001); external transfer blocked | BLOCKED |
 | O08 | Measured compression frontier with source identity preserved | P10 (E-P10-001, E-P10-002, ADR-0038); G-QUANTIZATION; fp16 storage-eligible, float32 kept | DONE |
-| O09 | Replayable coherent projections and bounded fault/privacy envelope | P11/P12; G-SNAPSHOT/G-OPS/G-SECURITY/G-BUDGET; real disposable backend fault/restore drills | PLANNED |
+| O09 | Replayable coherent projections and bounded fault/privacy envelope | P11 (E-P11-001: local restore and upgrade; external backends blocked) and P12; G-SNAPSHOT/G-OPS/G-SECURITY/G-BUDGET | PARTIAL |
 | O10 | Sealed reproducible qualified research conclusion | P13; G-CONFIRMATORY/G-REPRODUCIBLE; locked manifest, full failures, clustered CIs and costs | PLANNED |
 
 ## Baseline and dependencies

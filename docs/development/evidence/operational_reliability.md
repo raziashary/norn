@@ -1,0 +1,80 @@
+# P11: what the local store does under writes, upgrades and restores
+
+Development observations, 9 December 2026, on one Windows laptop with 4 logical CPUs, Python 3.14.7, SQLite 3.50.4.
+Plan: `p11_plan.md`, committed as `7705e17` before the code. Code: `61043bf`. Raw load results: `p11_load.json`.
+Evidence: E-P11-001. This is not a service level, a durability result or a statement about any other database.
+
+## Backend
+
+One backend serves: SQLite in its rollback-journal (`delete`) mode on a local filesystem, one writer at a time. A reader
+sees only committed work, and a second writer gives up after five seconds with `CANONICAL_TRANSACTION_FAILED` (before
+this phase it leaked a raw SQLite error). faiss is installed for offline studies only. No external vector, graph or
+cache store exists. `norn capabilities` lists this under `backends`.
+
+Two older document lines describe WAL. The code does not run WAL; switching is an owner decision.
+
+## Reads while writes arrive
+
+200 events, lexical projection, 3 reader processes with 400 R0 recalls each planned, 180 s cap per cell.
+
+| Cell | Planned | Issued | Answered | Not published | Store busy | Writer |
+|---|---|---|---|---|---|---|
+| readers_only | 1200 | 150 | 150 | 0 | 0 | none |
+| appending | 1200 | 198 | 0 | 15 | 183 | 872 appends |
+| appending_and_republishing | 1200 | 154 | 47 | 54 | 53 | 32 appends, 32 publications |
+
+"Not published" is `PROJECTION_NOT_READY`; "Store busy" is `STORE_QUERY_UNAVAILABLE`. No latency percentile is given:
+no cell reached 1,000 answered reads.
+
+Two things produce this, and neither is new code:
+
+- **Recall is slow at this size.** It reads every eligible event before ranking (refactor backlog P1-F7). A separate
+  profile of one recall on the seed store took about 3.3 s, ran 27,848 SQL statements and read 200 events.
+- **Recall does not wait for a lock.** The query budget sets SQLite's busy timeout to zero, so a statement that meets a
+  committing writer fails at once. A long recall meets one often.
+
+On top of that, each write leaves the published projection behind, and recall refuses until the next publication. With a
+writer every 0.2 s and no republication, no read was answered. Options for the owner: WAL, a bounded wait inside the
+query budget, serving the previous publication during a rebuild (P11-T07), and an index or cache for eligibility. None
+was made.
+
+The run did not record process memory or a backlog; there is no queue to measure.
+
+## Upgrades
+
+`canonical/migrate.py` copies a store, upgrades the copy and compares every row of every table that existed before. On
+synthetic one-event stores at schema 1 through 6, every row was unchanged at schema 7 and the original file's bytes did
+not change. Failed and interrupted upgrades are covered by the existing `tests/test_schema.py`. No real or large store
+has been rehearsed.
+
+## Restore
+
+Restoring a backup used to bring back whatever was denied or revoked afterwards. `norn restore` copies the backup to a
+new place, re-reads every source, applies the denials, narrowing labels and revocations from a `norn security-ledger`
+export through the engine, rebuilds the projection and then renames the directory into place.
+
+Observed in the tests and in one command-line drill:
+
+- the denied record stayed denied and the revoked principal stayed refused, while the unrestored backup served both;
+- a later grant, and a label widened back to everyone, were listed and not applied;
+- a wrong, stale or damaged ledger or a damaged source blob published nothing;
+- a process killed mid-restore left no destination, and left its unfinished copy (`<name>.restoring-<random>`) for you
+  to remove;
+- the one-event drill took 0.09 s and reported one commit lost after the backup. These are observations, not recovery
+  objectives.
+
+What it does not protect against:
+
+- **Everything written after the backup is lost**, including corrections and retractions, so a retracted statement
+  returns as current. The receipt counts the lost commits.
+- **The ledger is not authenticated.** Its digest is unkeyed: a shortened ledger with a new digest is accepted and the
+  denied record is served again. Keep the ledger where the backup's attacker cannot write.
+- Replacing `canonical.sqlite3` in the backup with another valid database is not detected.
+- Applied restrictions are recorded as the restoring operator's; the original actor and time are only in the ledger.
+- A ledger is only as new as its export. Restrictions made after it are not in it.
+
+## Not run
+
+External vector, graph and cache adapters, delivery leases and dead letters, external snapshot watermarks, shadow
+rebuild, physical purge, replicas and shards, drain and shutdown of workers (P11-T02 to T07, T09, T11, T13). Reasons are
+in `p11_plan.md`. G-OPS, G-SNAPSHOT, G-DELETION and G-BUDGET stay partial.

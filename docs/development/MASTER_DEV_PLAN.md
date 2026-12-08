@@ -2976,14 +2976,14 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Storage design replication sharding coherence; Failure containment; Recovery and migration.
 - **Entry:** P10-T07; backend and resource approvals.
 - **Exit:** External stores are explicit approved treatments; outbox replay snapshots erasure restore and shutdown verified under faults with measured workload limits.
-- **State:** PLANNED.
+- **State:** BLOCKED.
 
 <a id="p11-t01"></a>
 
 ### P11-T01 — Freeze workload backend and canonical-database direction
 
-- [ ] **P11-T01**
-- **State:** PLANNED.
+- [x] **P11-T01**
+- **State:** DONE.
 - **Files:** `docs/development/ADR_LOG.md`, `src/norn/projection/contracts.py`, `tests/test_backend_contract.py`.
 - **Depends:** P10-T07.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -2993,7 +2993,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No automatic production HA/SQLite network filesystem or vendor performance claim.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_backend_contract.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P11-001, ADR-0039: one serving backend probed in rollback-journal mode; external backends declared unsupported.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t02"></a>
@@ -3001,7 +3001,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T02 — Implement approved external vector projection adapter
 
 - [ ] **P11-T02**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/vector.py`, `tests/test_vector_projection.py`.
 - **Depends:** P11-T01.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3011,7 +3011,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Poisoned payload, wrong model and missing record cannot publish READY; disabled mode starts no service.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_vector_projection.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: no external vector backend approved (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t03"></a>
@@ -3019,7 +3019,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T03 — Implement approved typed graph projection adapter
 
 - [ ] **P11-T03**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/graph.py`, `tests/test_graph_projection.py`.
 - **Depends:** P11-T02.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3029,7 +3029,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No raw Cypher from query, duplicate replay edge multiplicity or unrestricted neighbor leakage.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_projection.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: no graph backend approved and the graph is disabled (ADR-0031) (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t04"></a>
@@ -3037,7 +3037,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T04 — Implement optional cache with current authorization
 
 - [ ] **P11-T04**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/cache.py`, `tests/test_cache_projection.py`.
 - **Depends:** P11-T03.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3047,7 +3047,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Stale revocation/TTL/Redis replication cannot authorize reads or canonical durability.
 - **Gate:** G-ACL. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_cache_projection.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: no cache backend approved (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t05"></a>
@@ -3055,7 +3055,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T05 — Own durable worker lease fence retry and dead letter
 
 - [ ] **P11-T05**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/worker.py`, `src/norn/projection/delivery.py`, `tests/test_delivery.py`.
 - **Depends:** P11-T04.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3065,7 +3065,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Permission/validation/corruption not retried as network fault; no retry storm or unbounded queue.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_delivery.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: delivery state needs new tables, a schema change for the owner (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t06"></a>
@@ -3073,7 +3073,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T06 — Publish coherent capability snapshots and watermarks
 
 - [ ] **P11-T06**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/publish.py`, `tests/test_external_snapshots.py`.
 - **Depends:** P11-T05.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3083,7 +3083,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Per-index progress/counts cannot impersonate global consistent snapshot; partition-local seq not global order.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_external_snapshots.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: nothing external to publish (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t07"></a>
@@ -3091,7 +3091,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T07 — Rebuild shadow indexes and switch safely
 
 - [ ] **P11-T07**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/rebuild.py`, `tests/test_rebuild.py`.
 - **Depends:** P11-T06.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3101,17 +3101,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Mixed geometry/incomplete shadow cannot serve; old-generation cleanup needs retention authorization.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_rebuild.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: serving an older publication during a rebuild is an owner decision (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t08"></a>
 
 ### P11-T08 — Upgrade populated stores with verified backups
 
-- [ ] **P11-T08**
-- **State:** PLANNED.
+- [x] **P11-T08**
+- **State:** DONE.
 - **Files:** `src/norn/canonical/migrate.py`, `tests/test_populated_migrations.py`.
-- **Depends:** P11-T07.
+- **Depends:** P11-T01.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
 - **Change:** Check backup integrity/restore before schema rewrite; separate fresh/populated/interrupted migration proof.
 - **Consumer:** Reopened engine reads preserved canonical history and outbox state.
@@ -3119,7 +3119,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Unknown schema refuses; no destructive migration/test touches reachable meaningful data without backup or owner direction.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_populated_migrations.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P11-001: copy upgrade with row comparison on synthetic stores at schema 1 to 6; failed and interrupted upgrades in `tests/test_schema.py`. Depends line changed from P11-T07 (ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t09"></a>
@@ -3127,7 +3127,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T09 — Propagate purge receipts through all derived artifacts
 
 - [ ] **P11-T09**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/purge.py`, `tests/test_external_purge.py`.
 - **Depends:** P11-T08.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3137,17 +3137,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No complete erasure from tombstone alone, stale backup restore or unverified model unlearning.
 - **Gate:** G-DELETION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_external_purge.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: physical erasure is destructive and the schema allows only pending obligations (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t10"></a>
 
 ### P11-T10 — Restore canonical backup and replay projections
 
-- [ ] **P11-T10**
-- **State:** PLANNED.
+- [x] **P11-T10**
+- **State:** DONE.
 - **Files:** `src/norn/projection/restore.py`, `tests/test_restore.py`.
-- **Depends:** P11-T09.
+- **Depends:** P11-T08.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
 - **Change:** Validate hashes/schema/sequence and current retained security/tombstones, reproject into clean isolated stores before opening reads.
 - **Consumer:** Actual post-restore client reads preserved committed evidence and denied erased content.
@@ -3155,7 +3155,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No silent data regeneration, stale grant resurrection or invented zero-loss guarantee.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_restore.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P11-001: restore with later restrictions, kill drill and command-line drill; ledger unauthenticated, later writes lost (R60). Depends line changed from P11-T09 (ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t11"></a>
@@ -3163,7 +3163,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T11 — Measure replica lag partition and shard locality
 
 - [ ] **P11-T11**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `benchmark/failure_injection/partitions.py`, `benchmark/runs/topology.py`, `tests/test_partition_behavior.py`.
 - **Depends:** P11-T10.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3173,17 +3173,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Different data models not called replicas; cross-partition sequence cannot fabricate global order or completeness.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_partition_behavior.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: no replica or shard approved (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t12"></a>
 
 ### P11-T12 — Measure concurrency backlog tail latency and costs
 
-- [ ] **P11-T12**
-- **State:** PLANNED.
+- [x] **P11-T12**
+- **State:** DONE.
 - **Files:** `benchmark/runs/load.py`, `tests/test_load_accounting.py`.
-- **Depends:** P11-T11.
+- **Depends:** P11-T10.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
 - **Change:** Run fixed workload/concurrency/cache and failure profiles with queue lag, transition counts, memory and sample adequacy.
 - **Consumer:** Capacity report reads full raw runs including errors/timeouts.
@@ -3191,7 +3191,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Changed algorithm cannot explain vendor gain; tiny sample or exhausted run cannot claim production SLO.
 - **Gate:** G-BUDGET. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_load_accounting.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P11-001: three load cells with every read counted; no percentile (too few answered reads), no memory or backlog recorded (R58, R59). Depends line changed from P11-T11 (ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t13"></a>
@@ -3199,7 +3199,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T13 — Prove graceful cancel drain and owned cleanup
 
 - [ ] **P11-T13**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `src/norn/projection/lifecycle.py`, `tests/test_shutdown.py`.
 - **Depends:** P11-T12.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3209,17 +3209,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Do not stop pre-existing services or orphan worker after timeout; no false completed ack.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_shutdown.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN: depends on the delivery state of P11-T05 (`evidence/p11_plan.md`, ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t14"></a>
 
 ### P11-T14 — Report operational envelope and residual windows
 
-- [ ] **P11-T14**
-- **State:** PLANNED.
+- [x] **P11-T14**
+- **State:** DONE.
 - **Files:** `docs/development/evidence/operational_reliability.md`, `docs/development/READINESS_MATRIX.md`, `tests/test_operations_report.py`.
-- **Depends:** P11-T13.
+- **Depends:** P11-T12.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
 - **Change:** Record exact resources/backups/version/fault cases, observed convergence/purge/recovery windows and unresolved risks.
 - **Consumer:** Final security and confirmatory phases consume bounded evidenced deployment profile.
@@ -3227,7 +3227,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Measured scoped reliability not universal durability/production readiness; untested backend remains unavailable.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_operations_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P11-001, `evidence/operational_reliability.md`. Depends line changed from P11-T13 (ADR-0039).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12"></a>

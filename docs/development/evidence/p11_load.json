@@ -1,0 +1,70 @@
+{
+ "cells": {
+  "appending": {
+   "failures": [],
+   "reads": {
+    "answered": 0,
+    "answered_latency_ms": null,
+    "by_code": {
+     "PROJECTION_NOT_READY": 15,
+     "STORE_QUERY_UNAVAILABLE": 183
+    },
+    "issued": 198,
+    "planned": 1200
+   },
+   "seconds": 196.389,
+   "writer": {
+    "appended": 872
+   }
+  },
+  "appending_and_republishing": {
+   "failures": [],
+   "reads": {
+    "answered": 47,
+    "answered_latency_ms": null,
+    "by_code": {
+     "NOT_ESTABLISHED": 47,
+     "PROJECTION_NOT_READY": 54,
+     "STORE_QUERY_UNAVAILABLE": 53
+    },
+    "issued": 154,
+    "planned": 1200
+   },
+   "seconds": 185.008,
+   "writer": {
+    "appended": 32,
+    "published": 32
+   }
+  },
+  "readers_only": {
+   "failures": [],
+   "reads": {
+    "answered": 150,
+    "answered_latency_ms": null,
+    "by_code": {
+     "NOT_ESTABLISHED": 150
+    },
+    "issued": 150,
+    "planned": 1200
+   },
+   "seconds": 183.343,
+   "writer": null
+  }
+ },
+ "environment": {
+  "cpu_count": 4,
+  "journal_mode": "delete",
+  "python": "3.14.7",
+  "sqlite": "3.50.4"
+ },
+ "parameters": {
+  "arm": "R0",
+  "cap_seconds": 180.0,
+  "events": 200,
+  "minimum_answered_for_latency": 1000,
+  "readers": 3,
+  "reads_per_reader": 400
+ },
+ "schema": 1,
+ "scope": "ONE_MACHINE; ONE_RUN; SYNTHETIC; LEXICAL_ARM; NOT_A_SERVICE_LEVEL"
+}

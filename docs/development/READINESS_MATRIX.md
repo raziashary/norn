@@ -15,7 +15,7 @@ Updated 22 October 2026 (Asia/Bangkok). Readiness is evidence of usable behavior
 | Consolidation and exception retention | IMPLEMENTED | DEVELOPMENT_EXPLORATORY | CONSTRUCTION_CHECK_ONLY | E-P08-001/002, ADR-0035: reviewed C1 counts exact on 0.80 of 100 synthetic families, wrong on all paraphrase-poisoned families; no advantage shown over recall at an equal budget; C2 off; C3 not retained; no real data |
 | Next-turn consumer/external transfer | PARTIAL | SYNTHETIC_LOCAL | NOT_ESTABLISHED | P09: `context` and `continuity` through a command line host (E-P09-001); no agent system, external dataset or comparator |
 | Quantization | MEASURED_NOT_ADOPTED | SYNTHETIC_LOCAL | FLOAT32_RETAINED | P10 (E-P10-001, E-P10-002): fp16 recall@10 0.999 at half the bytes and slower here; no compressed capability is served |
-| Operational projection/restore | PLANNED | NOT_RUN | NOT_EVALUATED | P11; no real external-store delivery/fault proof |
+| Operational projection/restore | PARTIAL | SYNTHETIC_LOCAL | NOT_READY_FOR_CONCURRENT_USE | P11 (E-P11-001): local upgrade rehearsal and restore with later restrictions; under a steady writer almost no read is answered (R58, R59); no external store, purge or replica |
 | Expanded privacy/security envelope | PLANNED | NOT_RUN | NOT_EVALUATED | P12; P01 direct canonical controls proven, expanded privacy envelope remains unexecuted |
 | Sealed reproducible study | PLANNED | NOT_RUN | NOT_EVALUATED | P13; no frozen numeric threshold or locked result |
 
