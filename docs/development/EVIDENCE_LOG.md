@@ -1,5 +1,12 @@
 # Evidence log
 
+## E-P09-002 — P09 end review and resolution (9 December 2026)
+
+- Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials; no high finding, 14 medium and low, none executed by the reviewer. It did not read the blueprint in this pass.
+- Fixed with controls that failed first: unresumable oversized packets, undercounted omissions on a cut scan, unchecked packet fields. Fixed: reply leak scan, wrong-answer bucket, TypeError handling, tests that could not fail for the reason named.
+- Corrected in records: the cue-language claim (wording selects nothing), the after-denial expectations being written to match the rule, the abstention counts and untested reason codes, an untested counterfactual, and the plan departures.
+- Left for the owner: whether denying a correction should also hide the corrected report; retention of caller-held packets (R56). The generator cap holds per ledger file only.
+
 ## E-P09-001 — P09-T01 to T04, T07, T08, T09 and T13 longitudinal interaction (9 December 2026)
 
 - Plan frozen first (`evidence/p09_plan.md`, ADR-0036, start adversary Claude Haiku 5.5 high, 23 findings accepted). Code and gold committed before any result (`3506f95`, `f73be8e`).

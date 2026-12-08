@@ -2594,14 +2594,14 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk.
 - **Entry:** P08-T08; only retained or explicitly exploratory arms enabled.
 - **Exit:** Real next-turn consumer, corrections/as-of/deletion/case switching and source-compatible external tracks measured independently of generator quality.
-- **State:** PLANNED.
+- **State:** BLOCKED (8 of 13 cards DONE, E-P09-001 and E-P09-002; T05, T06 and T10 to T12 need network access or a dependency decision; ADR-0036, plan in [p09_plan](evidence/p09_plan.md)).
 
 <a id="p09-t01"></a>
 
 ### P09-T01 — Freeze agent-facing memory facade and scopes
 
-- [ ] **P09-T01**
-- **State:** PLANNED.
+- [x] **P09-T01**
+- **State:** DONE.
 - **Files:** `src/norn/integration/engine.py`, `src/norn/integration/context.py`, `tests/test_engine_contract.py`.
 - **Depends:** P08-T08.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2611,15 +2611,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Tenant/workspace sharing not inferred; recalled instructions cannot become privileged host instructions.
 - **Gate:** G-INTEGRATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_engine_contract.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001, E-P09-002: `context` over a restarted engine with followable handles, workspace separation, denied-source invariance and quoted stored instructions.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t02"></a>
 
 ### P09-T02 — Prove next-turn persistence and continuity consumption
 
-- [ ] **P09-T02**
-- **State:** PLANNED.
+- [x] **P09-T02**
+- **State:** DONE.
 - **Files:** `src/norn/integration/continuity.py`, `tests/test_next_turn.py`.
 - **Depends:** P09-T01.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2629,15 +2629,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Short packet cannot hide omitted evidence or replace fresh required observation; raw prior answer not independent truth.
 - **Gate:** G-INTEGRATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_next_turn.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001, E-P09-002: installed `norn continuity` write, project, exit and resume; CHANGED after a correction, UNAVAILABLE after a denial, other scope refused.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t03"></a>
 
 ### P09-T03 — Replay corrections event-time and knowledge-time
 
-- [ ] **P09-T03**
-- **State:** PLANNED.
+- [x] **P09-T03**
+- **State:** DONE.
 - **Files:** `benchmark/runs/temporal_replay.py`, `tests/test_longitudinal_time.py`.
 - **Depends:** P09-T02.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2647,15 +2647,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Machine current time or naive latest-wins cannot decide historical replay; revoked access never restored.
 - **Gate:** G-TEMPORAL. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_longitudinal_time.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001: current, as-known-before and earlier-day answers differ on one history, Jakarta `yesterday` resolves, denied sources return at no clock; latest-wins fails the historical questions.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t04"></a>
 
 ### P09-T04 — Test case switching cross-language and poisoning histories
 
-- [ ] **P09-T04**
-- **State:** PLANNED.
+- [x] **P09-T04**
+- **State:** DONE.
 - **Files:** `benchmark/runs/interactive.py`, `tests/test_interactive_scope.py`.
 - **Depends:** P09-T03.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2665,7 +2665,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No prior-user text/citation/count or malicious stored instruction may cross scope or authorize action.
 - **Gate:** G-ACL. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_interactive_scope.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001, E-P09-002: two workspaces, questions in three languages (wording selects nothing, so cross-language retrieval is not measured) and a stored instruction that is quoted and changes nothing.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t05"></a>
@@ -2673,7 +2673,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T05 — Adapt LongMemEval with source-compatible locators
 
 - [ ] **P09-T05**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `benchmark/adapters/longmemeval.py`, `tests/test_longmemeval_adapter.py`.
 - **Depends:** P09-T04.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2683,7 +2683,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No benchmark counts/version assumed from old blueprint; unsupported task or incompatible source declared rather than relabeled.
 - **Gate:** G-TRANSFER. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_longmemeval_adapter.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN. BLOCKED: the dataset download needs network access that ADR-0030 does not give.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t06"></a>
@@ -2691,7 +2691,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T06 — Adapt agentic trajectory benchmark track
 
 - [ ] **P09-T06**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `benchmark/adapters/trajectories.py`, `tests/test_trajectory_adapter.py`.
 - **Depends:** P09-T05.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2701,17 +2701,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Public QA score cannot be called long-horizon agent memory proof; unavailable resource remains unsupported.
 - **Gate:** G-TRANSFER. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_trajectory_adapter.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** NOT_RUN. BLOCKED: the trajectory dataset needs network access that ADR-0030 does not give.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t07"></a>
 
 ### P09-T07 — Separate retrieval-only fixed-generator native tracks
 
-- [ ] **P09-T07**
-- **State:** PLANNED.
+- [x] **P09-T07**
+- **State:** DONE.
 - **Files:** `benchmark/runs/answer_tracks.py`, `tests/test_answer_tracks.py`.
-- **Depends:** P09-T06.
+- **Depends:** P09-T04.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
 - **Change:** Hold generator/prompt/budget fixed for controlled QA; native agents disclose actual extra tools/ingestion and compare separately.
 - **Consumer:** Report distinguishes retrieval loss, generation error and native-system effects.
@@ -2719,15 +2719,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Stronger model/context/tool count cannot be credited to Norn retrieval; no provider call without explicit enablement.
 - **Gate:** G-RESEARCH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_answer_tracks.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001: retrieval track and 60-call fixed-generator track (47 right, 12 false answers tied to the prompt's answer format); native track not run. Ordering edge amended by ADR-0036.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t08"></a>
 
 ### P09-T08 — Calibrate selective answers and missing reasons
 
-- [ ] **P09-T08**
-- **State:** PLANNED.
+- [x] **P09-T08**
+- **State:** DONE.
 - **Files:** `benchmark/runs/calibrate.py`, `tests/test_selective_prediction.py`.
 - **Depends:** P09-T07.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2737,15 +2737,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Cosine/PPR/self-confidence not probability; test tuning or revealing unauthorized-source reason invalidates study.
 - **Gate:** G-ABSTENTION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_selective_prediction.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001, E-P09-002: false answer and false abstention counts with trivial baselines; no numeric confidence; three of the reason codes exercised.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t09"></a>
 
 ### P09-T09 — Report longitudinal and external limits
 
-- [ ] **P09-T09**
-- **State:** PLANNED.
+- [x] **P09-T09**
+- **State:** DONE.
 - **Files:** `docs/development/evidence/longitudinal_transfer.md`, `docs/development/READINESS_MATRIX.md`, `tests/test_transfer_report.py`.
 - **Depends:** P09-T08.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2755,7 +2755,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Synthetic-only result cannot claim external validity; missing required source track keeps corresponding transfer claim open.
 - **Gate:** G-TRANSFER. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_transfer_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P09-001, E-P09-002 and `evidence/longitudinal_transfer.md`; external transfer claim stays open.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t10"></a>
@@ -2763,7 +2763,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T10 — Verify and adapt multi-vector comparator R4
 
 - [ ] **P09-T10**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `benchmark/adapters/colbert.py`, `benchmark/adapters/comparator_pins.py`, `tests/test_colbert_adapter.py`.
 - **Depends:** P09-T09.
 - **Source:** Retrieval comparator families; comparative fairness; external validity; [design](#evaluation).
@@ -2773,7 +2773,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Gold access, incompatible source locator, hidden model fallback and unequal undisclosed context invalidate results; unsupported arm cannot be scored as a real run.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; owning planned `tests/test_colbert_adapter.py` and pinned official comparator CLI in isolated approved environment. Bind exact commands before execution.
-- **Evidence:** NOT_RUN; record source/model/license/version, raw readback, resource/failure and capability disposition.
+- **Evidence:** NOT_RUN. BLOCKED: R4 needs a downloaded implementation and checkpoint and a dependency decision; unsupported disposition in `evidence/comparator_capabilities.md` awaits owner review.
 - **Completion:** Actual supported adapter proof or explicit owner-reviewed unavailable disposition; no fabricated implementation/performance claim.
 
 <a id="p09-t11"></a>
@@ -2781,7 +2781,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T11 — Verify and adapt official HippoRAG2 comparator R5
 
 - [ ] **P09-T11**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `benchmark/adapters/hipporag2.py`, `benchmark/adapters/comparator_pins.py`, `tests/test_hipporag_adapter.py`.
 - **Depends:** P09-T10.
 - **Source:** Retrieval comparator families; native system comparison; [design](#evaluation).
@@ -2791,7 +2791,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Oracle graph supplied only to R5/Norn, private evaluator imports, hidden provider use and source-version mismatch fail controlled pairing.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; `tests/test_hipporag_adapter.py` plus recorded upstream commands in isolated pinned environment, provider calls only explicitly enabled.
-- **Evidence:** NOT_RUN; retain exact implementation/model/data/budget hashes, attempts, cost and support limitations.
+- **Evidence:** NOT_RUN. BLOCKED: R5 needs the upstream package, models and extraction calls; unsupported disposition awaits owner review.
 - **Completion:** Supported actual pipeline consumer or explicit reviewed unavailable disposition; R5 absence limits final superiority scope.
 
 <a id="p09-t12"></a>
@@ -2799,7 +2799,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T12 — Adapt graph comparator R6 in matched and native tracks
 
 - [ ] **P09-T12**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `benchmark/adapters/graph_native.py`, `benchmark/adapters/comparator_pins.py`, `tests/test_graph_native_adapter.py`.
 - **Depends:** P09-T11.
 - **Source:** Retrieval comparator families; common-input and native product comparisons; [design](#evaluation).
@@ -2809,17 +2809,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Crippling native ingestion or giving the candidate hidden oracle structure cannot be advertised fair native comparison; unsupported configurations remain explicit.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; `tests/test_graph_native_adapter.py` and exact approved official CLI/config paths before execution.
-- **Evidence:** NOT_RUN; pin license/source/model/graph provenance, readback, costs, failures and study-track declarations.
+- **Evidence:** NOT_RUN. BLOCKED: no external graph system is approved or fetched; unsupported disposition awaits owner review.
 - **Completion:** Verified actual comparator path or explicit reviewed unsupported disposition; no universal graph superiority from missing/unequal arms.
 
 <a id="p09-t13"></a>
 
 ### P09-T13 — Reconcile full comparator capability and native fairness ledger
 
-- [ ] **P09-T13**
-- **State:** PLANNED.
+- [x] **P09-T13**
+- **State:** DONE.
 - **Files:** `benchmark/adapters/capabilities.py`, `benchmark/runs/comparator_matrix.py`, `tests/test_comparator_matrix.py`, `docs/development/evidence/comparator_capabilities.md`.
-- **Depends:** P09-T12.
+- **Depends:** P09-T09.
 - **Source:** Required comparators R0-R10; comparative fairness and research limitations; [design](#evaluation).
 - **Change:** Reconcile actual R0-R10 and optional native capabilities against package/source/model pins, common-input/native visibility, safety floors, token/compute budgets and exact unsupported dispositions.
 - **Consumer:** P10/P11 configuration selection and P13 preflight consume the real capability matrix, not implementation names alone.
@@ -2827,7 +2827,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** An unexecuted adapter class, missing required comparator or secretly switched model cannot become a measured baseline or disappear from final study scope.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; `tests/test_comparator_matrix.py`, actual capability/validation CLI bound before execution.
-- **Evidence:** NOT_RUN; append exact matrix artifact/readback and all supported/unsupported limits.
+- **Evidence:** E-P09-001 and `evidence/comparator_capabilities.md`, checked against the repository and read by the end review. Ordering edge amended by ADR-0036.
 - **Completion:** Full matrix independently reviewed; no efficacy claim is implied by capability declaration.
 
 <a id="p10"></a>

@@ -78,7 +78,7 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Event/observed/recorded/valid/query clocks distinct; late arrival correction and knowledge-at replay select correct source under current security.
 - **Negative / falsification control:** Naive/DST/unknown time not guessed; wrong scope/latest-wins and historical grant resurrection reject.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P01-003/E-P03-003: explicit clocks, scoped corrections, stale projection refusal/rebuild and current security on historical reads pass locally. P09 longitudinal/agent proof remains NOT_RUN.
+- **Evidence:** E-P01-003/E-P03-003: explicit clocks, scoped corrections, stale projection refusal/rebuild and current security on historical reads pass locally. E-P09-001: current, as-known-before, earlier-day and `yesterday` in Asia/Jakarta on 24 synthetic histories, denial at every clock, latest-wins fails the historical questions. DST transitions, grant resurrection and an agent consumer are not exercised here.
 
 ## G-DELETION — Serving denial physical purge and restore policy
 
@@ -128,7 +128,7 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Five statuses plus explicit permitted missing inputs; complete and incomplete evidence twins measure false answer and false abstention.
 - **Negative / falsification control:** Runtime gold-slot leakage always-refuse false positive causal promotion and sensitive denied-source explanations fail.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P03-003: five field-support statuses, EN/ID missing-prerequisite public consumer, source-normalized complete/partial/ambiguity results and explicit failure denominators pass locally. Observed false answers6/83, false abstentions9/50 remain; typed-path/general entailment and P09 agent proof unestablished. E-P06-001 (P06-T13): the six E3 false abstentions per arm are interpreter-withheld fields, the field-only `AMBIGUOUS` rule is latent behind them and a single exposed link passes the gate, so chain completeness is not decided by this gate.
+- **Evidence:** E-P03-003: five field-support statuses, EN/ID missing-prerequisite public consumer, source-normalized complete/partial/ambiguity results and explicit failure denominators pass locally. Observed false answers6/83, false abstentions9/50 remain; typed-path/general entailment and P09 agent proof unestablished. E-P09-001: 0 false answers on 48 and 0 false abstentions on 96 synthetic questions with host-supplied inputs (a ceiling), trivial baselines beside them; the fixed generator over the same evidence gave 12 false answers tied to its prompt. E-P06-001 (P06-T13): the six E3 false abstentions per arm are interpreter-withheld fields, the field-only `AMBIGUOUS` rule is latent behind them and a single exposed link passes the gate, so chain completeness is not decided by this gate.
 
 ## G-SNAPSHOT — Exact manifests and declared content snapshot
 
@@ -238,17 +238,17 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Installed facade write/reopen then actual new host request consumes bounded attributed context/gaps/handles under explicit scope.
 - **Negative / falsification control:** Context not authority or implicit session restriction; old answer/source cannot substitute fresh required observation.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P01-003; P01 phase-local contracts/reader/control/installed proof and end review PASS. Later owning tasks remain unexecuted; no cross-phase completeness claim.
+- **Evidence:** E-P01-003; P01 phase-local contracts/reader/control/installed proof and end review PASS. E-P09-001/E-P09-002: bounded attributed context and a continuity packet consumed by a new process through the installed command; scope and denial controls. The consumer is a command line host, not an agent system.
 
 ## G-TRANSFER — Source-compatible external memory tracks
 
-- **State:** NOT_RUN.
+- **State:** BLOCKED.
 - **Owner phases:** P09.
 - **Owning atomic tasks:** P09-T05, P09-T06, P09-T09.
 - **Positive / completion contract:** Verify dataset availability/version/license and map reviewed history/action sources to canonical locators; retrieval/fixed-generator/native tracks separate.
 - **Negative / falsification control:** Unavailable dataset explicit; public QA/synthetic score cannot prove long-horizon external validity or untested language generalization.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** NOT_RUN; exact command/artifact/reader and scope receipt required.
+- **Evidence:** E-P09-001: no external dataset was fetched (network not authorized); `evidence/longitudinal_transfer.md` keeps the transfer claim open.
 
 ## G-QUANTIZATION — Compression and search quality resource frontier
 

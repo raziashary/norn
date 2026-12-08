@@ -136,6 +136,16 @@ READINESS, RISKS, MAP, MEMORY, README capability rows, `evidence/longitudinal_tr
 Synthetic data by one author, 24 histories, one generator, host-supplied query inputs, no external dataset, no
 comparator, no human-validated Indonesian. Zero observed leaks is not zero risk.
 
+## Departures recorded after the run
+
+- No compute probe or wall cap was written; the whole run took 290 s, far inside the six-hour limit.
+- Recall deadlines were 600,000 ms, not the 30,000 default; the receipt lists the other three budgets only.
+- The key was read from `.env` by a scratch Python loader and handed to that one command's environment.
+- Expectations for the pass after denial were not in this plan's table; they were committed with the fixture
+  before the run and match the existing exclusion rule.
+- After the end review: the runner also scans replies and counts wrong non-null answers (not in the stored run,
+  where there were none), and the omission count is absent when a scan is cut short.
+
 ## Start adversary
 
 Claude Haiku 5.5, high effort, 23 findings, all accepted. Dependency order (1), retained arm R2 (2), two harnesses

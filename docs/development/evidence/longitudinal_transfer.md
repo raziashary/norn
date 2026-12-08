@@ -19,7 +19,7 @@ corrections were denied. Retained configuration: R2, with R0 beside it.
 | Track | Questions | Result |
 |---|---|---|
 | Retrieval, R2 and R0 | 144 each | status and reason matched the gold 144 of 144 |
-| Retrieval after denial | 48 each | 48 of 48; no denied source returned |
+| Retrieval after denial | 48 each | 48 of 48; no denied source returned (partly by construction, below) |
 | Latest-wins reader, as-of and earlier-day | 48 | 0 of 48 right |
 | Latest-wins reader, current and Indonesian | 48 | 48 of 48 right |
 | Latest-wins reader, questions with no answer | 48 | answered all 48 |
@@ -30,22 +30,36 @@ corrections were denied. Retained configuration: R2, with R0 beside it.
 | current value | 12 |
 | as known before the correction | 12 |
 | two reports under one name, no day given | 12 |
-| Indonesian cue | 11 |
+| Indonesian question, day resolved from "yesterday" | 11 |
 | value never recorded | 0 |
+
+No answer was a wrong non-null value, no reply was unreadable and no citation named a report that was not given.
+
+## Abstention (T08)
+
+Norn's own status, R2, first pass: 0 false answers on 48 questions with no supported answer and 0 false
+abstentions on 96 with one. Always refusing would give 96 false abstentions; always answering, 48 false answers.
+Only three reason codes occurred (`SUFFICIENT`, `NO_KNOWN_SUPPORT`, `AMBIGUOUS`). Missing case input,
+contradictory sources, unindexed sources and the corpus budget never occurred: every correction replaces a
+report, so the conflict path was not exercised at all.
 
 ## How to read this
 
 - The retrieval result is a ceiling, not a strength. The host supplies the name, the field and the day, each
   question matches one to three records, and nothing was ever cut by a budget. It shows that corrections,
   knowledge time, timezone and denial are applied as designed on these cases. It does not compare R0 with R2.
+- The wording of a question selected nothing, in any language, for the same reason. Retrieval driven by
+  Indonesian or mixed text was not measured.
 - The 12 false answers measure my prompt as much as the model. It told the model to reply with a zone code, then
-  asked which bay was used. Norn's own status said `NOT_ESTABLISHED` each time, so a consumer that obeys the
-  status would not have answered. The prompt was not changed and rerun: the 60 calls were used.
-- Denying a correction also withholds the report it corrected. That is the current rule (an event whose relation
-  reaches a denied source is excluded), and it was written into the gold. A user who erases a correction loses
-  the older statement too.
-- Two namesakes and two days look the same to Norn: it refuses because the values differ across episodes.
-- The continuity packet protects against stale evidence between turns. It does not make a model obey it.
+  asked which bay was used. Norn's status for those questions was `NOT_ESTABLISHED`; the prompt did not carry the
+  status, and no consumer that obeys it was run. The prompt was not changed and rerun: the 60 calls were used.
+- Denying a correction also withholds the report it corrected, because an event whose relation reaches a denied
+  source is excluded. The frozen plan did not state expectations for the pass after denial; I wrote them into the
+  gold, before the run, to match that rule. A person who denies a correction loses the older statement too
+  (serving denial; physical purge is still pending). Whether that is the wanted rule is the owner's to decide.
+- Two namesakes and two days are one name with two episodes to Norn: it refuses because the values differ.
+- The continuity packet protects against stale evidence between turns. It does not make a model obey it, and the
+  caller keeps it: identifiers, span digests and the omission count survive a later denial (R56).
 
 ## Not run, and what therefore stays open
 

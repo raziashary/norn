@@ -211,6 +211,7 @@ reads `STALE`.
 | `project` | Build and verify the search projections |
 | `recall` | Answer from a verified snapshot with arm R0 to R3 |
 | `binding-project`, `binding-recall` | Opt-in learned binding variants (B0 to B4, S3, S4) |
+| `continuity` | Pack attributed context for the next turn, and re-read it in a new process |
 | `retract` | End an assertion for a stated period and reason |
 | `consolidate` | Propose, review and show counts with sources; list stale ones |
 | `grant`, `revoke`, `deny` | Manage access; a denial stops serving at once |
@@ -248,12 +249,14 @@ frozen for it, which is weaker than showing it cannot help.
 | P08 | Counts with sources against counting recalled items | Exact on 0.80 of 100 families against 0.19, but the counter read up to 64 reports and recall 10; the two tie where 10 is enough. Wrong on all 20 with reworded copies. Kept behind review | E-P08-002, ADR-0035 |
 | P08 | Model-written summaries (GPT OSS 120B) | 30 of 30 passed the checks and repeat the counts, errors included: off | E-P08-001 |
 | P08 | A learned update from replayed reports | Passed its target, then failed the opposite question every time: not kept | E-P08-001 |
+| P09 | Next-turn recall over 24 correction histories | Expected status and reason on 144 of 144 questions for R0 and R2, a ceiling the test inputs make easy; a latest-wins shortcut misses every historical question | E-P09-001 |
+| P09 | A fixed generator (GPT OSS 120B) over the same evidence | 47 of 60; 12 wrong answers to unanswerable questions, tied to the prompt asking for a zone code | E-P09-001 |
 
 What comes next:
 
 | Phase | Subject |
 |---|---|
-| P09 | Next-turn transfer |
+| P09 | The rest of next-turn transfer: external datasets and comparators, blocked on network access and dependency decisions |
 | P10 | Compression of codes |
 | P11 | Operations: indexing, recovery and load |
 | P12 | Privacy envelope |
@@ -338,7 +341,7 @@ full workflow.
 |---|---|
 | Do any of the nulls change on larger or non-synthetic corpora? | [Risks](docs/development/RISKS_AND_OPEN_QUESTIONS.md), P13 |
 | Can erasure be shown for weights trained on stored data? | Unproven; P08 trained on synthetic data only and kept no weights in use |
-| Do reviewed counts help on reports nobody wrote for the test? | P09, [risk R52](docs/development/RISKS_AND_OPEN_QUESTIONS.md) |
+| Do reviewed counts help on reports nobody wrote for the test? | A later study with external reports, [risk R52](docs/development/RISKS_AND_OPEN_QUESTIONS.md) |
 
 ## Sources
 
