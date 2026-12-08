@@ -98,3 +98,14 @@ snapshot, another codebook, model or dimension is refused. Denied records are le
 ranking by restricting the search to the eligible keys, without a rebuild; the control is that
 the response equals the one from a store that never held the record. No database table, capability
 or published artifact is added, so `projection/local.py`, which the card lists, is not changed.
+
+## Amendments after the run (9 December 2026)
+
+Added after the numbers were seen. The arms and the decision rule did not change.
+
+- **T06 design.** The sentence "denied records are left out before ranking ... without a rebuild" is
+  not what was built. A denial or write refuses held codes until the projection is published and the
+  codes derived again, because the projection owner refuses a moved state. A record list taken before
+  the change is refused too.
+- **Not done as written.** No 400-text probe (a fixed 7,200 s cap), pool statistics computed after the
+  codec measurements, no separate rebuild time. An efSearch 2048 diagnostic was added to the sweep.

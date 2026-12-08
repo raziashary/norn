@@ -2839,14 +2839,14 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Compression alternatives; Resource and scalability measurements; H10.
 - **Entry:** P09-T13; stable retained geometry.
 - **Exit:** Quantization measured against fixed float32 exact geometry and actual footprint/cost; no ternary-weight analogy or hidden algorithm change.
-- **State:** PLANNED.
+- **State:** DONE.
 
 <a id="p10-t01"></a>
 
 ### P10-T01 — Freeze full-precision exact vector control
 
-- [ ] **P10-T01**
-- **State:** PLANNED.
+- [x] **P10-T01**
+- **State:** DONE.
 - **Files:** `src/norn/embedding/quantization.py`, `benchmark/runs/compression.py`, `tests/test_quantization_control.py`.
 - **Depends:** P09-T13.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2856,15 +2856,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Changing model, source or budget invalidates compression comparison.
 - **Gate:** G-QUANTIZATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_quantization_control.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001: float32 control with key, vector and query digests; changed control refused in tests; neighbour lists not persisted.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t02"></a>
 
 ### P10-T02 — Evaluate float16 and scalar int8 representations
 
-- [ ] **P10-T02**
-- **State:** PLANNED.
+- [x] **P10-T02**
+- **State:** DONE.
 - **Files:** `src/norn/embedding/scalar.py`, `tests/test_scalar_quantization.py`.
 - **Depends:** P10-T01.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2874,15 +2874,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Overflow, nonfinite scales and hidden full-vector storage/rescore cost cannot be omitted.
 - **Gate:** G-QUANTIZATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_scalar_quantization.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001: fp16 recall@10 0.999 at half the bytes, int8 0.957 at a quarter, ranges from the fit pool; reload and update in `tests/test_scalar_quantization.py`.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t03"></a>
 
 ### P10-T03 — Evaluate binary representation with eligibility limits
 
-- [ ] **P10-T03**
-- **State:** PLANNED.
+- [x] **P10-T03**
+- **State:** DONE.
 - **Files:** `src/norn/embedding/binary.py`, `tests/test_binary_quantization.py`.
 - **Depends:** P10-T02.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2892,15 +2892,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Binary code not sparse top-k and not neural ternary weights; unsupported distribution outcome retained.
 - **Gate:** G-QUANTIZATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_binary_quantization.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001: sign and centred binary 0.19 and 0.58, ties and bit balance reported.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t04"></a>
 
 ### P10-T04 — Evaluate product quantization and residual variants
 
-- [ ] **P10-T04**
-- **State:** PLANNED.
+- [x] **P10-T04**
+- **State:** DONE.
 - **Files:** `src/norn/embedding/product.py`, `tests/test_product_quantization.py`.
 - **Depends:** P10-T03.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2910,15 +2910,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Codebook trained on locked vectors/labels leaks study; unsupported provider format explicit capability.
 - **Gate:** G-QUANTIZATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_product_quantization.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001: PQ and residual codes 0.10 to 0.66 with codebooks from unrelated sentence frames; three seeds.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t05"></a>
 
 ### P10-T05 — Separate quantization and ANN approximation effects
 
-- [ ] **P10-T05**
-- **State:** PLANNED.
+- [x] **P10-T05**
+- **State:** DONE.
 - **Files:** `benchmark/runs/compression_ann.py`, `tests/test_compression_ann.py`.
 - **Depends:** P10-T04.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2928,15 +2928,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Different candidate pool or hidden reranker cannot be credited as compression benefit.
 - **Gate:** G-QUANTIZATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_compression_ann.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001: exhaustive and HNSW over float32, int8 and PQ48 with the same k.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t06"></a>
 
 ### P10-T06 — Stress updates version migration and code dimensions
 
-- [ ] **P10-T06**
-- **State:** PLANNED.
+- [x] **P10-T06**
+- **State:** DONE.
 - **Files:** `tests/test_compressed_updates.py`, `src/norn/projection/local.py`.
 - **Depends:** P10-T05.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2946,15 +2946,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Old codebook/checkpoint/dimension cannot remain silently compatible; deletion never waits on compression rebuild.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_compressed_updates.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001, E-P10-002: refusal after write, denial, correction, codebook, encoder or dimension change and of a record list taken before a change; mixed sparse shapes and shadow rebuild not applicable (nothing persisted); `projection/local.py` unchanged (ADR-0037).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t07"></a>
 
 ### P10-T07 — Record compression Pareto and retain decision
 
-- [ ] **P10-T07**
-- **State:** PLANNED.
+- [x] **P10-T07**
+- **State:** DONE.
 - **Files:** `docs/development/evidence/compression.md`, `docs/development/ADR_LOG.md`, `tests/test_compression_report.py`.
 - **Depends:** P10-T06.
 - **Source:** Compression alternatives; Resource and scalability measurements; H10; [design](#learning).
@@ -2964,7 +2964,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No universal storage/speed guarantee from format name; no invented absent-arm score.
 - **Gate:** G-QUANTIZATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_compression_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P10-001, E-P10-002, ADR-0038, `evidence/compression.md`.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11"></a>

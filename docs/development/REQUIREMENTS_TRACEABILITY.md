@@ -52,7 +52,7 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | H7 | Evidence identity temporal gate value | [design](MASTER_DEV_PLAN.md#evaluation) | P03-T08,P09-T03 | G-ABSTENTION | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; P09 local synthetic E-P09-001 |
 | H8 | Consolidation long-horizon correctness | [design](MASTER_DEV_PLAN.md#evaluation) | P08-T08 | G-CONSOLIDATION | PARTIAL (E-P08-002: construction check; matched-budget comparison not evaluated) |
 | H9 | Projection coherence and revocation | [design](MASTER_DEV_PLAN.md#evaluation) | P11-T06,P11-T09,P11-T10 | G-OPS | PLANNED / NOT_RUN |
-| H10 | Compression quality resource frontier | [design](MASTER_DEV_PLAN.md#evaluation) | P10-T07 | G-QUANTIZATION | PLANNED / NOT_RUN |
+| H10 | Compression quality resource frontier | [design](MASTER_DEV_PLAN.md#evaluation) | P10-T07 | G-QUANTIZATION | Measured (E-P10-001): fp16 only storage-eligible, no code adopted (ADR-0038); development scope |
 | E1 | Near-duplicate episode | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P01-T05,P05-T08 | G-IDENTITY | P01 PASS E-P01-003; P05-T08 PARTIAL E-P05-007 (descriptive); later ownership NOT_RUN |
 | E2 | Partial cue | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P04-T08,P05-T08 | G-BINDING | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE; P05-T08 PARTIAL E-P05-007 (descriptive); later ownership NOT_RUN |
 | E3 | Multi-hop | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P06-T10 | G-DIFFUSION | PLANNED / NOT_RUN |
@@ -79,7 +79,7 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | REV10 | Authority storage and replication | [design](MASTER_DEV_PLAN.md#execution-contract) | P11-T01,P11-T06,P11-T11 | G-OPS | PLANNED / NOT_RUN |
 | REV11 | No factual read-time mutation | [design](MASTER_DEV_PLAN.md#execution-contract) | P01-T12,P09-T02 | G-INTEGRATION | P01 PASS E-P01-003; P09 local synthetic E-P09-001 |
 | REV12 | Five statuses and abstention | [design](MASTER_DEV_PLAN.md#execution-contract) | P03-T08,P09-T08 | G-ABSTENTION | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; P09 local synthetic E-P09-001 |
-| REV13 | Replace ternary analogy with retrieval quantization | [design](MASTER_DEV_PLAN.md#execution-contract) | P10-T01,P10-T02,P10-T03,P10-T04 | G-QUANTIZATION | PLANNED / NOT_RUN |
+| REV13 | Replace ternary analogy with retrieval quantization | [design](MASTER_DEV_PLAN.md#execution-contract) | P10-T01,P10-T02,P10-T03,P10-T04 | G-QUANTIZATION | PASS E-P10-001; no code adopted |
 | REV14 | Failures security and operations | [design](MASTER_DEV_PLAN.md#execution-contract) | P11-T10,P12-T06,P12-T09 | G-SECURITY | PLANNED / NOT_RUN |
 | B0 | Shared latent binding variants | [design](MASTER_DEV_PLAN.md#binding) | P03-T03 | G-BINDING | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE |
 | B1 | Shared latent binding variants | [design](MASTER_DEV_PLAN.md#binding) | P04-T03 | G-BINDING | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE |

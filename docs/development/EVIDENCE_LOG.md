@@ -1,5 +1,13 @@
 # Evidence log
 
+## E-P10-002 — P10 end review and resolution (9 December 2026)
+
+- Reviewer: Claude Haiku 5.5, high effort, read-only, no credentials, 13 findings. The reviewer executed nothing.
+- High: `quantization.search` and `derive` trusted the caller's record list, so a list taken before a denial could still rank the denied record. Nothing serves through this path. Two controls failed first (`test_a_record_list_taken_before_a_change_is_refused`), then passed after both functions check the current security epoch and commit sequence.
+- Records corrected: T06 design is refuse-until-republished; tie counts, bit balance, p95, seed-1 rows, tie order of the rescoring pool, the meaning of the shuffled control, the JSON size as an estimate, transfer-only int8 and product numbers, tested coverage of T06; removed an unsupported sentence about real writing.
+- Added after the review: a correction case and a wrong-dimension case in `tests/test_compressed_updates.py`. Mixed sparse shapes and shadow rebuild are recorded as not applicable to a path that persists nothing.
+- Not done as planned, now stated: no 400-text probe, pool statistics after measurement, no rebuild time, no persisted neighbour lists. The product fit/index overlap check compares exact vector bytes only, and the report test's plan-commit assertion compares the receipt with the runner's own constant.
+
 ## E-P10-001 — P10 compression study (9 December 2026)
 
 - Plan and rule committed first (`e0f86c2`, ADR-0037, start adversary Claude Haiku 5.5 high, 18 findings). Code `c2e4f43`, sampling fix `37cd88c`.

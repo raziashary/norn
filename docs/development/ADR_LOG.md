@@ -35,6 +35,7 @@
 - **My answer (editable):** Option (a).
 - **Authority:** ADR-0028, ADR-0030, ADR-0036.
 - **Verification:** `evidence/p10_plan.md` committed before encoding, P10 tests, the phase end review.
+- **Amendment (9 December 2026, end review):** compressed codes are not filtered around a denial; every write or denial refuses them, and any record list taken before it, until the projection is published and the codes derived again.
 
 ## ADR-0036 — P09 order, scope and design (9 December 2026)
 
