@@ -1,9 +1,10 @@
 """Restore a backup without bringing back what was withdrawn after it was taken.
 
 ``ledger`` exports a namespace's security history. ``restore`` copies a backup to a staging
-directory, verifies it, applies the **restrictions** recorded since the backup (denials, scope
-labels that narrow or move, revocations) through the public engine, and only then renames the
-directory into place. Grants made after the backup are never applied; they are listed.
+directory, verifies it, applies the **restrictions** recorded since the backup (denials and
+everything they had withdrawn through lineage, scope labels set to a specific scope,
+revocations) through the public engine, and only then renames the directory into place. Grants
+made after the backup are never applied; they are listed.
 
 What this does not do: the ledger digest is unkeyed, so a truncated or rewritten ledger with a
 fresh digest is accepted; writes, corrections and retractions after the backup are lost; applied
@@ -13,13 +14,15 @@ entries are new records by the restoring operator.
 import json
 import os
 import shutil
+import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 from norn.canonical.sources import safe_path
-from norn.contracts.errors import require
+from norn.contracts.errors import NornError, require
 from norn.contracts.identity import canonical, digest
 from norn.governance.access import HostIdentity
 from norn.integration.engine import Engine
@@ -39,6 +42,11 @@ _ROWS = {
     "denials": (
         "SELECT id, selector_id AS selector, reason, serving_denied_seq FROM deletion_requests "
         "WHERE ns=? ORDER BY serving_denied_seq, id LIMIT ?"
+    ),
+    "tombstones": (
+        "SELECT t.object_id AS object, d.reason FROM tombstones t JOIN deletion_requests d "
+        "ON d.ns=t.ns AND d.id=t.request_id WHERE t.ns=? "
+        "ORDER BY t.object_id, t.request_id LIMIT ?"
     ),
 }
 
@@ -103,8 +111,26 @@ def _holds(engine: Engine, object_id: str) -> bool:
     )
 
 
+def _withdrawn(engine: Engine, object_id: str) -> bool:
+    return (
+        engine.db.connection.execute(
+            "SELECT 1 FROM tombstones WHERE ns=? AND object_id=?", (engine.access.ns, object_id)
+        ).fetchone()
+        is not None
+    )
+
+
+def _intact(database: Path) -> None:
+    try:
+        with closing(sqlite3.connect(database)) as connection:
+            result = connection.execute("PRAGMA integrity_check").fetchone()[0]
+    except sqlite3.DatabaseError:
+        raise NornError("BACKUP_INTEGRITY", "storage") from None
+    require(result == "ok", "BACKUP_INTEGRITY")
+
+
 def _apply(engine: Engine, held: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
-    applied = {"denials": 0, "labels": 0, "revocations": 0}
+    applied = {"denials": 0, "lineage_denials": 0, "labels": 0, "revocations": 0}
     skipped: dict[str, list[Any]] = {"grants": [], "labels": [], "absent_targets": []}
     known = {row["id"] for row in state["denials"]}
     for row in held["denials"]:
@@ -115,6 +141,13 @@ def _apply(engine: Engine, held: dict[str, Any], state: dict[str, Any]) -> dict[
             continue
         engine.deny(row["selector"], row["id"], row["reason"])
         applied["denials"] += 1
+    # A live denial follows lineage recorded after the backup, which replaying its selector here
+    # cannot see. Whatever was withdrawn at the ledger head and is held here is withdrawn too.
+    for row in held["tombstones"]:
+        if _holds(engine, row["object"]) and not _withdrawn(engine, row["object"]):
+            request_id = "restore-" + digest(row["object"].encode())[:32]
+            engine.deny(row["object"], request_id, row["reason"])
+            applied["lineage_denials"] += 1
     before = _latest(state["labels"], "source")
     for key, row in sorted(_latest(held["labels"], "source").items()):
         current = before[key]["scope"] if key in before else "*"
@@ -160,11 +193,13 @@ def restore(
     entries = _checked(held, host)
     safe_path(backup)
     safe_path(destination)
+    safe_path(backup / "canonical.sqlite3")
     require((backup / "canonical.sqlite3").is_file(), "BACKUP_NOT_FOUND")
     require(not destination.exists(), "DESTINATION_EXISTS")
     staging = destination.with_name(f"{destination.name}.restoring-{uuid4().hex}")
     try:
         _copy(backup, staging)
+        _intact(staging / "canonical.sqlite3")
         with Engine(staging, host, model_root=model_root, enable_models=enable_models) as engine:
             state = ledger(engine)
             require(
@@ -183,6 +218,10 @@ def restore(
             projections: str | list[str] = "NOT_BUILT"
             if engine.access.eligible("ADMIN") and engine.access.eligible("READ"):
                 projections = list(engine.project()["capabilities"])
+        # Opening an older backup writes a pre-upgrade copy beside the database. It holds none of
+        # the restrictions above, and the backup it came from still exists.
+        for path in staging.glob("canonical.sqlite3.before-upgrade-*"):
+            path.unlink()
         receipt = {
             "ledger_digest": entries["digest"],
             "ledger_head": {k: entries[k] for k in ("security_epoch", "commit_seq")},

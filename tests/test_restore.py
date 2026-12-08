@@ -1,15 +1,20 @@
 """P11-T10: a restored backup does not bring back what was withdrawn after it was taken."""
 
 import json
+import shutil
 import subprocess
 import sys
 
 import pytest
-from conftest import HOST, TUESDAY, clock, request
+from conftest import HOST, TUESDAY, clock, legacy_writer, request
 
+from norn.canonical.database import Database
+from norn.canonical.registry import Registry
+from norn.canonical.sources import SourceStore
 from norn.contracts.errors import NornError
+from norn.contracts.evidence import Epistemic, EpistemicState
 from norn.contracts.identity import canonical, digest
-from norn.governance.access import HostIdentity
+from norn.governance.access import Access, HostIdentity
 from norn.integration.engine import Engine
 from norn.projection import restore as restoring
 from norn.retrieval.contracts import RecallRequest
@@ -68,7 +73,12 @@ def test_the_backup_alone_serves_what_was_withdrawn(tmp_path):
 def test_a_restore_keeps_later_restrictions_and_reports_what_it_left_out(tmp_path):
     events, held = scenario(tmp_path)
     receipt = run(tmp_path, held)
-    assert receipt["applied"] == {"denials": 1, "labels": 1, "revocations": 2}
+    assert receipt["applied"] == {
+        "denials": 1,
+        "lineage_denials": 0,
+        "labels": 1,
+        "revocations": 2,
+    }
     assert receipt["not_applied"]["grants"] == [["newcomer", "*", "READ"]]
     assert receipt["commits_after_backup"] > 0
     assert json.loads((tmp_path / "restored" / "restore_receipt.json").read_text()) == receipt
@@ -134,7 +144,7 @@ def redigest(held):
 
 def test_a_shortened_ledger_with_a_new_digest_is_not_detected(tmp_path):
     events, held = scenario(tmp_path)
-    shortened = redigest({**held, "denials": []})
+    shortened = redigest({**held, "denials": [], "tombstones": []})
     receipt = run(tmp_path, shortened)
     assert receipt["applied"]["denials"] == 0
     with Engine(tmp_path / "restored", HOST) as engine:
@@ -150,6 +160,7 @@ def test_a_shortened_ledger_with_a_new_digest_is_not_detected(tmp_path):
         (lambda held: redigest({**held, "security_epoch": 0}), "STALE_SECURITY_LEDGER"),
         (lambda held: redigest({**held, "commit_seq": 0}), "STALE_SECURITY_LEDGER"),
         (lambda held: redigest({**held, "namespace": "a/b/c"}), "CONTEXT_SCOPE_MISMATCH"),
+        (lambda held: {k: v for k, v in held.items() if k != "tombstones"}, "INVALID_LEDGER"),
     ],
 )
 def test_a_wrong_ledger_publishes_nothing(tmp_path, change, code):
@@ -174,7 +185,15 @@ def test_a_damaged_source_blob_publishes_nothing(tmp_path):
     _events, held = scenario(tmp_path)
     blob = sorted((tmp_path / "backup" / "blobs").iterdir())[0]
     blob.write_bytes(b"changed")
-    with pytest.raises(NornError):
+    with pytest.raises(NornError, match="SOURCE_INTEGRITY"):
+        run(tmp_path, held)
+    assert not list(tmp_path.glob("restored*"))
+
+
+def test_a_database_that_is_not_one_publishes_nothing(tmp_path):
+    _events, held = scenario(tmp_path)
+    (tmp_path / "backup" / "canonical.sqlite3").write_bytes(b"not a database" * 100)
+    with pytest.raises(NornError, match="BACKUP_INTEGRITY"):
         run(tmp_path, held)
     assert not list(tmp_path.glob("restored*"))
 
@@ -227,3 +246,55 @@ def test_export_and_restore_through_the_command_line(tmp_path):
     assert norn("restored", *arguments)["applied"]["revocations"] == 1
     assert norn("restored", *arguments, expected=2)["error"] == "DESTINATION_EXISTS"
     assert norn("restored", "capabilities")["backends"]["sqlite"]["state"] == "IN_USE"
+
+
+def test_a_derivation_recorded_after_the_backup_is_denied_with_its_input(tmp_path):
+    derived_origin = EpistemicState(Epistemic.DERIVED_AGGREGATE)
+    with Engine(tmp_path / "live", HOST, create=True) as engine:
+        engine.access.bootstrap()
+        first = engine.write(request())
+        derived = engine.write(request("derived", place="ZoneB", origin=derived_origin))
+        engine.backup(tmp_path / "backup")
+        engine.lineage(derived["atom_ids"][0], (first["atom_ids"][0],), "aggregate-v1")
+        engine.deny(first["event_id"], "deny-input", "wrong")
+        with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+            engine.read(derived["event_id"], clock())
+        held = restoring.ledger(engine)
+    run(tmp_path, held)
+    with Engine(tmp_path / "restored", HOST) as restored:
+        for receipt in (first, derived):
+            with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+                restored.read(receipt["event_id"], clock())
+
+
+def test_a_denial_of_a_record_the_backup_never_held_is_listed(tmp_path):
+    with Engine(tmp_path / "live", HOST, create=True) as engine:
+        engine.access.bootstrap()
+        engine.write(request())
+        engine.backup(tmp_path / "backup")
+        later = engine.write(request("later", place="ZoneB"))["event_id"]
+        engine.deny(later, "deny-later", "wrong")
+        held = restoring.ledger(engine)
+    receipt = run(tmp_path, held)
+    assert receipt["not_applied"]["absent_targets"] == [later]
+    assert receipt["applied"]["denials"] == 0
+
+
+def test_an_older_backup_leaves_no_unrestricted_copy_in_the_restored_store(tmp_path):
+    root = tmp_path / "backup"
+    old = Database(root / "canonical.sqlite3", create=True, target=4)
+    old = legacy_writer(old)
+    access = Access(old, HOST)
+    access.bootstrap()
+    Registry(old, SourceStore(root / "blobs"), access).ingest(request())
+    old.close()
+    shutil.copytree(root, tmp_path / "live")
+    with Engine(tmp_path / "live", HOST) as engine:
+        event = engine.db.connection.execute("SELECT id FROM events").fetchone()[0]
+        engine.deny(event, "deny-1", "wrong")
+        held = restoring.ledger(engine)
+    run(tmp_path, held)
+    assert not list((tmp_path / "restored").glob("*.before-upgrade-*"))
+    with Engine(tmp_path / "restored", HOST) as engine:
+        with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
+            engine.read(event, clock())
