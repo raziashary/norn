@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0033 — P07 outcome and retained flags (4 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030 answer 4: main decides unasked design questions on its recommended option and logs it). The owner may edit the answer below; P08 onward read it as the retained configuration.
+- **Question:** Which CDZ interpretation and which salience treatment do later phases keep after the P07 studies, and what may they assume about the decoder, S1 and S2?
+- **Why:** P07-T08 must record the retained flags so consolidation, longitudinal, compression and operational phases read one configuration. The frozen-margin studies (E-P07-001, E-P07-003) did not meet their rules.
+- **Options:** (a) keep CDZ-A and S0 and record the decoder and both salience arms as not retained, with the nulls preserved (chosen); (b) keep S2 as a candidate because its point estimate is positive; (c) re-run on a larger fixture or more clusters before deciding.
+- **Recommendation / decision:** (a). CDZ-C gave +0.037 slot recall at 10 [-0.151, 0.224] against a required +0.05 with a lower end above 0; S1 -0.058 [-0.192, 0.092]; S2 +0.100 [-0.008, 0.208] with a Holm-adjusted p of 0.124, and its neutral-stratum loss and excessive-priority intervals do not meet the 0.02 bound. A rule fixed before the result is not reinterpreted after it. (c) is not refused: a larger fixture is cheap and may be run as a separate, labelled card if the owner wants S2 pursued.
+- **What affects what:** P08 to P12 build on CDZ-A (exact stored facets) and S0 and may not assume a decoder channel, S1 or S2 in the recall path; nothing in `capabilities`, the recall contract, `NeutralSalience` or any projection revision changed. P13's comparator set may list S2 as an exploratory arm only with its own matched evidence (new risk R51). A product integration of S2 or a decoder would be a shipped-contract change and needs an owner decision.
+- **My answer (editable):** Retained: **CDZ-A and S0** (`CDZ_A_RETAINED_NO_BENEFIT`, `S0_RETAINED_NO_BENEFIT`), tied to `p07_cdz_study.json` and `p07_salience_study.json`. Not retained: CDZ-B/C decoder proposals, S1, S2. The decoder remains a labelled exploratory module and S1/S2 stay benchmark-side. The nulls are not refutations: 14 tune clusters could not establish a gain below about +0.19 (observed standard error 0.096; +0.13 was the pre-result planning figure) and the salience fixture was written by the author of the word list and rules.
+- **Authority:** ADR-0030 (owner, 3 December 2026: "for all the questions you need to ask you call the shots") and ADR-0032 (the margins).
+- **Verification:** E-P07-001 to E-P07-003, `evidence/cdz_salience.md`, `check_docs.py`, the sole end review of P07.
+
 ## ADR-0032 — P07 entry, margins and design decisions (4 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030 answer 4: main decides unasked design questions on its recommended option and logs it). The owner may edit the answer below; P07 and later phases read it as written. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 27 findings), each resolved in `evidence/p07_plan.md`.

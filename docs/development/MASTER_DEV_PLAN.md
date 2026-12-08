@@ -2282,14 +2282,14 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators.
 - **Entry:** P06-T12 (DONE); reconstruction requires justified code or separate exploratory approval: T0 is the justified code and ADR-0030 is read as the exploratory approval, decided in ADR-0032 (delegated, owner may override); plan and frozen margins in [p07_plan](evidence/p07_plan.md).
 - **Exit:** CDZ-A retained control, B/C eligibility/fidelity/cost and S0-S2 matched evidence recorded; no generated fact or biological measurement claim.
-- **State:** IN_PROGRESS.
+- **State:** IN_PROGRESS (T01 to T08 DONE; the sole end review and its resolution close the parent).
 
 <a id="p07-t01"></a>
 
 ### P07-T01 — Read exact stored facets as CDZ-A
 
-- [ ] **P07-T01**
-- **State:** PLANNED.
+- [x] **P07-T01**
+- **State:** DONE.
 - **Files:** `src/norn/embedding/cdz.py`, `tests/test_cdz_address.py`.
 - **Depends:** P06-T12.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2299,15 +2299,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Missing/stale facet cannot be invented from latent; code address not proof of truth.
 - **Gate:** G-CDZ. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_cdz_address.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-002 (reader, states and tests) and E-P07-001 (used by the study): CDZ-A retained as the control.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t02"></a>
 
 ### P07-T02 — Specify and conditionally implement CDZ-B decoder
 
-- [ ] **P07-T02**
-- **State:** PLANNED.
+- [x] **P07-T02**
+- **State:** DONE.
 - **Files:** `src/norn/embedding/decoder.py`, `tests/test_decoder_contract.py`.
 - **Depends:** P07-T01.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2317,15 +2317,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Dense512 decoder cannot accept sparse2048; predicted text/value cannot replace original evidence.
 - **Gate:** G-CDZ. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_decoder_contract.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-002 (contract, checkpoint, eligibility) and E-P07-001 (eligible: headroom 5 of 14 clusters, trained in 12.0 s).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t03"></a>
 
 ### P07-T03 — Evaluate hybrid CDZ-C candidate proposals
 
-- [ ] **P07-T03**
-- **State:** PLANNED.
+- [x] **P07-T03**
+- **State:** DONE.
 - **Files:** `src/norn/retrieval/reconstruction.py`, `tests/test_reconstruction.py`.
 - **Depends:** P07-T02.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2335,15 +2335,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Hallucinated facet is recorded as error even if fallback corrects final answer; no fabricated citation.
 - **Gate:** G-CDZ. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_reconstruction.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-002 (proposals, fusion, resolution, audit) and E-P07-001 (0 fabricated citations).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t04"></a>
 
 ### P07-T04 — Measure decoder feature and downstream fidelity
 
-- [ ] **P07-T04**
-- **State:** PLANNED.
+- [x] **P07-T04**
+- **State:** DONE.
 - **Files:** `benchmark/runs/cdz.py`, `benchmark/metrics/decoder.py`, `tests/test_decoder_metrics.py`.
 - **Depends:** P07-T03.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2353,15 +2353,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Low MSE cannot hide wrong entity/time; unexecuted decoder cannot receive measured score.
 - **Gate:** G-CDZ. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_decoder_metrics.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-001: fixed-ID fidelity and downstream; `CDZ_A_RETAINED_NO_BENEFIT`.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t05"></a>
 
 ### P07-T05 — Implement explicit S1 hypothetical monoamine proxy
 
-- [ ] **P07-T05**
-- **State:** PLANNED.
+- [x] **P07-T05**
+- **State:** DONE.
 - **Files:** `src/norn/features/monoamine.py`, `tests/test_monoamine.py`.
 - **Depends:** P07-T04.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2371,15 +2371,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Nonfinite/out-of-range signals reject; high priority cannot override ACL/authority/correction/retention.
 - **Gate:** G-SALIENCE. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_monoamine.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-003: S1 module, frozen word list digest, bounded gain and missing state; arm `S1` not retained.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t06"></a>
 
 ### P07-T06 — Implement S2 auditable task importance
 
-- [ ] **P07-T06**
-- **State:** PLANNED.
+- [x] **P07-T06**
+- **State:** DONE.
 - **Files:** `src/norn/features/task_salience.py`, `tests/test_task_salience.py`.
 - **Depends:** P07-T05.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2389,15 +2389,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Exclamation count not sufficient evidence; unknown outcome not fabricated reward.
 - **Gate:** G-SALIENCE. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_task_salience.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-003: S2 module, frozen rules digest, 4 of 4 mutants killed; arm `S2` not retained (+0.100 [-0.008, 0.208]).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t07"></a>
 
 ### P07-T07 — Compare S0 S1 S2 language neutrality and retention
 
-- [ ] **P07-T07**
-- **State:** PLANNED.
+- [x] **P07-T07**
+- **State:** DONE.
 - **Files:** `benchmark/runs/salience.py`, `benchmark/fixtures/salience_cases.py`, `benchmark/adapters/salience_arms.py`, `tests/test_salience_report.py`.
 - **Depends:** P07-T06.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2407,15 +2407,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Extra stored records cannot masquerade as ranking gain; no language/group fairness claim beyond measured strata.
 - **Gate:** G-SALIENCE. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_salience_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P07-003: matched S0/S1/S2 study, ranking and retention apart, strata, coverage; `S0_RETAINED_NO_BENEFIT`.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p07-t08"></a>
 
 ### P07-T08 — Record optional mechanism retain or reject
 
-- [ ] **P07-T08**
-- **State:** PLANNED.
+- [x] **P07-T08**
+- **State:** DONE.
 - **Files:** `docs/development/evidence/cdz_salience.md`, `docs/development/ADR_LOG.md`, `docs/development/READINESS_MATRIX.md`, `docs/development/REQUIREMENTS_TRACEABILITY.md`, `docs/development/TESTING_GATES.md`, `docs/development/RISKS_AND_OPEN_QUESTIONS.md`, `docs/development/PROGRESS.md`, `docs/development/PROJECT_MEMORY.md`, `docs/development/PROJECT_MAP.md`, `docs/development/GOAL.md`.
 - **Depends:** P07-T07.
 - **Source:** CDZ binding as address versus reconstruction; Emotion and salience; Deterministic functional operators; [design](#optional-mechanisms).
@@ -2425,7 +2425,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Neutral/adverse result cannot be rewritten as validated biology or unconditional capability.
 - **Gate:** G-RESEARCH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: documentation CLI and source-grounded review. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** ADR-0033 and `evidence/cdz_salience.md`: CDZ-A and S0 retained, decoder, S1 and S2 not retained, nulls preserved.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08"></a>

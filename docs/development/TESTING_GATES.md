@@ -202,23 +202,23 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 
 ## G-CDZ — Address decoder and hybrid fidelity
 
-- **State:** NOT_RUN.
+- **State:** PARTIAL.
 - **Owner phases:** P07.
 - **Owning atomic tasks:** P07-T01, P07-T02, P07-T03, P07-T04.
 - **Positive / completion contract:** CDZ-A exact control versus eligible B/C with explicit shapes fixed-ID fidelity and downstream benefit/cost/OOD.
 - **Negative / falsification control:** Wrong entity/time/quantity/source and hallucinated facet errors retained even when canonical fallback corrects answer; no decode-as-truth.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** NOT_RUN; exact command/artifact/reader and scope receipt required.
+- **Evidence:** PARTIAL; exact command/artifact/reader and scope receipt required. E-P07-001 and E-P07-002 (P07-T01 to T04, development-exploratory): CDZ-A exact stored-facet reader with `EXACT`/`STALE`/`UNAVAILABLE` states, a decoder with its own checkpoint, input shape and eligibility disposition, proposal fusion with canonical source resolution (0 fabricated), fixed-ID fidelity with identity distortion, hubs and mean/shuffled controls, then downstream slot recall with an oracle ceiling. Outcome `CDZ_A_RETAINED_NO_BENEFIT` (+0.037 [-0.151, 0.224] against +0.05 with a lower end above 0); one training seed, tune role used a second time, pooled-scope stress test; not confirmatory.
 
 ## G-SALIENCE — Hypothetical and task priority controls
 
-- **State:** NOT_RUN.
+- **State:** PARTIAL.
 - **Owner phases:** P07.
 - **Owning atomic tasks:** P07-T05, P07-T06, P07-T07.
 - **Positive / completion contract:** S0/S1/S2 same candidates/budgets; bounded inputs neutral/language/distractor and separate ranking/retention evaluation.
 - **Negative / falsification control:** No measured neurotransmitter/diagnosis claim or authority/ACL/expiry override; increased storage not ranking gain.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** NOT_RUN; exact command/artifact/reader and scope receipt required.
+- **Evidence:** PARTIAL; exact command/artifact/reader and scope receipt required. E-P07-003 (P07-T05 to T07, development-exploratory): bounded S1 (missing state, no eligibility change) and S2 (six explicit fields, claimed consequence capped, unknown stays missing) over one matched eligible pool, ranking and retention reported separately, ineligible records never returned (0), neutral and excessive-priority bounds, frozen rule. Outcome `S0_RETAINED_NO_BENEFIT` for both arms (S1 -0.058, S2 +0.100 [-0.008, 0.208], Holm p 0.124); synthetic author-written fixture (R51); not confirmatory.
 
 ## G-CONSOLIDATION — Independent supports rare exceptions and invalidation
 

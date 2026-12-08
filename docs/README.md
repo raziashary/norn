@@ -23,7 +23,8 @@ phases P00 to P05 are complete (local canonical runtime, synthetic harness, conv
 baselines, functional views and binding, loss and separation), with exploratory outcomes that are
 inconclusive or null and no efficacy claim. P06 (typed graph activation) is complete with a null outcome: its substrate and
 exploratory pilot and tune-role ablation are done, the conventional recall is retained and the graph is disabled and
-truthful. P07 to P13 are planned.
+truthful. P07 (CDZ reconstruction and salience) has its cards done with a null outcome: exact stored facets and no
+salience are retained and its end review is pending. P08 to P13 are planned.
 
 Execution evidence for any claim sits in the [evidence log](development/EVIDENCE_LOG.md) and the
 reports under [development/evidence/](development/evidence/). These controls do not imply memory

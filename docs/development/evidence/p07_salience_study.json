@@ -244,9 +244,9 @@
   "cost": {
     "clusters": 60,
     "cpu_seconds": {
-      "S0": 0.0,
-      "S1": 0.265625,
-      "S2": 0.046875
+      "S0": 0.03125,
+      "S1": 0.21875,
+      "S2": 0.015625
     }
   },
   "coverage": {
@@ -268,7 +268,7 @@
   },
   "data": {
     "clusters": 60,
-    "code_digest": "76c725f1bb32f36f415cd1fb4bdfab40b94d50e17cef63cd60259ca216fafebc",
+    "code_digest": "f61e76654e64f7db2bddcffede3b1e194026b54e165f54a2d388d374c2747dbb",
     "eligible_pool": 14,
     "fixture_sha256": "46149232ab1d72f367c0ee73d1255092cabcc90a0218f4715c9804b1fd237b26",
     "keep": 8,
