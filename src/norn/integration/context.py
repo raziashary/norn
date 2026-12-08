@@ -34,8 +34,11 @@ def context(view: RecallView) -> dict[str, Any]:
         }
         for record in data["evidence"]
     ]
-    # The eligible set already excludes denied sources, so this count cannot reveal one.
+    # The eligible set already excludes denied sources, so this count cannot reveal one. When the
+    # scan was cut short the true number is unknown, and no number is given.
     eligible = data["trace"]["stage_counts"].get("eligible")
+    if data["coverage"] != "CONSISTENT_READY":
+        eligible = None
     return {
         "notice": NOTICE,
         "status": data["status"],

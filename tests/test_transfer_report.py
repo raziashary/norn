@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from benchmark.fixtures import interaction as fixture
-from benchmark.runs import calibrate
+from benchmark.runs import answer_tracks, calibrate
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs" / "development" / "evidence"
 
@@ -28,9 +28,21 @@ def test_the_report_numbers_come_from_the_rows():
     false_answers = sum(r["false_answer"] for r in generator)
     assert f"{right} right; {false_answers} false answers" in report
     first = [r for r in study["rows"] if r["arm"] == "R2" and not r["revoked"]]
-    matched = sum(r["status"] == r["expected_status"] for r in first)
+    matched = sum(
+        (r["status"], r["reason"]) == (r["expected_status"], r["expected_reason"]) for r in first
+    )
     assert f"{matched} of {len(first)}" in report
     assert not any(r["forbidden_seen"] for r in study["rows"])
+
+
+def test_the_stored_replies_quote_no_report_they_should_not_have_seen():
+    study, _ = load()
+    items = fixture.histories()
+    for row in study["generator"]["rows"]:
+        question = next(
+            q for q in fixture.questions(items[row["history"]]) if q.kind == row["kind"]
+        )
+        assert not answer_tracks.forbidden_in_prompt(row["reply"] or "", question, items)
 
 
 def test_missing_tracks_keep_their_claims_open():

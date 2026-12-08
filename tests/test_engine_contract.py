@@ -62,6 +62,14 @@ def test_a_cut_off_context_says_how_much_it_left_out(engine):
     assert len(got["items"]) == 1 and got["eligible_not_included"] == 2
 
 
+def test_a_scan_that_was_cut_short_does_not_report_a_number(engine):
+    for index in range(3):
+        engine.write(request(f"day-{index}", place=f"Zone{index}"))
+    engine.project()
+    got = context(engine.recall(ask(max_scan_records=2)))
+    assert got["coverage"] == "DEGRADED" and got["eligible_not_included"] is None
+
+
 def test_a_denied_source_changes_neither_items_nor_the_omission_count(tmp_path):
     seen = []
     for name, with_secret in (("without", False), ("with", True)):

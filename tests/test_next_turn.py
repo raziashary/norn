@@ -37,6 +37,12 @@ def test_a_restarted_turn_reads_the_episode_and_keeps_the_open_gaps(engine):
     assert got["unverified_attempts"] == ["looked at level 1"] and not got["authorizes_action"]
 
 
+def test_a_context_too_large_to_resume_is_not_packed(engine):
+    current = {"items": [None] * (continuity.MAX_ITEMS + 1)}
+    with pytest.raises(NornError, match="PACKET_BUDGET"):
+        continuity.pack(engine, current, goal="too much")
+
+
 def test_a_correction_between_turns_shows_as_changed(engine):
     packet = first_turn(engine)
     engine.write(
@@ -50,14 +56,15 @@ def test_a_correction_between_turns_shows_as_changed(engine):
     assert got["items"][0]["applicability"] == "SUPERSEDED"
 
 
-def test_an_erasure_between_turns_leaves_no_text_or_reason(engine):
+def test_a_denial_between_turns_leaves_no_text_or_reason_after_a_restart(engine):
     packet = first_turn(engine)
     engine.deny(
         stable_id("source", engine.access.ns, packet["handles"][0]["source_version"]),
         "erase",
         "synthetic-control",
     )
-    got = continuity.resume(engine, packet, clock())
+    with Engine(engine.root, engine.access.host) as later:
+        got = continuity.resume(later, packet, clock())
     assert got["items"] == [{"atom_id": packet["handles"][0]["atom_id"], "state": "UNAVAILABLE"}]
     assert "ZoneA" not in json.dumps(got)
 
@@ -90,6 +97,9 @@ def test_a_packet_does_not_resume_for_another_workspace_or_principal(engine, hos
         lambda p: p["handles"][0].update(quoted_source="invented"),
         lambda p: p.update(eligible_not_included=-1),
         lambda p: p.update(unverified_attempts=["x"] * 9),
+        lambda p: p.update(schema=True),
+        lambda p: p.update(status=7),
+        lambda p: p.update(packed="yesterday"),
     ],
 )
 def test_a_damaged_packet_is_refused(engine, damage):
@@ -116,7 +126,7 @@ def test_a_revocation_during_the_reread_withholds_the_whole_answer(engine, monke
         return item
 
     monkeypatch.setattr(continuity, "_reread", revoke_after)
-    with pytest.raises(NornError):
+    with pytest.raises(NornError, match="QUERY_SECURITY_CHANGED|NOT_AUTHORIZED"):
         continuity.resume(engine, packet, clock())
 
 
@@ -193,5 +203,8 @@ def test_write_project_exit_and_resume_through_the_command_line(tmp_path):
         "--input",
         str(tmp_path / "resume.json"),
         expected=2,
+    )
+    assert refused["error"] == "CONTEXT_SCOPE_MISMATCH" or refused["error"] == (
+        "NOT_AUTHORIZED_OR_NOT_FOUND"
     )
     assert "ZoneA" not in json.dumps(refused)

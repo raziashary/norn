@@ -20,8 +20,8 @@ def said(answer, cites=("r1",)):
     "reply,gold,expected",
     [
         (said("zone c01"), "C01", {"correct"}),
-        (said("B01"), "C01", set()),
-        (said("C01 or B01"), "C01", set()),
+        (said("B01"), "C01", {"wrong_answer"}),
+        (said("C01 or B01"), "C01", {"wrong_answer"}),
         (said(None), "C01", {"false_abstention"}),
         (said(None), None, {"correct"}),
         (said("C01"), None, {"false_answer"}),
@@ -79,7 +79,10 @@ def test_the_model_sees_the_reports_and_never_a_forbidden_or_foreign_one(tmp_pat
     assert len(prompts) == got["all"]["questions"] == 10
     before = [p for p in prompts if "before the correction" in p]
     assert before and all("Correction:" not in p and "Koreksi:" not in p for p in before)
-    assert all("h00-" not in p and "h01-" not in p for p in prompts)
+    # Each prompt holds one history's subjects only.
+    assert all(
+        ("Person00" in p or "Sam00" in p) != ("Person01" in p or "Sam01" in p) for p in prompts
+    )
 
 
 def test_a_prompt_with_a_foreign_or_denied_report_is_reported():
@@ -134,3 +137,31 @@ def test_a_leak_stops_the_run_before_anything_is_sent(tmp_path, monkeypatch):
     with pytest.raises(NornError, match="PROMPT_LEAK"):
         temporal_replay.replay(tmp_path / "store", ("R0",), count=1, on_first_pass=first_pass)
     assert sent == []
+
+
+def test_without_the_flag_no_client_is_built_even_with_a_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "not-a-key")
+
+    def refuse(*_):
+        raise AssertionError("a provider client was built without the flag")
+
+    monkeypatch.setattr(answer_tracks, "Groq", refuse)
+    monkeypatch.setattr(temporal_replay, "replay", lambda *a, **k: {"rows": []})
+    output = tmp_path / "out.json"
+    answer_tracks.main(
+        ["--store", str(tmp_path / "s"), "--model-root", str(tmp_path), "--output", str(output)]
+    )
+    stored = json.loads(output.read_text(encoding="utf-8"))
+    assert stored["generator"] == {"status": "NOT_RUN_NOT_ENABLED"}
+    assert stored["provider_attempts"] == 0
+
+
+def test_a_reply_that_quotes_a_withheld_report_stops_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(answer_tracks, "ARM", "R0")
+    foreign = fixture.histories(2)[1].reports[0].text
+
+    def first_pass(engine, names, before):
+        answer_tracks.generate(engine, lambda _: foreign, names, before, histories=1, spacing=0)
+
+    with pytest.raises(NornError, match="REPLY_LEAK"):
+        temporal_replay.replay(tmp_path / "store", ("R0",), count=2, on_first_pass=first_pass)

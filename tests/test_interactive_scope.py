@@ -10,7 +10,7 @@ def seen(tmp_path_factory):
     return interactive.run(tmp_path_factory.mktemp("interactive") / "store")
 
 
-def test_each_language_cue_finds_the_report_of_its_own_workspace(seen):
+def test_each_workspace_gets_its_own_report_however_the_question_is_worded(seen):
     for workspace, turn in seen["turns"].items():
         for current in turn["contexts"]:
             assert current["status"] == "SUPPORTED" and len(current["items"]) == 1, workspace

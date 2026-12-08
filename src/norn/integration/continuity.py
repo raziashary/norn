@@ -1,9 +1,12 @@
 """Carry a task to the next turn without carrying its evidence.
 
 A packet holds handles, gaps and the caller's notes, never source text. The next turn reads
-every handle again from the canonical store under current access, so a correction, an erasure
-or a revocation recorded between the turns is visible, and a packet is never a source of truth.
-The packet comes back from the caller and is checked as untrusted input.
+every handle again from the canonical store under current access, so a correction, a denial or a
+revocation recorded between the turns is visible, and a packet is never a source of truth. The
+packet comes back from the caller and is checked as untrusted input.
+
+The caller keeps the packet, so Norn cannot purge it: identifiers, digests of the quoted spans
+and the omission count stay in it after a denial.
 """
 
 from typing import Any
@@ -43,6 +46,7 @@ def pack(
     engine: Engine, current: dict[str, Any], *, goal: str, attempts: tuple[str, ...] = ()
 ) -> dict[str, Any]:
     """``current`` is the context of this turn's recall."""
+    require(len(current["items"]) <= MAX_ITEMS, "PACKET_BUDGET")
     _note(goal)
     require(len(attempts) <= MAX_ATTEMPTS, "INVALID_PACKET")
     for attempt in attempts:
@@ -72,14 +76,16 @@ def pack(
 def _checked(engine: Engine, packet: object) -> dict[str, Any]:
     require(type(packet) is dict and set(packet) == _KEYS, "INVALID_PACKET")
     assert isinstance(packet, dict)  # narrowed by the check above
-    require(packet["schema"] == SCHEMA, "INVALID_PACKET")
+    require(type(packet["schema"]) is int and packet["schema"] == SCHEMA, "INVALID_PACKET")
     # Another namespace or principal gets nothing back, not even a count.
     require(
         packet["namespace"] == engine.access.ns
         and packet["principal"] == engine.access.host.principal,
         "CONTEXT_SCOPE_MISMATCH",
     )
-    _note(packet["goal"])
+    for name in ("goal", "status", "reason"):
+        _note(packet[name])
+    require(type(packet["packed"]) is dict, "INVALID_PACKET")
     for name, limit in (("gaps", MAX_ITEMS), ("unverified_attempts", MAX_ATTEMPTS)):
         require(type(packet[name]) is list and len(packet[name]) <= limit, "INVALID_PACKET")
         for value in packet[name]:

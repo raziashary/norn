@@ -1,5 +1,7 @@
-"""One user switching between two workspaces, with mixed-language cues and a hostile report
-(P09-T04). Everything goes through the public engine, the context view and the continuity packet.
+"""One user switching between two workspaces, with questions in three languages and a hostile
+report (P09-T04). Everything goes through the public engine, the context view and the continuity
+packet. The host supplies name, field and day, so the wording of a question does not select
+anything: text-driven retrieval across languages is not measured here.
 """
 
 import json
@@ -9,7 +11,7 @@ from typing import Any
 
 from benchmark.fixtures import interaction as fixture
 from benchmark.runs import temporal_replay
-from norn.contracts.errors import NornError
+from norn.contracts.errors import NornError, require
 from norn.contracts.identity import Namespace
 from norn.contracts.time import QueryClock
 from norn.governance.access import HostIdentity
@@ -64,6 +66,7 @@ def run(store: Path) -> dict[str, Any]:
             journal = engine.journal()
             seen = [context(engine.recall(_request(cue))) for cue in CUES]
             packets[workspace] = continuity.pack(engine, seen[0], goal="find the car")
+            require(len(journal) < 100, "JOURNAL_NOT_FULLY_READ")
             turns[workspace] = {
                 "contexts": seen,
                 "wrote_nothing": engine.journal() == journal,

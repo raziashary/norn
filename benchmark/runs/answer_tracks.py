@@ -87,7 +87,7 @@ class Groq:
         try:
             data = self._open("/chat/completions", json.dumps(body).encode())
             return str(data["choices"][0]["message"]["content"] or "")
-        except (OSError, ValueError, KeyError, IndexError) as error:
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
             # The failed attempt stays counted; no retry and no other model.
             raise NornError(f"PROVIDER_{type(error).__name__.upper()}", "provider") from None
 
@@ -129,6 +129,7 @@ def score(
         "correct": False,
         "false_answer": False,
         "false_abstention": False,
+        "wrong_answer": False,
         "bad_citation": False,
     }
     if reply is None:
@@ -152,6 +153,7 @@ def score(
         result["correct"] = gold.casefold() in said and not any(
             zone != gold and zone.casefold() in said for zone in zones
         )
+        result["wrong_answer"] = not result["correct"]
     return result
 
 
@@ -171,7 +173,14 @@ def interval(rows: Sequence[dict[str, Any]], *, draws: int = 2000, seed: int = 9
 
 
 def totals(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    keys = ("parsed", "correct", "false_answer", "false_abstention", "bad_citation")
+    keys = (
+        "parsed",
+        "correct",
+        "false_answer",
+        "false_abstention",
+        "wrong_answer",
+        "bad_citation",
+    )
     return {"questions": len(rows), **{k: sum(r[k] for r in rows) for k in keys}}
 
 
@@ -201,6 +210,8 @@ def generate(
             except NornError as error:
                 require(error.code != "PROVIDER_CALL_BUDGET", "PROVIDER_CALL_BUDGET")
                 reply, failure = None, error.code
+            # A reply that quotes a report it should never have seen stops the run too.
+            require(not forbidden_in_prompt(reply or "", question, items), "REPLY_LEAK")
             rows.append(
                 {
                     "history": item.index,
@@ -208,6 +219,7 @@ def generate(
                     "gold": question.answer,
                     "reply": reply,
                     "failure": failure,
+                    "context_status": current["status"],
                     **score(reply, question.answer, zones, handles),
                 }
             )
