@@ -36,12 +36,16 @@ class Groups:
             self._parent[max(a, b)] = min(a, b)
 
 
-def origin_groups(registry: Registry, atom_ids: Iterable[str]) -> dict[str, str]:
-    """Map each atom to a group id; atoms with a known copy relation share it."""
+def origin_groups(registry: Registry, atom_ids: Iterable[str]) -> tuple[dict[str, str], bool]:
+    """Map each atom to a group id; atoms with a known copy relation share it.
+
+    The flag says that a link led to an atom this caller may not read and was ignored.
+    """
     connection, ns = registry.db.connection, registry.ns
     wanted = sorted(set(atom_ids))
     groups = Groups()
     pending, seen = list(wanted), set()
+    unreadable = False
     while pending:
         atom = pending.pop()
         if atom in seen:
@@ -62,10 +66,11 @@ def origin_groups(registry: Registry, atom_ids: Iterable[str]) -> dict[str, str]
         require(len(links) <= MAX_LINKED, "ORIGIN_BUDGET")
         for row in links:
             if not registry.access.eligible("READ", row[0]):
+                unreadable = True
                 continue
             groups.union(atom, row[0])
             pending.append(row[0])
-    return {atom: groups.find(atom) for atom in wanted}
+    return {atom: groups.find(atom) for atom in wanted}, unreadable
 
 
 def declare_repost(registry: Registry, atom_id: str, repeats_atom: str) -> None:

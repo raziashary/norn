@@ -8,6 +8,7 @@ import pytest
 from conftest import TUESDAY, clock
 from consolidation_support import SPEC, report, write
 
+from norn.canonical.corrections import CorrectionRequest
 from norn.consolidation.aggregates import compute
 from norn.consolidation.independence import declare_repost
 from norn.consolidation.invalidation import pending_rederivation
@@ -132,3 +133,45 @@ def test_a_denied_support_puts_the_approval_on_the_rederivation_list(engine):
     assert pending_rederivation(engine, clock()) == []
     engine.deny(event_of(engine, atoms[0]), "erase-1", "owner-request")
     assert pending_rederivation(engine, clock()) == [proposal]
+
+
+def test_a_reader_who_cannot_see_a_copy_link_is_withheld_and_never_told_stale(engine):
+    hidden = write(engine, "hidden", scope="other")
+    a = write(engine, "a")
+    b = write(engine, "b")
+    write(engine, "c")
+    declare_repost(engine.registry, a, hidden)
+    declare_repost(engine.registry, b, hidden)
+    proposal = propose(engine, SPEC, clock())
+    decide(engine, proposal, "APPROVED", "checked", clock())
+    with Engine(engine.root, hide(engine, hidden)) as reader:
+        assert serve(reader, proposal, clock()) == {"proposal": proposal, "state": "WITHHELD"}
+    assert serve(engine, proposal, clock())["state"] == "APPROVED"
+
+
+def test_denying_the_linking_report_withholds_and_a_new_count_serves(engine):
+    hidden = write(engine, "hidden", scope="other")
+    a = write(engine, "a")
+    b = write(engine, "b")
+    write(engine, "c")
+    declare_repost(engine.registry, a, hidden)
+    declare_repost(engine.registry, b, hidden)
+    old = propose(engine, SPEC, clock())
+    decide(engine, old, "APPROVED", "checked", clock())
+    engine.deny(event_of(engine, hidden), "erase-2", "owner-request")
+    assert pending_rederivation(engine, clock()) == [old]
+    new = propose(engine, SPEC, clock())
+    decide(engine, new, "APPROVED", "checked", clock())
+    assert serve(engine, new, clock())["result"]["denominator"] == 3
+
+
+def test_a_superseded_undated_report_is_not_listed_as_unknown(engine):
+    write(engine, "dated")
+    old = engine.write(replace(report("undated"), event_time=UNDATED))["atom_ids"][0]
+    engine.write(
+        replace(report("fix", "unchanged"), event_time=UNDATED),
+        correction=CorrectionRequest(
+            old, "SUPERSEDES", "deploys", TUESDAY.replace(year=2020), None, "corrected"
+        ),
+    )
+    assert old not in compute(engine, SPEC, clock()).ids("UNKNOWN")

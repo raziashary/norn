@@ -2,8 +2,8 @@
 
 States: ``APPROVED`` with the counts, supports and review; ``NOT_APPROVED`` for anything
 without an approval at the knowledge time; ``WITHHELD`` when the caller cannot read every
-support; ``STALE`` when the stored support set no longer yields the approved result. The last
-three carry no counts, ids or text.
+support or follow every copy link behind the approved result; ``STALE`` when the stored support
+set no longer yields it. The last three carry no counts, ids or text.
 """
 
 import sqlite3
@@ -103,7 +103,9 @@ def serve(engine: Engine, proposal: str, clock: QueryClock) -> dict[str, Any]:
             raise
         return {**bare, "state": "WITHHELD"}
     if aggregate.result_digest() != row["result_digest"]:
-        return {**bare, "state": "STALE"}
+        # A caller who could not follow a copy link cannot tell a changed result from a view that
+        # is narrower than the approver's, so it is told what any partial view is told.
+        return {**bare, "state": "WITHHELD" if aggregate.partial else "STALE"}
     current = engine.db.connection.execute(
         "SELECT commit_seq FROM namespaces WHERE ns=?", (engine.access.ns,)
     ).fetchone()[0]

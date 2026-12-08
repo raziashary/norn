@@ -59,6 +59,8 @@ class Aggregate:
     denominator: int
     values: tuple[tuple[str, int], ...]
     modal: str | None
+    # The caller could not follow a copy link. It is not part of the result or its digest.
+    partial: bool = False
 
     def ids(self, role: str) -> list[str]:
         return [s.atom_id for s in self.supports if s.role == role]
@@ -150,8 +152,13 @@ def compute(
         if atom["origin"] not in ASSERTING_ORIGINS:
             continue
         if event_id in undated:
-            # Its place in the window is unknown: listed, never counted.
-            if atom["assertion_status"] in {"ACTIVE", "UNRESOLVED"}:
+            # Its place in the window is unknown: listed, never counted. A replaced or
+            # out-of-validity assertion is left out like a dated one.
+            if atom["assertion_status"] in {"ACTIVE", "UNRESOLVED"} and atom["applicability"] in {
+                "CURRENT",
+                "CONFLICT",
+                "UNKNOWN",
+            }:
                 current.append((atom_id, event_id, "UNKNOWN", None, text))
         elif atom["applicability"] == "CONFLICT":
             current.append((atom_id, event_id, "CONFLICT", None, text))
@@ -160,8 +167,9 @@ def compute(
         elif atom["assertion_status"] == "ACTIVE" and atom["applicability"] == "CURRENT":
             current.append((atom_id, event_id, "SUPPORT", canonical(atom["value"]), text))
     require(len(current) <= MAX_SUPPORTS, "AGGREGATE_BUDGET")
+    partial = False
     if group:
-        origins = origin_groups(engine.registry, [c[0] for c in current])
+        origins, partial = origin_groups(engine.registry, [c[0] for c in current])
     else:
         origins = {c[0]: c[0] for c in current}
 
@@ -185,4 +193,4 @@ def compute(
         elif role == "SUPPORT" and modal is not None and value != modal:
             role = "EXCEPTION"
         supports.append(Support(atom_id, event_id, origins[atom_id], role, text))
-    return Aggregate(spec, tuple(supports), sum(counts.values()), ranked, modal)
+    return Aggregate(spec, tuple(supports), sum(counts.values()), ranked, modal, partial)
