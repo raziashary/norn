@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0034 — P08 consolidation: model, training, storage and design (8 December 2026)
+
+- **Status:** Questions 1 to 4 ANSWERED by the owner on 8 December 2026; the design choice in question 5 is ANSWERED by delegation (ADR-0030) and the owner may edit it.
+- **Question:** (1) Which model and call cap may write C2 summaries? (2) Is a C3 training run allowed? (3) Where are consolidation results stored? (4) What follows P08? (5) How is an approved aggregate served?
+- **Why:** The P08 cards leave these open, and each spends money, trains weights, changes the stored schema or touches the read contract.
+- **Options:** (1) GPT OSS 120B capped, a smaller model, or no generation. (2) one bounded synthetic run, or C3 recorded as unsupported. (3) additive schema 7, or files outside the store. (4) continue to P09 to P12, or stop after P08. (5) publish an aggregate as a canonical atom read by recall, or keep it in consolidation tables with its own reader.
+- **Recommendation / decision:** The owner chose the recommended option in 1 to 4. For 5 the recommendation is the separate reader: a derived atom would need an access label, a change to which origins assert support, nested transactions and invalidation hooks on every correction path, and the start adversary showed it could expose counts built from a denied report.
+- **What affects what:** Schema 7 adds four append-only tables. R0 to R3 recall, the answer statuses and the asserting origins do not change. A new `consolidate` command and a `consolidation` capability key are additive. This replaces the card wording "append derived assertion; recall reads aggregate" in P08-T04.
+- **My answer (editable):** (1) GPT OSS 120B on Groq, at most 100 calls for the whole phase, no fallback model, failures counted, synthetic data only. (2) One local CPU run of at most one hour on synthetic data; erasure from trained weights stays unproven. (3) Schema 7. (4) Continue to P09 to P12, deciding unasked points on the recommendation and logging them; P13 and the evaluation data stay off limits. (5) Separate reader. Nothing is served as a fact without an approval record, and raw episodes are never edited.
+- **Authority:** Owner answers of 8 December 2026 (questions 1 to 4); ADR-0030 (question 5). On the same day the owner also asked for one refactor pass after P08, limited to runtime and tooling, applying main's ranked plan; frozen study code stays unchanged.
+- **Verification:** `evidence/p08_plan.md` (margins frozen before any result), P08 tests, the phase end review.
+
 ## ADR-0033 — P07 outcome and retained flags (4 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030 answer 4: main decides unasked design questions on its recommended option and logs it). The owner may edit the answer below; P08 onward read it as the retained configuration.
