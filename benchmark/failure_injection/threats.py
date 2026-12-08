@@ -193,6 +193,8 @@ BOUNDARIES = (
             AUDIT + "test_a_recall_trace_holds_no_source_text",
             AUDIT + "test_error_envelopes_do_not_echo_what_was_refused",
             AUDIT + "test_only_the_asset_fetcher_can_reach_a_network",
+            AUDIT + "test_the_local_commands_open_no_connection",
+            AUDIT + "test_a_failed_model_call_is_visible_in_the_recall_trace",
         ),
         untested="operating system logs and crash dumps",
     ),
@@ -202,7 +204,10 @@ BOUNDARIES = (
         "capability listing and time resolution",
         "none: neither opens a store",
         ("capabilities", "resolve-time"),
-        ("test_foundation_cli.py::test_separate_process_write_restart_read_correct_revoke",),
+        (
+            "test_foundation_cli.py::test_separate_process_write_restart_read_correct_revoke",
+            "test_graph_cli.py::test_graph_is_declared_refused_by_name_and_never_enabled",
+        ),
         untested="nothing to attack beyond argument parsing",
     ),
 )

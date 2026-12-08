@@ -3,6 +3,7 @@
 import ast
 import json
 import re
+import socket
 import sys
 from pathlib import Path
 
@@ -12,12 +13,15 @@ from conftest import HOST, TUESDAY, clock, request
 from benchmark.failure_injection.erasure import occurrences
 from norn import cli
 from norn.contracts.errors import NornError
+from norn.embedding import baseline
 from norn.governance.access import HostIdentity
+from norn.integration.context import context
 from norn.integration.engine import Engine
 from norn.retrieval.contracts import RecallRequest
 from norn.telemetry.audit import audit
 
 CANARY = "ZoneCanary"
+MODELS = Path(__file__).resolve().parents[1] / ".norn" / "models"
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "norn"
 NETWORK = {"urllib", "http", "socket", "requests", "httpx", "groq", "openai"}
 KEYS = {
@@ -90,7 +94,7 @@ def test_error_envelopes_do_not_echo_what_was_refused(engine, tmp_path, monkeypa
 
 
 def test_only_the_asset_fetcher_can_reach_a_network():
-    """Traces and error envelopes print ``provider_calls: 0`` as a literal. This is why it holds."""
+    """A static check of imports; the test below watches the sockets while commands run."""
     reaching = set()
     for path in SOURCE.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -109,3 +113,50 @@ def test_undefended_a_refused_attempt_leaves_no_record(engine):
         with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
             stranger.journal()
     assert (audit(engine), engine.journal()) == before
+
+
+def test_the_local_commands_open_no_connection(engine, monkeypatch):
+    """Traces and error envelopes print ``provider_calls: 0`` as a literal. This watches the paths
+    run here; model worker processes are not watched."""
+    opened = []
+
+    def refuse(*args, **_kwargs):
+        opened.append(args)
+        raise OSError("no network in this test")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    with pytest.raises(OSError):
+        socket.create_connection(("example.invalid", 80))
+    assert opened.pop()
+    receipt = engine.write(request())
+    engine.project()
+    view = engine.recall(RecallRequest("parked", clock(valid=TUESDAY)))
+    assert view.serialize()["trace"]["provider_calls"] == 0
+    context(view)
+    engine.read(receipt["event_id"], clock()).serialize()
+    audit(engine)
+    assert opened == []
+
+
+def test_a_failed_model_call_is_visible_in_the_recall_trace(tmp_path, monkeypatch):
+    query = RecallRequest("parked", clock(valid=TUESDAY), arm="R2", deadline_ms=120_000)
+    with Engine(
+        tmp_path / "dense", HOST, create=True, model_root=MODELS, enable_models=True
+    ) as engine:
+        engine.access.bootstrap()
+        engine.write(request())
+        engine.project()
+        assert engine.recall(query).serialize()["evidence"]
+        engine.close_models()
+
+        def broken(*_args, **_kwargs):
+            raise NornError("MODEL_WORKER_FAILED", "model")
+
+        monkeypatch.setattr(baseline, "ModelWorker", broken)
+        view = engine.recall(query).serialize()
+    assert (view["status"], view["reason"]) == ("VERIFICATION_UNAVAILABLE", "MODEL_WORKER_FAILED")
+    assert view["trace"]["usage"]["model_calls"] == 1
+    assert view["trace"]["usage"]["model_tokens"] > 0

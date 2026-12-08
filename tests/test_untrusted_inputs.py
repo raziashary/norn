@@ -16,7 +16,44 @@ from norn.integration.engine import Engine
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "norn"
 MODELS = Path(__file__).resolve().parents[1] / ".norn" / "models"
+# The code each case is refused with, so a refusal for another reason does not pass.
+WRITE_CODES = {
+    "atoms_not_a_list": "INVALID_FIELDS",
+    "content_not_text": "INVALID_FIELDS",
+    "deeply_nested": "INVALID_REQUEST",
+    "naive_time": "NAIVE_TIME",
+    "negative_span": "INVALID_CONTRACT",
+    "nested_qualifier": "INVALID_CONTRACT",
+    "not_a_number": "INVALID_CONTRACT",
+    "not_an_object": "INVALID_FIELDS",
+    "not_json": "INVALID_REQUEST",
+    "nul_in_label": "INVALID_LABEL",
+    "oversized_content": "INVALID_CONTRACT",
+    "oversized_file": "REQUEST_BUDGET",
+    "oversized_label": "INVALID_LABEL",
+    "qualifiers_not_an_object": "INVALID_QUALIFIERS",
+    "span_beyond_source": "INVALID_SPAN",
+    "span_not_a_number": "INVALID_CONTRACT",
+    "too_many_qualifiers": "INVALID_QUALIFIERS",
+    "unanchored_subject": "UNANCHORED_SUBJECT",
+    "unanchored_value": "UNANCHORED_VALUE",
+    "unknown_field": "INVALID_FIELDS",
+    "unknown_origin": "INVALID_REQUEST",
+    "unknown_relation": "INVALID_CONTRACT",
+    "value_without_tag": "INVALID_FIELDS",
+    "wrong_schema": "UNSUPPORTED_SCHEMA",
+}
+RECALL_CODES = {
+    "fields_not_a_list": "INVALID_FIELDS",
+    "huge_limit": "INVALID_CONTRACT",
+    "huge_scan": "INVALID_CONTRACT",
+    "huge_text": "INVALID_CONTRACT",
+    "no_clock": "INVALID_FIELDS",
+    "unknown_arm": "UNSUPPORTED_ARM",
+    "unknown_field": "INVALID_FIELDS",
+}
 UNSAFE_CALLS = {"eval", "exec", "compile", "__import__"}
+ARRAY_LOADERS = {"torch", "np", "numpy"}
 UNSAFE_MODULES = {"pickle", "marshal", "shelve", "yaml", "joblib", "dill", "importlib"}
 
 
@@ -47,7 +84,7 @@ def save(tmp_path, name, raw):
 def test_a_hostile_write_is_refused_and_leaves_the_store_unchanged(norn, tmp_path, name):
     before = state(norn)
     code, answer = norn("write", "--input", save(tmp_path, name, hostile_writes()[name]))
-    assert code == 2, answer
+    assert (code, answer["error"]) == (2, WRITE_CODES[name])
     assert set(answer) >= {"error", "stage", "partial_result_valid"}
     assert state(norn) == before
 
@@ -121,7 +158,7 @@ def test_a_hostile_recall_is_refused(norn, tmp_path, name):
     )
     assert norn("recall", "--input", save(tmp_path, "good", good))[0] == 0
     code, answer = norn("recall", "--input", save(tmp_path, name, hostile_recalls()[name]))
-    assert code == 2, answer
+    assert (code, answer["error"]) == (2, RECALL_CODES[name])
     assert set(answer) >= {"error", "stage", "partial_result_valid"}
 
 
@@ -134,24 +171,29 @@ def unsafe(tree):
                 found.append(name)
             if isinstance(node.func, ast.Attribute) and node.func.attr == "load":
                 owner = getattr(node.func.value, "id", "")
-                if owner == "torch":
-                    found.append("torch.load")
+                if owner in ARRAY_LOADERS:
+                    found.append(f"{owner}.load")
         if isinstance(node, ast.keyword) and node.arg == "allow_pickle":
             if not (isinstance(node.value, ast.Constant) and node.value.value is False):
                 found.append("allow_pickle")
         if isinstance(node, ast.Import):
             found += [a.name for a in node.names if a.name.split(".")[0] in UNSAFE_MODULES]
-        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in UNSAFE_MODULES:
-            found.append(node.module)
+        if isinstance(node, ast.ImportFrom):
+            root = (node.module or "").split(".")[0]
+            if root in UNSAFE_MODULES:
+                found.append(node.module)
+            elif root in ARRAY_LOADERS and any(alias.name == "load" for alias in node.names):
+                found.append(f"{root}.load")
     return found
 
 
 def test_the_runtime_calls_no_code_loader():
     sample = ast.parse(
         "import pickle\neval('1')\ntorch.load(x)\n"
-        "from yaml import load\nnp.load(p, allow_pickle=True)"
+        "from yaml import load\nnp.load(p, allow_pickle=True)\nfrom numpy import load"
     )
-    assert sorted(unsafe(sample)) == ["allow_pickle", "eval", "pickle", "torch.load", "yaml"]
+    found = ["allow_pickle", "eval", "np.load", "numpy.load", "pickle", "torch.load", "yaml"]
+    assert sorted(unsafe(sample)) == found
     offenders = {
         str(path.relative_to(SOURCE)): found
         for path in SOURCE.rglob("*.py")
@@ -215,3 +257,8 @@ def test_a_checkpoint_swapped_after_loading_is_refused_and_never_published(tmp_p
         with pytest.raises(NornError, match="CHECKPOINT_SOURCE_CHANGED"):
             engine.project_binding("B3", good)
         assert b"swapped-canary" not in published(engine).values()
+
+
+def test_every_hostile_case_has_its_expected_code():
+    assert set(WRITE_CODES) == set(hostile_writes())
+    assert set(RECALL_CODES) == set(hostile_recalls())
