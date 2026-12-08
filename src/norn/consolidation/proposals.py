@@ -126,9 +126,12 @@ def check(raw: str, aggregate: Aggregate, aliases: dict[str, str]) -> tuple[str 
     try:
         data = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
         statement, cites = data["statement"], data["cites"]
-        assert isinstance(statement, str) and 0 < len(statement) <= MAX_STATEMENT
-        assert isinstance(cites, list) and all(isinstance(c, str) for c in cites)
-    except ValueError, KeyError, TypeError, AssertionError:
+    except ValueError, KeyError, TypeError:
+        return None, ["INVALID_JSON"]
+    # Explicit tests, not asserts: the reply is untrusted and ``python -O`` strips asserts.
+    if not (isinstance(statement, str) and 0 < len(statement) <= MAX_STATEMENT):
+        return None, ["INVALID_JSON"]
+    if not (isinstance(cites, list) and all(isinstance(c, str) for c in cites)):
         return None, ["INVALID_JSON"]
     reasons = []
     if not cites or any(c not in aliases for c in cites):
