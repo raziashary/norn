@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0039 — P11 scope, restore rule and blocked cards (9 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030 answer 4; ADR-0034 answer 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 14 findings folded into `evidence/p11_plan.md`).
+- **Question:** What of P11 runs without a new backend, schema or deletion, and how may a restore treat security changes made after the backup?
+- **Why:** A restored backup serves again whatever was denied or revoked later. Replaying the whole history could also grant access the backup never had.
+- **Options:** (a) apply only restrictions from an exported ledger and list the rest (chosen); (b) replay grants as well; (c) require the operator to repeat every change by hand.
+- **Recommendation / decision:** (a). T01, T08, T10, T12 and T14 run; T02 to T07, T09, T11 and T13 are BLOCKED for the reasons in the plan. The MDP dependency lines of T08, T10, T12 and T14 point at the previous runnable card. `capabilities` gains a `backends` key and two commands are added.
+- **What affects what:** P11 claims; recovery behaviour; no schema change. Preserving original actors and times, authenticating a ledger, serving an older generation during rebuild, physical purge, WAL and delivery tables all stay with the owner.
+- **My answer (editable):** Option (a).
+- **Authority:** ADR-0030, ADR-0034, ADR-0038.
+- **Verification:** `evidence/p11_plan.md` committed before code, P11 tests, the phase end review.
+
 ## ADR-0038 — P10 outcome: no code is adopted (9 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030 answer 4). The owner may edit the answer below.
