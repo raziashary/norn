@@ -2946,7 +2946,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Old codebook/checkpoint/dimension cannot remain silently compatible; deletion never waits on compression rebuild.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_compressed_updates.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P10-001, E-P10-002: refusal after write, denial, correction, codebook, encoder or dimension change and of a record list taken before a change; mixed sparse shapes and shadow rebuild not applicable (nothing persisted); `projection/local.py` unchanged (ADR-0037).
+- **Evidence:** E-P10-001, E-P10-002: refusal after a write, denial, correction, codebook or encoder change, of a query or vectors of another dimension, and of a record list taken before a change; mixed sparse shapes and shadow rebuild not applicable (nothing persisted); `projection/local.py` unchanged (ADR-0037).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p10-t07"></a>

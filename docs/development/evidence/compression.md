@@ -9,7 +9,7 @@ was encoded (ADR-0037). Raw results: `p10_compression.json`, `p10_ann.json`. Evi
 statements that share no person, place, item or sentence frame with the indexed ones. Pinned
 `multilingual-e5-small`, 384 dimensions, one machine with 4 logical CPUs, faiss 1.15.1, one search thread.
 
-Controls: float32 against itself 1.000, float32 scores given to shuffled keys 0.001 (a check of the metric, not of any
+Controls: float32 against itself 1.000 (true by construction), float32 scores given to shuffled keys 0.001 (a check of the metric, not of any
 codec), empty result 0.000, a random pool of 100 rescored 0.005. The receipt keeps digests of the keys, vectors and
 queries, not the neighbour lists; the refusal of a changed control is exercised by tests and not by the run. The encoder found the cue's own statement in the first ten for 0.946 of queries with float32.
 
@@ -72,20 +72,21 @@ broken graph; int8 and pq48 stop at about their scan values, so what remains is 
 ## Result
 
 Storage-eligible and undominated: **fp16** (half the bytes, recall 0.999). It is also 6.7 times slower per query than
-float32 in this faiss build on this machine. int8 misses the 0.98 bar. None is adopted: recall ranks the float32
+float32 in this faiss build on this machine. int8, with ranges fitted on other sentence frames, misses the 0.98 bar. None is adopted: recall ranks the float32
 projection, and replacing it is a projection contract change for the owner (ADR-0038).
 
 A larger storage fact lies outside this study's arms. The serving projection writes each vector as JSON; serializing 200
 indexed vectors that way, with placeholder key and digest, gives an estimate of 8,148 bytes per record against 1,536
-bytes of float32. A binary float32 artifact would save more bytes than any code here saves against float32, at no
-recall cost. That is also a contract change and was not made.
+bytes of float32. Writing binary float32 instead of JSON would save about 6,600 bytes per record at no recall cost; the
+smallest code here saves about 1,500 bytes against float32. That is also a contract change and was not made.
 
 ## Updates, denial and rebuild
 
 Adding 100 vectors took 0.6 to 17 ms and building 20,000 codes under 4 s; training took up to 78 s (pq96). Compressed
 codes are derived from the verified dense projection. A write or denial refuses them until the projection is published
 and the codes derived again; another codebook or encoder refuses them; and a record list taken before a write or denial
-is refused as well (the end review found that last case open and it was fixed). The tests use stores of two or three
+is refused as well (the end review found that last case open and it was fixed). The same check refuses a list read at an
+earlier clock snapshot: this offline path serves current state only. The tests use stores of two or three
 records with stand-in vectors (`tests/test_compressed_updates.py`): int8 for the denial and record-list cases, int8 and
 binary_sign for the codebook, encoder and write cases, int8 for a correction and for a query of another dimension.
 Mixed dense and sparse shapes and a shadow rebuild do not apply: this path holds no sparse codes and persists nothing.
@@ -102,6 +103,7 @@ Mixed dense and sparse shapes and a shadow rebuild do not apply: this path holds
 - The effect of codes on sparse or learned representations was not measured.
 - Departures from the plan: no 400-text probe set the wall cap or could shrink the sizes (a fixed 7,200 s cap was used),
   pool statistics were computed after the codec measurements, and rebuild time was not measured apart from build time.
-- To encode again, delete the vector cache `.norn/p10/vectors.npz`; with it present the runners reuse the vectors.
+- To encode again, delete the vector cache `.norn/p10/vectors.npz`; with it present the runners reuse the vectors and
+  do not check the model files again.
 - A first run was discarded: every 40th statement was taken as a query, which selected one sentence frame only. The
   fix and rerun happened after seeing those numbers; arms, rule and thresholds were not changed.

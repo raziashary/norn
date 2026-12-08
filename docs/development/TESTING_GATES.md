@@ -258,7 +258,7 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 - **Positive / completion contract:** Float32 exact control versus fp16/int8/binary/PQ/residual real reload/update/footprint/cost and ANN-cross controls.
 - **Negative / falsification control:** Different backbone codebook leakage hidden rescoring storage/cost and ternary-weight analogy cannot justify gains.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** E-P10-001/E-P10-002: float32 control against fp16, int8, binary, product and residual codes with reload, update, bytes, time and an HNSW cross on templated synthetic text, one encoder, one machine. The gate covers the measurement, not adoption: no code is served (ADR-0038).
+- **Evidence:** E-P10-001/E-P10-002: float32 control against fp16, int8, binary, product and residual codes with reload, update, bytes, time and an HNSW cross on templated synthetic text, one encoder, one machine. The gate covers the measurement, not adoption: no code is served (ADR-0038). Departures (E-P10-002): no sizing probe, no rebuild time, neighbour lists not persisted, product fit/index overlap checked by exact bytes only.
 
 ## G-OPS — Operational coherence recovery and fault envelope
 

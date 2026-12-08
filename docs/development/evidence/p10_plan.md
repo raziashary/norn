@@ -108,4 +108,4 @@ Added after the numbers were seen. The arms and the decision rule did not change
   codes derived again, because the projection owner refuses a moved state. A record list taken before
   the change is refused too.
 - **Not done as written.** No 400-text probe (a fixed 7,200 s cap), pool statistics computed after the
-  codec measurements, no separate rebuild time. An efSearch 2048 diagnostic was added to the sweep.
+  codec measurements, no separate rebuild time. An efSearch 2048 diagnostic was run beside the sweep and is not part of it.
