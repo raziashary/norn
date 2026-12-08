@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0036 — P09 order, scope and design (9 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030 answer 4; ADR-0034 question 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 23 findings, all accepted in `evidence/p09_plan.md`).
+- **Question:** How does P09 run when external datasets and comparators cannot be fetched, and what is built for the agent-facing side?
+- **Why:** The MDP chains T07 to T13 and the P10 entry behind cards that need network access, which ADR-0030 does not allow.
+- **Options:** (a) stop at T04; (b) treat a recorded unsupported disposition as satisfying a later card's ordering edge but no claim (chosen); (c) fetch datasets and packages anyway (not authorized).
+- **Recommendation / decision:** (b). T05, T06 and T10 to T12 stay unchecked and BLOCKED, so the P09 parent stays open. No second facade class: the Engine already offers the operations, so P09 adds a context view, a continuity packet that holds no source text, and one additive command `continuity`. The retrieval track measures R2, which serves the retained arm. The generator track has its own small client, 60 calls at most, because P08's frozen client carries P08's cap.
+- **What affects what:** P09 to P13 claims; P10 may start once P09-T13 is recorded; no external transfer, comparator or superiority claim. No schema change and no change to recall.
+- **My answer (editable):** Option (b).
+- **Authority:** ADR-0030, ADR-0034, ADR-0035.
+- **Verification:** `evidence/p09_plan.md`, P09 tests, the phase end review.
+
 ## ADR-0035 — P08 outcome and retained flags (9 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030; the owner's answer of 8 December 2026 to decide unasked points on the recommendation and log them). The owner may edit the answer below.

@@ -22,6 +22,8 @@ from norn.governance.access import HostIdentity
 from norn.governance.deletion import purge_status
 from norn.governance.temporal import yesterday
 from norn.graph import retention as graph_retention
+from norn.integration import continuity
+from norn.integration.context import context
 from norn.integration.engine import Engine
 from norn.retrieval.contracts import RecallRequest
 
@@ -190,6 +192,10 @@ def parser() -> argparse.ArgumentParser:
     retraction.add_argument("--valid-from", required=True)
     retraction.add_argument("--valid-to")
     retraction.add_argument("--reason", required=True)
+    carrying = commands.add_parser(
+        "continuity", help="Pack a recall for the next turn, or re-read a packet"
+    )
+    carrying.add_argument("--input", type=Path, required=True)
     consolidation = commands.add_parser(
         "consolidate", help="Source-linked counts that are served only after review"
     )
@@ -213,6 +219,40 @@ def parse_clock(value: object) -> QueryClock:
         parse_instant(data["knowledge_at"]),
         data.get("snapshot"),
     )
+
+
+def parse_recall(raw: object) -> RecallRequest:
+    data = fields(
+        raw, {"text", "clock"}, set(RecallRequest.__dataclass_fields__) - {"text", "clock"}
+    )
+    data = dict(data)
+    query_clock = parse_clock(data.pop("clock"))
+    for field in ("predicates", "requested_fields"):
+        if field in data:
+            require(type(data[field]) is list, "INVALID_FIELDS")
+            data[field] = tuple(data[field])
+    for field in ("event_start", "event_end"):
+        if data.get(field) is not None:
+            data[field] = parse_instant(data[field])
+    if "arm" in data:
+        data["arm"] = graph_retention.resolve_arm(data["arm"])
+    return RecallRequest(clock=query_clock, **data)
+
+
+def carry(engine: Engine, request: object) -> object:
+    """Next-turn continuity: pack this turn's recall, or re-read a packet."""
+    require(type(request) is dict and "action" in request, "INVALID_CONTRACT")
+    assert isinstance(request, dict)
+    if request["action"] == "pack":
+        data = fields(request, {"action", "recall", "goal"}, {"attempts"})
+        attempts = data.get("attempts", [])
+        require(type(attempts) is list, "INVALID_FIELDS")
+        current = context(engine.recall(parse_recall(data["recall"])))
+        packet = continuity.pack(engine, current, goal=data["goal"], attempts=tuple(attempts))
+        return {"context": current, "packet": packet}
+    require(request["action"] == "resume", "FEATURE_NOT_SUPPORTED")
+    data = fields(request, {"action", "packet", "clock"})
+    return continuity.resume(engine, data["packet"], parse_clock(data["clock"]))
 
 
 def consolidate(engine: Engine, request: object) -> object:
@@ -293,6 +333,11 @@ def execute(args: argparse.Namespace) -> object:
                 return engine.write(request, correction=correction)
             case "project":
                 return engine.project()
+            case "continuity":
+                with args.input.open("rb") as stream:
+                    raw = stream.read(131_073)
+                require(len(raw) <= 131_072, "REQUEST_BUDGET")
+                return carry(engine, json.loads(raw))
             case "consolidate":
                 with args.input.open("rb") as stream:
                     raw = stream.read(131_073)
@@ -308,22 +353,7 @@ def execute(args: argparse.Namespace) -> object:
                 with args.input.open("rb") as stream:
                     raw = stream.read(131_073)
                 require(len(raw) <= 131_072, "REQUEST_BUDGET")
-                data = fields(
-                    json.loads(raw),
-                    {"text", "clock"},
-                    set(RecallRequest.__dataclass_fields__) - {"text", "clock"},
-                )
-                query_clock = parse_clock(data.pop("clock"))
-                for field in ("predicates", "requested_fields"):
-                    if field in data:
-                        require(type(data[field]) is list, "INVALID_FIELDS")
-                        data[field] = tuple(data[field])
-                for field in ("event_start", "event_end"):
-                    if data.get(field) is not None:
-                        data[field] = parse_instant(data[field])
-                if "arm" in data:
-                    data["arm"] = graph_retention.resolve_arm(data["arm"])
-                recall_request = RecallRequest(clock=query_clock, **data)
+                recall_request = parse_recall(json.loads(raw))
                 if args.command == "binding-recall":
                     return engine.recall_binding(
                         recall_request, args.variant, args.checkpoint
