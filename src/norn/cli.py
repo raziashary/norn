@@ -15,7 +15,7 @@ from norn.consolidation import invalidation, proposals, review
 from norn.consolidation.aggregates import AggregateSpec
 from norn.contracts.errors import NornError, require
 from norn.contracts.evidence import Epistemic, EpistemicState, TaggedValue
-from norn.contracts.identity import Namespace, ObjectRef
+from norn.contracts.identity import Namespace, ObjectRef, canonical
 from norn.contracts.time import QueryClock, TimeKind, TimeValue, parse_instant
 from norn.extraction.atoms import FixtureAtom
 from norn.governance.access import HostIdentity
@@ -25,6 +25,8 @@ from norn.graph import retention as graph_retention
 from norn.integration import continuity
 from norn.integration.context import context
 from norn.integration.engine import Engine
+from norn.projection.contracts import BACKENDS
+from norn.projection.restore import ledger, restore
 from norn.retrieval.contracts import RecallRequest
 
 
@@ -192,6 +194,15 @@ def parser() -> argparse.ArgumentParser:
     retraction.add_argument("--valid-from", required=True)
     retraction.add_argument("--valid-to")
     retraction.add_argument("--reason", required=True)
+    exporting = commands.add_parser(
+        "security-ledger", help="Export grants, labels and denials for a later restore"
+    )
+    exporting.add_argument("--output", type=Path, required=True)
+    restoring = commands.add_parser(
+        "restore", help="Restore a backup into a new store and reapply later restrictions"
+    )
+    restoring.add_argument("--backup", type=Path, required=True)
+    restoring.add_argument("--ledger", type=Path, required=True)
     carrying = commands.add_parser(
         "continuity", help="Pack a recall for the next turn, or re-read a packet"
     )
@@ -311,9 +322,22 @@ def execute(args: argparse.Namespace) -> object:
             "physical_purge": "PENDING_ONLY",
             "consolidation": "C1_REVIEWED_ONLY",
             "runtime_schema": SCHEMA_VERSION,
+            "backends": BACKENDS,
         }
     require(args.store is not None, "STORE_REQUIRED")
     host = HostIdentity(Namespace(args.tenant, args.workspace, args.partition), args.principal)
+    if args.command == "restore":
+        with args.ledger.open("rb") as stream:
+            raw = stream.read(16_777_217)
+        require(len(raw) <= 16_777_216, "REQUEST_BUDGET")
+        return restore(
+            args.backup,
+            args.store,
+            json.loads(raw),
+            host,
+            model_root=args.model_root,
+            enable_models=args.enable_models,
+        )
     with Engine(
         args.store,
         host,
@@ -333,6 +357,11 @@ def execute(args: argparse.Namespace) -> object:
                 return engine.write(request, correction=correction)
             case "project":
                 return engine.project()
+            case "security-ledger":
+                require(not args.output.exists(), "DESTINATION_EXISTS")
+                held = ledger(engine)
+                args.output.write_text(canonical(held), encoding="utf-8")
+                return {"written": str(args.output), "digest": held["digest"]}
             case "continuity":
                 with args.input.open("rb") as stream:
                     raw = stream.read(131_073)

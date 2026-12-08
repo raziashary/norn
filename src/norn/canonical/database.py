@@ -204,7 +204,11 @@ class Database:
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
-        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            self.connection.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError:
+            # Another writer held the lock for the whole timeout.
+            raise NornError("CANONICAL_TRANSACTION_FAILED", "storage") from None
         try:
             yield self.connection
             self.connection.execute("COMMIT")
