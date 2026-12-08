@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0040 — P12 adversarial program design (9 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030; ADR-0034 answer 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 18 findings folded into `evidence/p12_plan.md`).
+- **Question:** What counts as covered, and what happens when an attack succeeds?
+- **Why:** A test that passes because an attack works would turn the suite green while a gate's negative control failed, and some fixes would change shipped contracts.
+- **Options:** (a) test through public entry points, name undefended outcomes `test_undefended_...`, count them as failed controls, fix only small local defects (chosen); (b) fix every finding, including write-contract and error-contract changes (not authorized); (c) list threats without running them (rejected).
+- **Recommendation / decision:** (a). Operator flags and paths are trusted. One additive command, `norn audit`, for safe operator counts.
+- **What affects what:** G-SECURITY, G-ACL, G-DELETION, G-OPS, G-BUDGET states and every P13 claim about them; no schema or existing contract change.
+- **My answer (editable):** Option (a).
+- **Authority:** ADR-0030, ADR-0034, ADR-0039.
+- **Verification:** `evidence/p12_plan.md` committed before code, P12 tests, the phase end review.
+
 ## ADR-0039 — P11 scope, restore rule and blocked cards (9 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030 answer 4; ADR-0034 answer 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 14 findings folded into `evidence/p11_plan.md`).
