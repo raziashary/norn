@@ -76,3 +76,14 @@ def test_projection_and_recall_do_not_walk_the_namespace_per_record(engine):
         and not sql.startswith(ENTITY_VISIBILITY)
     ]
     assert found == []
+
+
+def test_writing_an_event_does_not_walk_the_namespace(engine):
+    seed(engine)
+    statements = []
+    engine.db.connection.set_trace_callback(statements.append)
+    engine.write(report("four"))
+    engine.db.connection.set_trace_callback(None)
+    assert any("FROM relationships r" in sql for sql in statements)
+    found = namespace_only_searches(engine.db.connection, statements)
+    assert [item for item in found if not item[1].startswith(ENTITY_VISIBILITY)] == []

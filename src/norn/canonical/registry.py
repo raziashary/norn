@@ -75,7 +75,8 @@ class Registry:
             "relation_ids": [
                 r[0]
                 for r in self.db.connection.execute(
-                    "SELECT r.id FROM relationships r JOIN atoms a ON r.ns=a.ns AND r.from_id=a.id "
+                    "SELECT r.id FROM atoms a CROSS JOIN relationships r "
+                    "ON r.ns=a.ns AND r.from_id=a.id "
                     "WHERE a.ns=? AND a.event_id=? ORDER BY +r.id",
                     (self.ns, event_id),
                 ).fetchall()
