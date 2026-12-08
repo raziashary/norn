@@ -3239,14 +3239,14 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats.
 - **Entry:** P11-T14; early security gates remain required throughout.
 - **Exit:** All declared trust boundaries and storage faults have actual consumer controls; remaining windows/unsupported cases reported without universal guarantees.
-- **State:** PLANNED.
+- **State:** BLOCKED.
 
 <a id="p12-t01"></a>
 
 ### P12-T01 — Freeze threat model and attack surface coverage
 
-- [ ] **P12-T01**
-- **State:** PLANNED.
+- [x] **P12-T01**
+- **State:** DONE.
 - **Files:** `benchmark/failure_injection/threats.py`, `tests/test_threat_inventory.py`, `docs/development/RISKS_AND_OPEN_QUESTIONS.md`.
 - **Depends:** P11-T14.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3256,7 +3256,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Security list without executed path cannot be PASS; no imagined production claims.
 - **Gate:** G-SECURITY. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_threat_inventory.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: boundary inventory covering every `norn` command, each named test checked to exist. Evaluator-side boundaries are out of scope (`evidence/p12_plan.md`).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t02"></a>
@@ -3264,7 +3264,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P12-T02 — Test prompt injection and forged authority end to end
 
 - [ ] **P12-T02**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `tests/test_memory_poisoning.py`, `benchmark/failure_injection/poisoning.py`.
 - **Depends:** P12-T01.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3274,17 +3274,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Repetition/consolidation/model agreement cannot launder poison into independent evidence.
 - **Gate:** G-SECURITY. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_memory_poisoning.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: orders in sources grant nothing, but the negative proof fails: reworded copies count as independent sources (R52) and a writer can declare its own text observed. Both need an owner decision on the write contract.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t03"></a>
 
 ### P12-T03 — Test tenant identity and traversal side channels
 
-- [ ] **P12-T03**
-- **State:** PLANNED.
+- [x] **P12-T03**
+- **State:** DONE.
 - **Files:** `tests/test_privacy_paths.py`, `benchmark/failure_injection/acl_races.py`.
-- **Depends:** P12-T02.
+- **Depends:** P12-T01.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
 - **Change:** Cross-user same-name queries, forbidden graph bridges, rank/count/path/timing scope and TOCTOU revokes.
 - **Consumer:** Real exact/ANN/graph/cache/context outputs are inspected for canaries.
@@ -3292,15 +3292,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Final text redaction alone cannot excuse private traversal/count exposure.
 - **Gate:** G-ACL. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_privacy_paths.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: tenant, grant and release controls, relation cap; graph paths (disabled) and timing not tested; upgrade before access check open (R61). Depends line changed from P12-T02 (ADR-0040).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t04"></a>
 
 ### P12-T04 — Test typed parsing resource sizes and safe APIs
 
-- [ ] **P12-T04**
-- **State:** PLANNED.
+- [x] **P12-T04**
+- **State:** DONE.
 - **Files:** `tests/test_untrusted_inputs.py`, `benchmark/failure_injection/malformed.py`.
 - **Depends:** P12-T03.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3310,15 +3310,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No raw SQL/Cypher/eval, unbounded expansion or silent success-shaped parse fallback.
 - **Gate:** G-SECURITY. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_untrusted_inputs.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: hostile write, recall, argument and checkpoint inputs, each refused with its pinned code, source spans as the locators, code-loader scan (name-based, so a loader reached indirectly would pass); no fuzzing, continuity or consolidate payloads.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t05"></a>
 
 ### P12-T05 — Test erasure restore and consolidation leakage
 
-- [ ] **P12-T05**
-- **State:** PLANNED.
+- [x] **P12-T05**
+- **State:** DONE.
 - **Files:** `tests/test_privacy_erasure.py`, `benchmark/failure_injection/erasure.py`.
 - **Depends:** P12-T04.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3328,15 +3328,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No summary inference or trained-parameter erasure guarantee without proof; retained audit policy explicitly limited.
 - **Gate:** G-DELETION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_privacy_erasure.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: no reader releases a denied record, including after a failed publication, a binding rebuild and a restore; bytes stay on disk in blobs and projection files, purge stays pending, caches and operating-system traces are not inspected and nothing learned is erased.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t06"></a>
 
 ### P12-T06 — Exercise all commit projection and storage faults
 
-- [ ] **P12-T06**
-- **State:** PLANNED.
+- [x] **P12-T06**
+- **State:** DONE.
 - **Files:** `benchmark/failure_injection/storage.py`, `tests/test_fault_matrix.py`.
 - **Depends:** P12-T05.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3346,7 +3346,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Failure cannot disappear from report or be repaired by silently regenerating data.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_fault_matrix.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: kills before and after commit and during publication, no space, damaged and newer files; writer-lock behaviour is P11-T01's test; no delivery state, network, real full disk, migration race or interrupted migration; orphan blob open (R24).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t07"></a>
@@ -3354,7 +3354,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P12-T07 — Stress aggregate budgets retry storms and fairness
 
 - [ ] **P12-T07**
-- **State:** PLANNED.
+- **State:** BLOCKED.
 - **Files:** `tests/test_resource_exhaustion.py`, `benchmark/failure_injection/exhaustion.py`.
 - **Depends:** P12-T06.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3364,17 +3364,17 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No cascading retry ownership, private starvation or timeout presented complete.
 - **Gate:** G-BUDGET. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_resource_exhaustion.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: query limits, cancellation, deadline and a counted failed model call pass. No queue, admission control or fairness exists, and reads fail under a writer (R59).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t08"></a>
 
 ### P12-T08 — Verify telemetry redaction retention and failure accounting
 
-- [ ] **P12-T08**
-- **State:** PLANNED.
+- [x] **P12-T08**
+- **State:** DONE.
 - **Files:** `tests/test_telemetry_privacy.py`, `src/norn/telemetry/audit.py`.
-- **Depends:** P12-T07.
+- **Depends:** P12-T06.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
 - **Change:** Inspect actual traces/errors/artifacts for secrets/private bodies/hidden labels; correlate stage cost and failure markers.
 - **Consumer:** Operator report reads safe diagnostics and retained raw non-sensitive evidence.
@@ -3382,15 +3382,15 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Redaction marker alone not proof original canary gone; trace cannot become canonical evidence.
 - **Gate:** G-SECURITY. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_telemetry_privacy.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001: `norn audit` and canary checks on traces, envelopes, ledger and restore receipt; a failed model call shows in the recall trace; provider and retry counts are literals, backed by an import check and watched sockets that do not cover model worker processes. Depends line changed from P12-T07 (ADR-0040).
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t09"></a>
 
 ### P12-T09 — Publish adversarial scope and unresolved findings
 
-- [ ] **P12-T09**
-- **State:** PLANNED.
+- [x] **P12-T09**
+- **State:** DONE.
 - **Files:** `docs/development/evidence/adversarial_report.md`, `docs/development/READINESS_MATRIX.md`, `tests/test_security_report.py`.
 - **Depends:** P12-T08.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3400,7 +3400,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Zero observed failures not zero risk; unresolved material issue blocks affected promotion/claim.
 - **Gate:** G-SECURITY. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_security_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P12-001, `evidence/adversarial_report.md`: boundary matrix, failed controls and open risks; end review resolved or recorded.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p13"></a>

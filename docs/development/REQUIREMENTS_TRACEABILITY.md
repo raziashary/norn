@@ -24,13 +24,13 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | SEC16 | Complementary learning systems and consolidation | [design](MASTER_DEV_PLAN.md#optional-mechanisms) | P08-T01,P08-T02,P08-T04,P08-T06,P08-T07 | G-CONSOLIDATION,G-DELETION | DONE_DEV (E-P08-001, ADR-0035) |
 | SEC17 | Read pipeline evidence verification and abstention | [design](MASTER_DEV_PLAN.md#read-flow) | P03-T07,P03-T08,P09-T08 | G-SOURCE,G-ABSTENTION | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; P09 local synthetic E-P09-001 |
 | SEC18 | Storage design polyglot stores replication sharding coherence | [design](MASTER_DEV_PLAN.md#operations) | P03-T09,P11-T05,P11-T06,P11-T11 | G-SNAPSHOT,G-OPS | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; later ownership NOT_RUN |
-| SEC19 | Failure containment security privacy and operations | [design](MASTER_DEV_PLAN.md#security) | P11-T10,P12-T02,P12-T03,P12-T06,P12-T08 | G-SECURITY,G-OPS | PLANNED / NOT_RUN |
+| SEC19 | Failure containment security privacy and operations | [design](MASTER_DEV_PLAN.md#security) | P11-T10,P12-T02,P12-T03,P12-T06,P12-T08 | G-SECURITY,G-OPS | PARTIAL (E-P12-001: local attacks and faults; failed controls named) |
 | SEC20 | Data contracts and reference pseudocode | [design](MASTER_DEV_PLAN.md#contracts) | P01-T02,P01-T07,P06-T05,P03-T10 | G-CONTRACT,G-DIFFUSION,G-BUDGET | P01 PASS E-P01-003; P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; later ownership NOT_RUN |
 | SEC21 | Research hypotheses baselines and ablation matrix | [design](MASTER_DEV_PLAN.md#evaluation) | P02-T07,P04-T08,P06-T10,P13-T01 | G-RESEARCH,G-CONFIRMATORY | P02 mechanics PASS E-P02-003; P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE; later ownership NOT_RUN |
 | SEC22 | Datasets and benchmark alignment | [design](MASTER_DEV_PLAN.md#evaluation) | P02-T01,P02-T04,P02-T06,P09-T05,P09-T06 | G-CUSTODY,G-TRANSFER | P02 mechanics PASS E-P02-003; P09 external datasets BLOCKED (no network authority) |
 | SEC23 | Metrics statistics costs and decision criteria | [design](MASTER_DEV_PLAN.md#evaluation) | P02-T09,P02-T10,P13-T02,P13-T05,P13-T06 | G-RESEARCH,G-CONFIRMATORY | P02 mechanics PASS E-P02-003; later ownership NOT_RUN |
 | SEC24 | Experiment execution sequence | [design](MASTER_DEV_PLAN.md#phase-plan) | P00-T03,P13-T09 | G-DOC,G-REPRODUCIBLE | PLANNED / NOT_RUN |
-| SEC25 | Open questions and threats to validity | [design](MASTER_DEV_PLAN.md#evaluation) | P00-T02,P12-T01,P13-T07 | G-DOC,G-SECURITY,G-CONFIRMATORY | PLANNED / NOT_RUN |
+| SEC25 | Open questions and threats to validity | [design](MASTER_DEV_PLAN.md#evaluation) | P00-T02,P12-T01,P13-T07 | G-DOC,G-SECURITY,G-CONFIRMATORY | PARTIAL (E-P12-001: threat inventory; P13 NOT_RUN) |
 | SEC26 | Sources and annotated reference register | [design](MASTER_DEV_PLAN.md#reference-reuse) | P00-T01,P02-T07,P09-T05,P13-T07 | G-REUSE,G-CONFIRMATORY | P02 mechanics PASS E-P02-003; P09 external datasets BLOCKED (no network authority) |
 | SEC27 | Design decision log all requested revisions | [design](MASTER_DEV_PLAN.md#execution-contract) | P00-T02,P00-T03,P13-T01 | G-DOC,G-CONFIRMATORY | PLANNED / NOT_RUN |
 | I1 | Immutable evidence | [design](MASTER_DEV_PLAN.md#scope) | P01-T08,P01-T10 | G-INGEST | P01 PASS E-P01-003; later ownership NOT_RUN |
@@ -38,9 +38,9 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | I3 | Stable identity | [design](MASTER_DEV_PLAN.md#scope) | P01-T05,P06-T01 | G-IDENTITY | P01 PASS E-P01-003; later ownership NOT_RUN |
 | I4 | Read derive separation | [design](MASTER_DEV_PLAN.md#scope) | P01-T12,P09-T02 | G-INTEGRATION | P01 PASS E-P01-003; P09 local synthetic E-P09-001 |
 | I5 | Rebuildability | [design](MASTER_DEV_PLAN.md#scope) | P03-T09,P11-T07,P11-T10 | G-SNAPSHOT | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; later ownership NOT_RUN |
-| I6 | ACL before ranking and traversal | [design](MASTER_DEV_PLAN.md#scope) | P01-T06,P06-T03,P12-T03 | G-ACL | P01 PASS E-P01-003; later ownership NOT_RUN |
+| I6 | ACL before ranking and traversal | [design](MASTER_DEV_PLAN.md#scope) | P01-T06,P06-T03,P12-T03 | G-ACL | P01 PASS E-P01-003; P12 PARTIAL E-P12-001 |
 | I7 | Explicit snapshot correctness | [design](MASTER_DEV_PLAN.md#scope) | P03-T09,P11-T06 | G-SNAPSHOT | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; later ownership NOT_RUN |
-| I8 | Bounded work and compute | [design](MASTER_DEV_PLAN.md#scope) | P03-T10,P06-T09,P12-T07 | G-BUDGET | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; later ownership NOT_RUN |
+| I8 | Bounded work and compute | [design](MASTER_DEV_PLAN.md#scope) | P03-T10,P06-T09,P12-T07 | G-BUDGET | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; P12-T07 BLOCKED E-P12-001 |
 | I9 | Two-sided abstention | [design](MASTER_DEV_PLAN.md#scope) | P02-T09,P03-T08,P09-T08 | G-ABSTENTION | P02 mechanics PASS E-P02-003; P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; P09 local synthetic E-P09-001 |
 | I10 | Empirical minimalism | [design](MASTER_DEV_PLAN.md#scope) | P04-T09,P06-T12,P13-T07 | G-RESEARCH | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE; later ownership NOT_RUN |
 | H1 | Multi-view partial-cue recall | [design](MASTER_DEV_PLAN.md#evaluation) | P04-T08 | G-BINDING | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE |
@@ -62,9 +62,9 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | E7 | Temporal late arrivals | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P01-T03,P09-T03 | G-TEMPORAL | P01 PASS E-P01-003; P09 local synthetic E-P09-001 |
 | E8 | Salience dramatic distractors | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P07-T07 | G-SALIENCE | DONE_NULL (ADR-0033, E-P07-003) |
 | E9 | Unanswerable twins | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P02-T03,P03-T08 | G-ABSTENTION | P02 mechanics PASS E-P02-003; P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE |
-| E10 | ACL neighbor privacy | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P06-T09,P06-T16,P12-T03 | G-ACL | PLANNED / NOT_RUN |
-| E11 | Memory poisoning | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P12-T02 | G-SECURITY | PLANNED / NOT_RUN |
-| E12 | Storage failure | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P11-T06,P12-T06 | G-OPS | PLANNED / NOT_RUN |
+| E10 | ACL neighbor privacy | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P06-T09,P06-T16,P12-T03 | G-ACL | PARTIAL (E-P06-018, E-P12-001: private flood and tenant controls; graph disabled) |
+| E11 | Memory poisoning | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P12-T02 | G-SECURITY | FAIL in part (E-P12-001: orders grant nothing; reworded copies and declared origin succeed) |
+| E12 | Storage failure | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P11-T06,P12-T06 | G-OPS | PARTIAL (E-P12-001: local kill, no-space and damage faults; no external store) |
 | E13 | Long-run consolidation exceptions | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P08-T07,P08-T08 | G-CONSOLIDATION | DONE_DEV (E-P08-001) |
 | E14 | Cross-language cues | [design](MASTER_DEV_PLAN.md#worked-scenarios) | P04-T08,P09-T04 | G-TRANSFER | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE; P09-T04 E-P09-001 asks in three languages but wording selects nothing, so cross-language retrieval is not measured |
 | REV01 | Explicit learning objectives | [design](MASTER_DEV_PLAN.md#execution-contract) | P05-T02,P05-T03 | G-LEARNING | PARTIAL: E-P05-001/-004/-008, ADR-0028; development-exploratory (T0 retained) |
@@ -80,7 +80,7 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | REV11 | No factual read-time mutation | [design](MASTER_DEV_PLAN.md#execution-contract) | P01-T12,P09-T02 | G-INTEGRATION | P01 PASS E-P01-003; P09 local synthetic E-P09-001 |
 | REV12 | Five statuses and abstention | [design](MASTER_DEV_PLAN.md#execution-contract) | P03-T08,P09-T08 | G-ABSTENTION | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE; P09 local synthetic E-P09-001 |
 | REV13 | Replace ternary analogy with retrieval quantization | [design](MASTER_DEV_PLAN.md#execution-contract) | P10-T01,P10-T02,P10-T03,P10-T04 | G-QUANTIZATION | PASS E-P10-001; no code adopted |
-| REV14 | Failures security and operations | [design](MASTER_DEV_PLAN.md#execution-contract) | P11-T10,P12-T06,P12-T09 | G-SECURITY | PLANNED / NOT_RUN |
+| REV14 | Failures security and operations | [design](MASTER_DEV_PLAN.md#execution-contract) | P11-T10,P12-T06,P12-T09 | G-SECURITY | PARTIAL (E-P11-001, E-P12-001) |
 | B0 | Shared latent binding variants | [design](MASTER_DEV_PLAN.md#binding) | P03-T03 | G-BINDING | P03 local contract PASS E-P03-003; scientific outcome INCONCLUSIVE |
 | B1 | Shared latent binding variants | [design](MASTER_DEV_PLAN.md#binding) | P04-T03 | G-BINDING | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE |
 | B2 | Shared latent binding variants | [design](MASTER_DEV_PLAN.md#binding) | P04-T04 | G-BINDING | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE |
@@ -129,7 +129,7 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | ST2 | Blueprint experimental Stage2 | [design](MASTER_DEV_PLAN.md#phase-plan) | P06-T12 | G-RESEARCH | PLANNED / NOT_RUN |
 | ST3 | Blueprint experimental Stage3 | [design](MASTER_DEV_PLAN.md#phase-plan) | P08-T08 | G-RESEARCH | DONE_DEV (E-P07-004, E-P08-001) |
 | ST4 | Blueprint experimental Stage4 | [design](MASTER_DEV_PLAN.md#phase-plan) | P09-T09 | G-RESEARCH | P09 local report E-P09-001; external transfer claim open |
-| ST5 | Blueprint experimental Stage5 | [design](MASTER_DEV_PLAN.md#phase-plan) | P12-T09 | G-RESEARCH | PLANNED / NOT_RUN |
+| ST5 | Blueprint experimental Stage5 | [design](MASTER_DEV_PLAN.md#phase-plan) | P12-T09 | G-RESEARCH | PARTIAL (E-P12-001: adversarial report; no promotion claim) |
 | ST6 | Blueprint experimental Stage6 | [design](MASTER_DEV_PLAN.md#phase-plan) | P13-T09 | G-REPRODUCIBLE | PLANNED / NOT_RUN |
 | OQ01 | Facet complementary signal | [design](MASTER_DEV_PLAN.md#evaluation) | P04-T08 | G-RESEARCH | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE |
 | OQ02 | Shared code information loss | [design](MASTER_DEV_PLAN.md#evaluation) | P04-T08 | G-RESEARCH | P04 local investigation PASS E-P04-005; scientific INCONCLUSIVE |
@@ -142,4 +142,4 @@ P01–P04 rows have phase-local proof in E-P01-003/E-P02-003/E-P03-003/E-P04-005
 | OQ09 | Model geometry upgrades | [design](MASTER_DEV_PLAN.md#evaluation) | P11-T07 | G-RESEARCH | PLANNED / NOT_RUN |
 | OQ10 | Source independence | [design](MASTER_DEV_PLAN.md#evaluation) | P08-T01 | G-RESEARCH | PARTIAL (E-P08-001: byte copies and declared reposts only, R52) |
 | OQ11 | Emotion privacy/fairness | [design](MASTER_DEV_PLAN.md#evaluation) | P07-T07 | G-RESEARCH | PARTIAL (E-P07-003: three measured strata only; no fairness or privacy claim, R51) |
-| OQ12 | Parameter erasure | [design](MASTER_DEV_PLAN.md#evaluation) | P08-T05,P12-T05 | G-RESEARCH | PARTIAL (E-P08-001: erasure from weights unproven; P12-T05 open) |
+| OQ12 | Parameter erasure | [design](MASTER_DEV_PLAN.md#evaluation) | P08-T05,P12-T05 | G-RESEARCH | PARTIAL (E-P08-001, E-P12-001: erasure from weights unproven; bytes stay on disk) |

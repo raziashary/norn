@@ -1,5 +1,16 @@
 # Evidence log
 
+## E-P12-001 — P12 adversarial and fault envelope (9 December 2026)
+
+- Start adversary (Claude Haiku 5.5, high effort): 18 findings folded into `evidence/p12_plan.md` before code. End reviewer (same model and effort, read-only, no credentials): 11 findings; it ran the ten P12 and restore test files (102 passed) and did not run the full suite.
+- Commits: 4c653c1, e6f2d43, bfde053. Report `evidence/adversarial_report.md`; inventory `benchmark/failure_injection/threats.py`.
+- Defects with a test seen failing before the fix: a partial backup blocking retries; a swapped checkpoint written before its digest check. Fixed together with their tests: multi-tenant restore accepted; silent cleanup failure.
+- Failed negative controls (`test_undefended_...`): writer-declared origin, reworded copies, upgrade before access check, no record of refused attempts, bytes left on disk, text in a handed-out context, shortened ledger, correction lost by restore, orphan blob.
+- Review findings left open for the owner: writer-declared origin (blueprint I2, 19.2), no trail of refused attempts. Disputed: R45, which the only relation writer caps per atom.
+- Resolution check by the same reviewer on bfde053 (123 passed): R45 closure confirmed from source; it held T04 and T08 open over refusal codes and the unsupported provider literal. Pinned codes, watched sockets and a failed-call trace were added afterwards and were not re-reviewed.
+- Smoke through `.venv/Scripts/norn.exe`: init, write, project, audit, deny, audit, refused audit by an unknown principal (exit 2), backup.
+- Validation: `ruff check`, `ruff format --check`, `mypy` (187 files), the P12 and restore test files. Full suite: recorded below.
+
 ## E-P11-003 — P11 resolution check and restore drill (9 December 2026)
 
 - The same reviewer closed the two high and medium holes and raised: lineage recorded after the backup was not carried, so a denial made after restoring missed the derived record; the ledger format had changed under schema 1. Both fixed (ledger schema 2), with tests. Its other residual, a restore that stops where live denial succeeded, fails closed and is listed as a limit.

@@ -30,14 +30,14 @@ Determine whether distinct functional views, aligned query-memory binding, contr
 | Outcome | Required capability / baseline | Owner and proof | State |
 |---|---|---|---|
 | O01 | Source-backed event/atom/edge identity and independent epistemic/time/scope contracts | P01 foundation complete, E-P01-003; later source/retrieval paths keep their own gates | DONE |
-| O02 | Current ACL, correction, historical knowledge and deletion controls | P01/P03 local controls verified; P09/P11/P12 remain | IN_PROGRESS |
+| O02 | Current ACL, correction, historical knowledge and deletion controls | P01/P03 local controls verified; P11/P12 local controls with named failures (E-P12-001, R61, R63); P09 remains | IN_PROGRESS |
 | O03 | Fair conventional strong baseline and evidence-qualified recall | P02/P03; E-P03-003; actual local field-support/measurement proof, scientific outcome INCONCLUSIVE | DONE |
 | O04 | Measured views/binding/loss/separation value or justified simpler winner | P04 DONE/E-P04-005, outcome INCONCLUSIVE; P05 DONE (E-P05-001 to E-P05-008, ADR-0028): held-out null, T0 retained as the simpler winner, learned codes carry no cross-pool identity; cards closed at the P05 end review; G-BINDING PASS, G-LEARNING and G-SEPARATION PARTIAL | IN_PROGRESS |
 | O05 | Measured graph activation benefit and false-association tradeoff | P06 DONE (E-P06-019 to E-P06-022, ADR-0031): null on the frozen margins, G0 retained, graph off; G-GRAPH/G-DIFFUSION; fixed-seed topology controls and path source proof | DONE_NULL |
 | O06 | Explicit CDZ/salience/consolidation retain/reject decisions | P07 DONE (ADR-0033: CDZ-A and S0 retained); P08 (ADR-0035: reviewed C1 retained as a capability with no matched-budget advantage shown, C2 off, C3 not retained), P08 closed (E-P08-003); G-CDZ/G-SALIENCE/G-CONSOLIDATION; fidelity, rare exceptions, correction/revoke | PARTIAL |
 | O07 | Real next-turn consumer and source-compatible external transfer | P09; G-INTEGRATION/G-TRANSFER; restarted host and separate retrieval/fixed-generator tracks (E-P09-001); external transfer blocked | BLOCKED |
 | O08 | Measured compression frontier with source identity preserved | P10 (E-P10-001, E-P10-002, ADR-0038); G-QUANTIZATION; fp16 storage-eligible, float32 kept | DONE |
-| O09 | Replayable coherent projections and bounded fault/privacy envelope | P11 (E-P11-001: local restore and upgrade; external backends blocked) and P12; G-SNAPSHOT/G-OPS/G-SECURITY/G-BUDGET | PARTIAL |
+| O09 | Replayable coherent projections and bounded fault/privacy envelope | P11 (E-P11-001: local restore and upgrade; external backends blocked) and P12 (E-P12-001: attacked and faulted locally, some controls fail); G-SNAPSHOT/G-OPS/G-SECURITY/G-BUDGET | PARTIAL |
 | O10 | Sealed reproducible qualified research conclusion | P13; G-CONFIRMATORY/G-REPRODUCIBLE; locked manifest, full failures, clustered CIs and costs | PLANNED |
 
 ## Baseline and dependencies

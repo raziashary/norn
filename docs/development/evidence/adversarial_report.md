@@ -11,12 +11,12 @@ test exists. Passing tests show the listed attacks failed here. They are not a s
 |---|---|---|---|
 | source text | orders in sources and notes are quoted and grant nothing | none found | no host model is run on the returned context |
 | declared origin and repetition | identical copies count once; a model inference is not support; a writer cannot approve; a correction cannot move to another name | a writer can declare `DIRECT_OBSERVATION` and be answered `SUPPORTED`; reworded copies count as separate sources (R52) | semantic duplicates |
-| tenant and principal | another tenant's identifiers answer like unknown ones; a read-only principal is refused 12 changing or administrative commands; a grant lost between ranking and release releases nothing | opening an older store upgrades it before any access check (R61) | timing channels; namespace-wide counters (R41) |
-| request payloads | hostile files and arguments are refused with an unchanged journal; SQL text is stored as text | none found | fuzzing; hostile recall, continuity and consolidate payloads |
+| tenant and principal | another tenant's identifiers answer like unknown ones; a read-only principal is refused 12 changing or administrative commands; a grant lost between ranking and release releases nothing; relations per atom stay capped | opening an older store upgrades it before any access check (R61); a refused attempt leaves no record (R63) | timing channels; namespace-wide counters (R41); graph paths (graph disabled) |
+| request payloads | hostile write and recall files and arguments are refused; the write cases leave the journal unchanged; SQL text is stored as text | none found | fuzzing; hostile continuity and consolidate payloads |
 | model assets and checkpoints | no code loader in `src/norn`; oversized, wrong-variant and swapped checkpoints publish nothing | none found | tampered encoder or generator weights |
-| erasure | read, recall, context, continuity, approved aggregate and a restored backup release nothing after a denial | bytes stay on disk; a context already handed out keeps its text; a shortened restore ledger is not detected; a correction made after a backup is lost with what it hid (R60) | physical purge; anything learned from a record |
-| storage faults | killed write and publication, no space, changed blob, artifact, header and newer schema | a write killed after the blob link leaves an orphan blob (R24) | real full disk, power loss, network storage |
-| query budgets | limits refused; cut scan and cancellation reported; failed model call counted once and its worker closed | none found | queues and fairness; reads under a writer (R59) |
+| erasure | read, recall, context, continuity, approved aggregate, binding recall, a publication that failed and was rebuilt, and a restored backup release nothing after a denial; a store holding another tenant is not restored | bytes stay on disk; a context already handed out keeps its text; a shortened restore ledger is not detected; a correction made after a backup is lost with what it hid (R60) | physical purge; anything learned from a record |
+| storage faults | a write killed before and after commit, a killed publication, no space, changed blob, artifact, header and newer schema; a backup whose cleanup fails says so | a write killed after the blob link leaves an orphan blob (R24) | real full disk, power loss, network storage, delivery (none exists), an interrupted migration |
+| query budgets | limits refused; cut scan, cancellation and a passed deadline reported; failed model call counted once and its worker closed | none found | queues, admission and fairness (none exists); retry storms; reads under a writer (R59) |
 | operator output | audit view, traces and error envelopes carry no canary | none found | operating system logs, crash dumps |
 
 ## Defects found and fixed here
@@ -28,11 +28,19 @@ Each had a test that failed first.
 | A backup that failed part way left its folder | every retry refused with `BACKUP_EXISTS`, and the folder looked like a backup | the folder made by that call is removed |
 | A checkpoint swapped between load and publication was written to the store before the digest check | an unchecked file entered the artifact store | compare first, publish after; the read is bounded |
 
+The end review added two, fixed together with their tests: restore accepted a store holding a second tenant, whose
+later denials one ledger cannot apply, and a backup whose cleanup also failed said nothing.
+
 ## Behaviour a caller may not expect
 
 - A query cancelled before it starts raises `QUERY_CANCELLED`. One cancelled or timed out midway returns a normal
   document with status `VERIFICATION_UNAVAILABLE`, and the command exits 0 (R62).
-- `provider_calls` and `retry_count` in recall traces are literals, not measurements.
+- `provider_calls` and `retry_count` in recall traces and error envelopes are literals, not measurements. In `src/norn`
+  only the asset fetcher imports a network library, and write, project, recall, context, read and audit opened no
+  connection when sockets were watched. The model worker processes were not watched. A failed local model call does
+  show in the trace as a counted call with its reserved tokens.
+- Restore checks ADMIN against the backup's grants, so a principal revoked after the backup can still run it. Whoever
+  runs it already holds the files.
 - Errors outside the mapped classes would print a traceback; a catch-all envelope would change the command contract.
 - `graph-status` needs only READ and shows the namespace commit sequence.
 
@@ -45,7 +53,7 @@ Each had a test that failed first.
 | R24 orphan blob | reproduced; open |
 | R41 residual channels | not changed |
 | R44 labels not wired into benchmark queries | not in P12 |
-| R45 relation limit before the label filter | not reproduced: needs more than 256 relations on one atom, which P12 did not build |
+| R45 relation limit before the label filter | cannot occur with the current writer: appends are capped per atom over its life, below what a read fetches (tested with a lowered cap) |
 | R56 caller-held packets | reproduced for a handed-out context; open |
 | R60 unkeyed restore ledger and lost writes | reproduced; open |
 

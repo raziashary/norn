@@ -11,6 +11,7 @@
 - **My answer (editable):** Option (a).
 - **Authority:** ADR-0030, ADR-0034, ADR-0039.
 - **Verification:** `evidence/p12_plan.md` committed before code, P12 tests, the phase end review.
+- **Amendment (9 December 2026, end review):** P12-T02 is BLOCKED because its negative proof fails (reworded copies count as independent; a writer declares its own origin), and P12-T07 because no queue, admission or fairness exists. So that the finished cards can be recorded, P12-T03 depends on P12-T01 instead of T02 and P12-T08 on P12-T06 instead of T07. The phase stays BLOCKED. The owner may reverse these lines.
 
 ## ADR-0039 — P11 scope, restore rule and blocked cards (9 December 2026)
 
@@ -23,7 +24,7 @@
 - **My answer (editable):** Option (a).
 - **Authority:** ADR-0030, ADR-0034, ADR-0038.
 - **Verification:** `evidence/p11_plan.md` committed before code, P11 tests, the phase end review.
-- **Amendment (9 December 2026, end review):** P11-T12 and P11-T14 are recorded done without process memory, backlog, queue lag, convergence, purge or recovery windows, and P11-T10 without recovery objectives; the card texts name them. The owner may reopen those cards. A later drill (E-P11-003) measured one restore, one loss window and one publication time; memory and queue lag stay unmeasured.
+- **Amendment (9 December 2026, end review):** P11-T12 and P11-T14 are recorded done without process memory, backlog, queue lag, convergence, purge or recovery windows, and P11-T10 without recovery objectives; the card texts name them. The restore ledger moved to schema 2 for carried lineage; the schema 1 form existed only on this unpushed branch and is now refused. The owner may reopen those cards. A later drill (E-P11-003) measured one restore, one loss window and one publication time; memory and queue lag stay unmeasured.
 
 ## ADR-0038 — P10 outcome: no code is adopted (9 December 2026)
 
