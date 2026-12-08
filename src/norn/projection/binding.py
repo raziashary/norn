@@ -2,7 +2,6 @@
 
 import json
 from dataclasses import asdict
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -12,7 +11,7 @@ from norn.canonical import snapshots
 from norn.contracts.budgets import QueryBudget
 from norn.contracts.errors import require
 from norn.contracts.identity import canonical, digest, stable_id
-from norn.contracts.time import QueryClock, stamp
+from norn.contracts.time import QueryClock, aware, stamp
 from norn.embedding import checkpoint, denoising
 from norn.embedding.binding import LEARNED, VARIANTS
 from norn.embedding.feature_encoder import FeatureEncoder, method
@@ -65,7 +64,7 @@ def build(
             store.put(checkpoint_path.read_bytes()) == checkpoint_digest,
             "CHECKPOINT_SOURCE_CHANGED",
         )
-    now = datetime.now(UTC)
+    now = aware(engine.db.clock())
     request = RecallRequest(
         "binding projection",
         QueryClock(now, "UTC", "KNOWLEDGE_AT", now, now),

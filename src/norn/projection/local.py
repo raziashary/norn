@@ -2,7 +2,6 @@
 
 import json
 from collections import Counter
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from norn.canonical import outbox, snapshots
@@ -10,7 +9,7 @@ from norn.canonical.sources import SourceStore
 from norn.contracts.budgets import QueryBudget
 from norn.contracts.errors import require
 from norn.contracts.identity import canonical, digest, stable_id
-from norn.contracts.time import QueryClock, stamp
+from norn.contracts.time import QueryClock, aware, stamp
 from norn.embedding.assets import fingerprint
 from norn.embedding.baseline import LocalModels, vector
 from norn.retrieval import dense, exact, lexical
@@ -93,7 +92,7 @@ def build(
     owned_budget = budget is None
     budget = budget or QueryBudget(600_000)
     engine.access.check("ADMIN")
-    now = datetime.now(UTC)
+    now = aware(engine.db.clock())
     request = RecallRequest(
         "projection",
         QueryClock(now, "UTC", "KNOWLEDGE_AT", now, now),
