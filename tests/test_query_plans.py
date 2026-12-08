@@ -84,6 +84,6 @@ def test_writing_an_event_does_not_walk_the_namespace(engine):
     engine.db.connection.set_trace_callback(statements.append)
     engine.write(report("four"))
     engine.db.connection.set_trace_callback(None)
-    assert any("FROM relationships r" in sql for sql in statements)
+    assert any("relationships r " in sql and "a.event_id=" in sql for sql in statements)
     found = namespace_only_searches(engine.db.connection, statements)
     assert [item for item in found if not item[1].startswith(ENTITY_VISIBILITY)] == []
