@@ -2435,16 +2435,16 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Blueprint stage:** Stage 3.
 - **Design:** [technical contract](#optional-mechanisms).
 - **Source headings:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention.
-- **Entry:** P07-T08; C1 needs canonical episodes not a winning graph/decoder.
+- **Entry:** P07-T08 (DONE); C1 needs canonical episodes not a winning graph/decoder. Plan and frozen margins in [p08_plan](evidence/p08_plan.md); owner answers in ADR-0034.
 - **Exit:** C0-C3 eligibility and longitudinal aggregate/exception/correction behavior measured; raw episodes remain addressable and authority unchanged.
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 
 <a id="p08-t01"></a>
 
 ### P08-T01 — Group supports by true source independence
 
 - [ ] **P08-T01**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `src/norn/consolidation/independence.py`, `tests/test_independence.py`.
 - **Depends:** P07-T08.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2454,7 +2454,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Similarity or repeated model assertions cannot manufacture corroboration.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_independence.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001: `origin_groups` and `declare_repost`; five distinct reports count five, byte copies one, declared reposts merge, similarity is no input. The study's ablation without grouping scores 0.00.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t02"></a>
@@ -2462,7 +2462,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T02 — Implement C1 deterministic typed aggregates
 
 - [ ] **P08-T02**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `src/norn/consolidation/aggregates.py`, `tests/test_aggregates.py`.
 - **Depends:** P08-T01.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2472,7 +2472,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Correlation not causation; omitted exception/unknown denominator invalidates aggregate.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_aggregates.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001: `c1-v1` aggregates with exceptions, unknowns, conflicts and a 64-support refusal; the scope filter runs before the candidate limit.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t03"></a>
@@ -2480,7 +2480,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T03 — Specify C2 source-constrained summary proposals
 
 - [ ] **P08-T03**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `src/norn/consolidation/proposals.py`, `tests/test_summary_proposals.py`.
 - **Depends:** P08-T02.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2490,7 +2490,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Invented generalization/cause/source cannot publish; disabled generator performs no provider call.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_summary_proposals.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001: injected generator only; id, exception, causal-wording and number checks with passing and failing controls; 30 of 30 live Groq GPT OSS 120B sentences passed, none is served without review.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t04"></a>
@@ -2498,7 +2498,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T04 — Own authorized publication and drilldown
 
 - [ ] **P08-T04**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `src/norn/consolidation/review.py`, `tests/test_consolidation_review.py`.
 - **Depends:** P08-T03.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2508,7 +2508,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Repeated observations cannot grant policy authority; rejected proposal not served as validated assertion.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_consolidation_review.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001, ADR-0034: `ADMIN` review in one transaction and a dedicated reader with `APPROVED`, `NOT_APPROVED`, `WITHHELD` and `STALE`; no canonical event or atom is created; `norn consolidate` is the CLI consumer.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t05"></a>
@@ -2516,7 +2516,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T05 — Specify C3 slow learned-update eligibility
 
 - [ ] **P08-T05**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `src/norn/consolidation/learned.py`, `tests/test_learned_consolidation.py`.
 - **Depends:** P08-T04.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2526,7 +2526,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No claim complete erasure from trained parameters without actual proof; model existence not permission to train.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_learned_consolidation.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001, ADR-0035: C3 is off by default, synthetic only, bounded; receipt records the retraining obligation and that erasure is unproven. Met its frozen margin on one target and failed the opposite question; not retained.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t06"></a>
@@ -2534,7 +2534,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T06 — Invalidate aggregates on support correction or revoke
 
 - [ ] **P08-T06**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `src/norn/consolidation/invalidation.py`, `tests/test_aggregate_invalidation.py`.
 - **Depends:** P08-T05.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2544,7 +2544,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Offline rederivation cannot keep stale aggregate eligible; source deletion cannot leak via summary.
 - **Gate:** G-DELETION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_aggregate_invalidation.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001: invalidation is computed on read; retraction, supersession, contradiction, tombstone and access change take effect on the next read; denial adds a purge obligation for C2 text.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t07"></a>
@@ -2552,7 +2552,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T07 — Preserve rare episodes across repeated consolidation
 
 - [ ] **P08-T07**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `benchmark/fixtures/longitudinal.py`, `tests/test_rare_event_retention.py`.
 - **Depends:** P08-T06.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2562,7 +2562,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Mean accuracy gain cannot compensate silently for vanished rare episodes or sole-copy deletion.
 - **Gate:** G-CONSOLIDATION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_rare_event_retention.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001: the rare report stays readable and listed as an exception through three cycles; the earlier aggregate still reads as approved as of the time before the retraction.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p08-t08"></a>
@@ -2570,7 +2570,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P08-T08 — Measure C0 to C3 growth correctness and outcome
 
 - [ ] **P08-T08**
-- **State:** PLANNED.
+- **State:** IN_PROGRESS.
 - **Files:** `benchmark/runs/consolidation.py`, `tests/test_consolidation_report.py`, `docs/development/evidence/consolidation.md`.
 - **Depends:** P08-T07.
 - **Source:** Complementary learning systems and consolidation; Provenance as first-class contract; Deletion and retention; [design](#optional-mechanisms).
@@ -2580,7 +2580,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Unmeasured slow learning or sleep analogy cannot be called validated memory consolidation.
 - **Gate:** G-RESEARCH. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_consolidation_report.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. Record exact command, environment, source/model/config hashes, exit, observations, reader/readback, limitations and cleanup in EVIDENCE_LOG.
+- **Evidence:** E-P08-001 and `evidence/consolidation.md`: C1 0.80 against C0 0.19 exact counts on 100 families (construction check), poisoned families all wrong, C2 contrast not computed, C3 not retained, failed first run preserved.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09"></a>

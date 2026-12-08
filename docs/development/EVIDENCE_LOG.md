@@ -1,5 +1,15 @@
 # Evidence log
 
+## E-P08-001 — P08-T01 to T08 consolidation, longitudinal study and C3 (9 December 2026)
+
+- Owner decisions ADR-0034, outcome ADR-0035. Synthetic data only; the evaluation role and P13 were not read.
+- Order: margins and plan `8a58905`; schema 7 and C1 to review `0d57488`; fixture and runner before results `160bfd8`; projection clock fix `6144912`; reports `807559d`; C3 and its runner before results, then the float32 fix and C3 report `569b3b1`.
+- Study: `python -m benchmark.runs.consolidation --store <new> --output docs/development/evidence/p08_consolidation_study.json`, 100 families, 656 s, verdict `C1_BENEFIT_ON_CONSTRUCTION_CHECK`; C1 minus C0 +0.61 [0.51, 0.71].
+- C2: the same runner with `--enable-generation --generated-families 30`, Groq `openai/gpt-oss-120b`, 30 attempts of 100 in the append-only ledger, 30 passed, no retry or other model. The key was loaded in-process for that command only.
+- C3: `python -m benchmark.runs.learned_consolidation --model-root .norn/models --output docs/development/evidence/p08_learned_study.json`, local CPU, under 1 s of training, checkpoint `dba79c00b749` reproduced by a rerun.
+- Preserved failures: first study run invalid for C0 and retrieval (projection clock); two C3 executions stopped before any result (encoder batch limit, float32 divide by zero).
+- Incident: on 8 December 2026 sourcing `.env` in a shell printed the Groq key into the session transcript. It was not committed or sent anywhere else. The owner was asked to rotate it.
+
 ## E-P07-004 — P07 end review, resolution check and closure (8 December 2026)
 
 - Full suite on the committed code: 663 passed in 24m39s, exit 0; ruff check, ruff format --check and mypy over 147 files clean.

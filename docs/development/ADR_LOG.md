@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0035 — P08 outcome and retained flags (9 December 2026)
+
+- **Status:** ANSWERED by delegation (ADR-0030; the owner's answer of 8 December 2026 to decide unasked points on the recommendation and log them). The owner may edit the answer below.
+- **Question:** Which consolidation arms do later phases keep?
+- **Why:** P09 enables only retained or explicitly exploratory arms.
+- **Options:** (a) keep C1 behind review, keep C2 as an unserved library proposal path, do not retain C3 (chosen); (b) retain C3 because its frozen target met the margin; (c) drop consolidation and serve episodes only.
+- **Recommendation / decision:** (a). C1 met its frozen margin, and that result is a construction check on an author-written fixture. C2 passed its checks but its exact-answer contrast was not computed and its sentences carry the C1 counts. C3 met the frozen margin on one question while a probe added afterwards showed the opposite question falling from 1.00 to 0.00. The frozen verdict is recorded unchanged; the decision not to retain uses the probe, which only restricts.
+- **What affects what:** P09 onward may use reviewed C1 aggregates through `consolidate`; recall, answer statuses and asserting origins are unchanged. No C2 provider call and no C3 checkpoint is used by any later phase without a new decision. Poisoning by undeclared paraphrases stays with the reviewer (R52).
+- **My answer (editable):** Retained: **C0 recall, and C1 behind `ADMIN` review**. C2: exploratory, off. C3: not retained.
+- **Authority:** ADR-0030, ADR-0034.
+- **Verification:** E-P08-001, `evidence/consolidation.md`, `check_docs.py`, the P08 end review.
+
 ## ADR-0034 — P08 consolidation: model, training, storage and design (8 December 2026)
 
 - **Status:** Questions 1 to 4 ANSWERED by the owner on 8 December 2026; the design choice in question 5 is ANSWERED by delegation (ADR-0030) and the owner may edit it.

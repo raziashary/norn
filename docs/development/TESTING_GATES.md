@@ -222,13 +222,13 @@ Record positive and negative controls, actual reader, versions, command/exit, mi
 
 ## G-CONSOLIDATION — Independent supports rare exceptions and invalidation
 
-- **State:** NOT_RUN.
+- **State:** PARTIAL.
 - **Owner phases:** P08,P09.
 - **Owning atomic tasks:** P08-T01, P08-T02, P08-T03, P08-T04, P08-T05, P08-T07.
 - **Positive / completion contract:** C0-C3 eligibility, true source-dependence groups, typed denominators review lineage and rare-event replay; supports drill down.
 - **Negative / falsification control:** Copied poison not corroboration correlation not causation exception lost or revoked aggregate still served fails.
 - **Phase-local boundary:** Early producer checks do not prove later integration, longitudinal, multi-store or sealed efficacy consumers. Preserve PARTIAL until the whole declared contract is observed.
-- **Evidence:** NOT_RUN; exact command/artifact/reader and scope receipt required.
+- **Evidence:** PARTIAL. E-P08-001 (P08, development-exploratory): source-dependence groups with copy control, typed denominators, review lineage, read-time invalidation, rare-event replay; copied poison by paraphrase is not detected (R52). P09 longitudinal consumer remains NOT_RUN.
 
 ## G-INTEGRATION — Real agent memory and next-turn consumer
 

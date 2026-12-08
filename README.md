@@ -8,10 +8,13 @@ search under the same rules.
 
 - Two similar messages stay two memories. A correction adds a record and keeps the old one.
 - A local runtime with a command line works today on synthetic data: write, project, recall,
-  correct, deny access and back up. It calls no generative model.
+  correct, deny access, count with sources and back up. The command line calls no generative
+  model.
 - An answer carries a status, source spans with digests and the fields it could not support.
 - Phases P03 to P07 tested binding, separation, graph activation, reconstruction and salience.
-  No tested mechanism has earned a place over the simpler method.
+  None of them earned a place over the simpler method.
+- P08 kept one addition: counts over many reports, shown with their sources after a review. The
+  evidence for it is a synthetic check written by the same author as the method.
 - Norn is not a production memory product.
 
 How to read this page: sections 1 and 2 explain the idea, sections 3 to 6 show what the code does,
@@ -65,6 +68,9 @@ Norn keeps four kinds of object apart.
 Each atom records where its claim comes from: `DIRECT_OBSERVATION`, `USER_REPORTED`,
 `DOCUMENT_ASSERTION`, `MODEL_INFERENCE`, `HYPOTHESIS`, `DERIVED_AGGREGATE` or `RETRACTED`.
 Ranking, repetition and model agreement never move a claim up that list.
+
+A reviewed count over several atoms is stored beside these records and served by its own reader.
+Norn does not turn it into a new atom.
 
 Time has separate axes: when the event happened, when a source observed it, when the registry
 recorded it, and the period for which the assertion holds. A query states its evaluation time,
@@ -165,6 +171,37 @@ The recall returns `SUPPORTED` with the evidence `Alex parked in ZoneC.`, its so
 byte span, origin `USER_REPORTED`, and `authorizes_action: false`. Without the date filter and
 the requested field it returns `NOT_ESTABLISHED` with both events.
 
+### Count with sources
+
+Save `count.json` with the same `clock` object as `ask.json`:
+
+```json
+{
+  "action": "propose",
+  "scope": "parking",
+  "predicate": "parked_in",
+  "window_start": "2026-10-19T00:00:00+00:00",
+  "window_end": "2026-10-21T00:00:00+00:00",
+  "clock": {
+    "evaluation_time": "2030-01-01T00:00:00+00:00",
+    "timezone": "UTC",
+    "basis": "VALID_TIME",
+    "valid_at": "2026-10-20T09:00:00+00:00",
+    "knowledge_at": "2030-01-01T00:00:00+00:00"
+  }
+}
+```
+
+```powershell
+.venv/Scripts/norn.exe --store .norn/demo consolidate --input count.json
+```
+
+The reply holds a proposal id and `NOT_APPROVED`. Send the same command a request with
+`"action": "review"`, that `proposal`, `"decision": "APPROVED"`, a `reason` without spaces and the
+`clock`. A request with `"action": "show"` then returns one source for ZoneA, one for ZoneC, the
+two supporting texts and the review. If you later retract a supporting atom, the same request
+reads `STALE`.
+
 ### Commands
 
 | Command | What it does |
@@ -175,6 +212,7 @@ the requested field it returns `NOT_ESTABLISHED` with both events.
 | `recall` | Answer from a verified snapshot with arm R0 to R3 |
 | `binding-project`, `binding-recall` | Opt-in learned binding variants (B0 to B4, S3, S4) |
 | `retract` | End an assertion for a stated period and reason |
+| `consolidate` | Propose, review and show counts with sources; list stale ones |
 | `grant`, `revoke`, `deny` | Manage access; a denial stops serving at once |
 | `purge-status` | Show physical purge obligations |
 | `journal`, `backup` | Read the commit journal and copy the store |
@@ -207,12 +245,14 @@ frozen for it, which is weaker than showing it cannot help.
 | P06 | Graph arms G0 to G7 | Best arms +0.044 and +0.050 against a +0.10 margin: graph disabled | E-P06-019, ADR-0031 |
 | P07 | Decoding facets instead of storing them | +0.037, interval -0.151 to 0.224, against +0.05: stored facets stay | E-P07-001, ADR-0033 |
 | P07 | Salience scoring | Monoamine proxy -0.058, task rules +0.100 with an interval that includes zero: no salience | E-P07-003, ADR-0033 |
+| P08 | Counts with sources against counting recalled items | Exact on 0.80 of 100 families against 0.19, and wrong on all 20 with reworded copies: kept behind review | E-P08-001, ADR-0035 |
+| P08 | Model-written summaries (GPT OSS 120B) | 30 of 30 passed the checks and repeat the counts, errors included: off | E-P08-001 |
+| P08 | A learned update from replayed reports | Passed its target, then failed the opposite question every time: not kept | E-P08-001 |
 
 What comes next:
 
 | Phase | Subject |
 |---|---|
-| P08 | Consolidation: counts and summaries linked to their sources, published only after review |
 | P09 | Next-turn transfer |
 | P10 | Compression of codes |
 | P11 | Operations: indexing, recovery and load |
@@ -241,6 +281,7 @@ The blueprint sets ten invariants. Code and reviews are held to them.
 What Norn does not do today:
 
 - It has no free-text fact extractor and no answer generator.
+- A count merges identical texts and declared reposts. A reworded copy counts as a new source.
 - Denial blocks serving at once. Physical purge is recorded as pending and not performed.
 - It runs locally on one machine. No server, sharding or replication exists.
 - The graph is built and disabled, and the `graph` capability says so.
@@ -253,6 +294,7 @@ What Norn does not do today:
 | `src/norn/canonical` | Schema, registry, sources, corrections, snapshots |
 | `src/norn/governance` | Access, per-object eligibility, deletion |
 | `src/norn/retrieval`, `projection` | Exact, BM25, dense, fusion, evidence assembly, projections |
+| `src/norn/consolidation` | Source grouping, counts, review, invalidation |
 | `src/norn/graph` | Typed adjacency, seeds, BFS, paths, PageRank, heat kernel |
 | `src/norn/embedding`, `features` | Binding, training, decoder, salience features |
 | `src/norn/integration`, `cli.py` | The engine facade and the command line |
@@ -284,6 +326,7 @@ full workflow.
 | BM25 | A standard keyword ranking function |
 | CDZ | Convergence-divergence zone: Damasio's idea of binding points that rebuild a memory |
 | Salience | A score for how much an event should be prioritized |
+| Consolidation | Summarising many episodes while keeping each one |
 | Projection | A search structure derived from the records and safe to delete |
 | Frozen margin | The smallest gain that counts, fixed before anyone sees results |
 | ADR | A decision record in the decision log |
@@ -293,8 +336,8 @@ full workflow.
 | Question | Where it is tracked |
 |---|---|
 | Do any of the nulls change on larger or non-synthetic corpora? | [Risks](docs/development/RISKS_AND_OPEN_QUESTIONS.md), P13 |
-| Can erasure be shown for weights trained on stored data? | Unproven; P08 trains on synthetic data only |
-| Does consolidation help under updates without hiding rare exceptions? | P08 |
+| Can erasure be shown for weights trained on stored data? | Unproven; P08 trained on synthetic data only and kept no weights in use |
+| Do reviewed counts help on reports nobody wrote for the test? | P09, [risk R52](docs/development/RISKS_AND_OPEN_QUESTIONS.md) |
 
 ## Sources
 
