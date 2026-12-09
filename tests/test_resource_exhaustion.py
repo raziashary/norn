@@ -64,7 +64,7 @@ def test_a_query_cancelled_midway_returns_a_normal_document_with_no_evidence(eng
     assert view["evidence"] == []
 
 
-def test_a_query_past_its_deadline_exits_zero_with_no_evidence(
+def test_a_query_past_its_deadline_exits_four_with_no_evidence(
     engine, tmp_path, monkeypatch, capsys
 ):
     filled(engine)
@@ -87,7 +87,7 @@ def test_a_query_past_its_deadline_exits_zero_with_no_evidence(
     monkeypatch.setattr(
         service, "assemble_hits", between(service.assemble_hits, lambda: time.sleep(2.1))
     )
-    assert cli.main() == 0
+    assert cli.main() == 4
     view = json.loads(capsys.readouterr().out)
     assert (view["status"], view["reason"]) == ("VERIFICATION_UNAVAILABLE", "QUERY_DEADLINE")
     assert view["evidence"] == []

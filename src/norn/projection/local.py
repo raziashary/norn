@@ -1,6 +1,7 @@
 """Idempotent full local outbox replay, immutable artifacts, atomic readback publication."""
 
 import json
+import struct
 from collections import Counter
 from typing import TYPE_CHECKING, Any
 
@@ -19,8 +20,33 @@ if TYPE_CHECKING:
     from norn.integration.engine import Engine
 
 
+VECTOR_MAGIC = b"NORNVEC1\n"
+
+
 def artifacts(engine: Engine) -> SourceStore:
-    return SourceStore(engine.root / "projections")
+    return SourceStore(engine.root / "projections", binary=True)
+
+
+def encode_vector(record_key: str, span_digest: str, values: tuple[float, ...]) -> bytes:
+    """A dense artifact: magic, one JSON header line, then little-endian float32."""
+    header = canonical({"dim": len(values), "record_key": record_key, "span_digest": span_digest})
+    return VECTOR_MAGIC + header.encode() + b"\n" + struct.pack(f"<{len(values)}f", *values)
+
+
+def decode_artifact(raw: bytes) -> Any:
+    """Binary dense artifacts, and the JSON form of lexical and earlier dense ones."""
+    if not raw.startswith(VECTOR_MAGIC):
+        return json.loads(raw)
+    end = raw.find(b"\n", len(VECTOR_MAGIC))
+    require(end > 0, "PROJECTION_READBACK")
+    header = json.loads(raw[len(VECTOR_MAGIC) : end])
+    body = raw[end + 1 :]
+    require(
+        type(header) is dict and type(header.get("dim")) is int and len(body) == 4 * header["dim"],
+        "PROJECTION_READBACK",
+    )
+    vector_values = list(struct.unpack(f"<{header['dim']}f", body))
+    return {**header, "vector": vector_values}
 
 
 def readback(
@@ -30,6 +56,7 @@ def readback(
     keys: frozenset[str] | None = None,
     budget: QueryBudget | None = None,
     current_revision: bool = True,
+    subset: bool = False,
 ) -> dict[str, dict[str, Any]]:
     engine.access.check("READ")
     ns = engine.access.ns
@@ -58,7 +85,7 @@ def readback(
         == manifest["source_digest"],
         "PROJECTION_SOURCE_MISMATCH",
     )
-    if keys is not None:
+    if keys is not None and not subset:
         require(keys <= {r["record_key"] for r in rows}, "PROJECTION_SOURCE_MISMATCH")
     store = artifacts(engine)
     result: dict[str, dict[str, Any]] = {}
@@ -73,7 +100,7 @@ def readback(
         require(bytes_read <= 67_108_864, "PROJECTION_ARTIFACT_BUDGET")
         if budget is not None:
             budget.artifact(len(raw))
-        payload = json.loads(raw)
+        payload = decode_artifact(raw)
         require(
             type(payload) is dict
             and payload.get("record_key") == row["record_key"]
@@ -84,6 +111,16 @@ def readback(
             vector(payload["vector"])
         result[row["record_key"]] = payload
     return result
+
+
+def _still_publishable(engine: Engine, seq: int, epoch: int) -> None:
+    """Later writes leave a build useful. A later denial or access change does not."""
+    require(engine.access.check("ADMIN") == epoch, "PROJECTION_SUPERSEDED")
+    denied = engine.db.connection.execute(
+        "SELECT 1 FROM deletion_requests WHERE ns=? AND serving_denied_seq>? LIMIT 1",
+        (engine.access.ns, seq),
+    ).fetchone()
+    require(denied is None, "PROJECTION_SUPERSEDED")
 
 
 def build(
@@ -122,7 +159,11 @@ def build(
                 if models is None:
                     raise AssertionError("dense capability requires models")
                 payload["vector"] = dense.encode((record.text,), models, budget)[0]
-            artifact = store.put(canonical(payload).encode())
+            artifact = store.put(
+                canonical(payload).encode()
+                if capability == "lexical"
+                else encode_vector(record.key, record.sha256, payload["vector"])
+            )
             entries.append(
                 (
                     record.key,
@@ -140,14 +181,7 @@ def build(
             "projection", ns, str(seq), str(epoch), capability, revision, source_digest, checksum
         )
         with engine.db.transaction() as connection:
-            require(engine.access.check("ADMIN") == epoch, "PROJECTION_SUPERSEDED")
-            require(
-                connection.execute(
-                    "SELECT commit_seq FROM namespaces WHERE ns=?", (ns,)
-                ).fetchone()[0]
-                == seq,
-                "PROJECTION_SUPERSEDED",
-            )
+            _still_publishable(engine, seq, epoch)
             connection.execute(
                 "INSERT OR IGNORE INTO projection_manifests VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (
@@ -175,12 +209,7 @@ def build(
     )
     budget.checkpoint()
     with engine.db.transaction() as connection:
-        require(engine.access.check("ADMIN") == epoch, "PROJECTION_SUPERSEDED")
-        require(
-            connection.execute("SELECT commit_seq FROM namespaces WHERE ns=?", (ns,)).fetchone()[0]
-            == seq,
-            "PROJECTION_SUPERSEDED",
-        )
+        _still_publishable(engine, seq, epoch)
         for manifest_id in manifests.values():
             readback(engine, manifest_id, budget=budget)
         connection.execute(
@@ -234,6 +263,42 @@ def load(
     return snapshot["id"], output
 
 
+def load_published(
+    engine: Engine, corpus: EligibleCorpus, capabilities: tuple[str, ...], budget: QueryBudget
+) -> tuple[str, dict[str, dict[str, dict[str, Any]]], bool]:
+    """The last published entries of eligible records, and whether they are behind the query.
+
+    Entries of records that are not eligible now are never read, so a denial or a lost grant
+    applies at once. A record written after the publication has no entry.
+    """
+    revisions = {
+        capability: lexical.REVISION if capability == "lexical" else fingerprint("encoder")
+        for capability in capabilities
+    }
+    snapshot = snapshots.latest(engine, corpus.snapshot, revisions)
+    behind = (snapshot["canonical_seq"], snapshot["security_epoch"]) != (
+        corpus.snapshot,
+        corpus.security_epoch,
+    )
+    manifests = json.loads(snapshot["manifests"])
+    keys = frozenset(r.key for r in corpus.records)
+    output = {}
+    for capability in capabilities:
+        budget.checkpoint()
+        found = readback(engine, manifests[capability], keys=keys, budget=budget, subset=True)
+        for record in corpus.records:
+            if record.key in found:
+                require(
+                    found[record.key]["span_digest"] == record.sha256,
+                    "PROJECTION_SOURCE_MISMATCH",
+                )
+            else:
+                # A snapshot that claims to be current must hold every eligible record.
+                require(behind, "PROJECTION_SOURCE_MISMATCH")
+        output[capability] = found
+    return snapshot["id"], output, behind
+
+
 def replay(engine: Engine, seq: int, budget: QueryBudget) -> str:
     """Verify one contiguous bounded canonical journal for a projection build."""
     ns = engine.access.ns
@@ -245,6 +310,8 @@ def replay(engine: Engine, seq: int, budget: QueryBudget) -> str:
         page = outbox.read_page(engine.db.connection, ns, after, 1000)
         require(bool(page), "JOURNAL_GAP")
         for entry in page:
+            if int(str(entry["commit_seq"])) > seq:
+                break  # written after this build's snapshot
             require(entry["commit_seq"] == after + 1, "JOURNAL_GAP")
             after += 1
             journal.append(entry)

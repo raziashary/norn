@@ -81,7 +81,8 @@ def test_undefended_denied_bytes_stay_on_disk(engine, tmp_path):
     secret, *_ = prepared(engine, tmp_path)
     engine.deny(secret["event_id"], "deny-secret", "synthetic")
     assert CANARY.encode() in engine.sources.read(secret["source_version"])
-    assert CANARY.encode() in (engine.root / "canonical.sqlite3").read_bytes()
+    held = b"".join(p.read_bytes() for p in engine.root.glob("canonical.sqlite3*"))
+    assert CANARY.encode() in held
 
 
 def test_undefended_a_context_already_handed_out_keeps_the_text(engine, tmp_path):

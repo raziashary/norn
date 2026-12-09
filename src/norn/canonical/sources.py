@@ -78,7 +78,9 @@ class StagedSource:
 
 
 class SourceStore:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, binary: bool = False):
+        # Canonical sources are UTF-8 text; derived artifacts may be binary.
+        self.binary = binary
         safe_path(root)
         self.root = root.absolute()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -95,10 +97,11 @@ class SourceStore:
         require(
             type(content) is bytes and 0 < len(content) <= MAX_SOURCE_BYTES, "INVALID_SOURCE_SIZE"
         )
-        try:
-            content.decode("utf-8")
-        except UnicodeDecodeError:
-            raise NornError("INVALID_ENCODING") from None
+        if not self.binary:
+            try:
+                content.decode("utf-8")
+            except UnicodeDecodeError:
+                raise NornError("INVALID_ENCODING") from None
         version = digest(content)
         self._path(version)
         temporary = self.root / (STAGING_PREFIX + uuid4().hex)

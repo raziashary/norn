@@ -35,7 +35,10 @@ def test_idempotent_ready_reopen_and_current_denial(engine):
         engine.deny(result["evidence"][0]["source_id"], "deny", "test")
         with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
             held.serialize()
-        assert reader.recall(query).serialize()["status"] == "VERIFICATION_UNAVAILABLE"
+        # The publication is now behind: it is served, marked, without the denied record.
+        stale = reader.recall(query).serialize()
+        assert (stale["status"], stale["projection_state"]) == ("NOT_ESTABLISHED", "STALE")
+        assert stale["coverage"] == "DEGRADED" and "ZoneA" not in str(stale)
     engine.project()
     result = engine.recall(query).serialize()
     assert result["status"] == "NOT_ESTABLISHED" and not result["evidence"]

@@ -1,6 +1,8 @@
 """Public recall coordinator: one budget, coherent projections, canonical final rechecks."""
 
 import json
+from collections import Counter
+from dataclasses import replace
 from threading import Event
 from typing import TYPE_CHECKING, Any
 
@@ -89,7 +91,19 @@ def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> RecallV
             if request.arm == "R0"
             else (("dense",) if request.arm == "R1" else ("lexical", "dense"))
         )
-        snapshot_id, index = local.load(engine, corpus, capabilities, budget)
+        snapshot_id, index, behind = local.load_published(engine, corpus, capabilities, budget)
+        unindexed = [r for r in corpus.records if any(r.key not in v for v in index.values())]
+        stages["unindexed"] = len(unindexed)
+        complete = corpus.complete
+        terms = {}
+        if request.arm != "R1":
+            terms = {k: v["terms"] for k, v in index["lexical"].items()}
+            # Newer records are still ranked by words, from their canonical text.
+            for record in corpus.records:
+                if record.key not in terms:
+                    terms[record.key] = dict(Counter(lexical.tokenize(record.text)))
+        elif unindexed:
+            complete = False  # a dense-only arm cannot search what has no vector
         structured = exact.lookup(corpus, request) if request.arm != "R1" else ()
         stages["exact"] = len(structured)
         lex = (
@@ -97,7 +111,7 @@ def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> RecallV
                 corpus,
                 request.text,
                 request.candidate_limit,
-                {k: v["terms"] for k, v in index["lexical"].items()},
+                terms,
                 budget.checkpoint,
             )
             if request.arm != "R1"
@@ -113,8 +127,9 @@ def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> RecallV
                 raise NornError("LOCAL_MODELS_NOT_ENABLED")
             query = dense.encode((request.text,), models, budget, query=True)[0]
             vectors = {k: tuple(v["vector"]) for k, v in index["dense"].items()}
+            vectored = replace(corpus, records=tuple(r for r in corpus.records if r.key in vectors))
             nearest = dense.search(
-                corpus, query, vectors, request.candidate_limit, budget.checkpoint
+                vectored, query, vectors, request.candidate_limit, budget.checkpoint
             )
             stages["dense"] = len(nearest)
             stages["channel_votes"] = (
@@ -135,8 +150,12 @@ def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> RecallV
         stages["after_rerank"] = len(candidates)
         stages["candidates"] = len(candidates)
         data, verified_hits = assemble_hits(
-            engine, request, candidates, snapshot, epoch, budget, stages, complete=corpus.complete
+            engine, request, candidates, snapshot, epoch, budget, stages, complete=complete
         )
+        data["projection_state"] = "STALE" if behind else "READY"
+        data["unindexed_records"] = len(unindexed)
+        if behind:
+            data["coverage"] = "DEGRADED"
         data.update(
             projection_snapshot=snapshot_id,
             model_fingerprints=(

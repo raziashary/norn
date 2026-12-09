@@ -106,10 +106,16 @@ def scenario(python: str, root: Path, model_root: Path | None = None) -> dict[st
             "reason": "observed-correction",
         },
     )
-    assert recall()["status"] == "VERIFICATION_UNAVAILABLE"
+    # Before republication: the correction applies at once and the result says it is behind.
+    behind = recall()
+    assert (behind["projection_state"], behind["coverage"]) == ("STALE", "DEGRADED")
+    assert behind["unindexed_records"] == 1 and behind["status"] == "SUPPORTED", behind
+    assert [r["event_id"] for r in behind["evidence"] if r["applicability"] == "CURRENT"] == [
+        correction["event_id"]
+    ]
     invoke("project")
     result = recall()
-    assert result["status"] == "SUPPORTED"
+    assert result["status"] == "SUPPORTED" and result["projection_state"] == "READY"
     current = [r for r in result["evidence"] if r["applicability"] == "CURRENT"]
     assert len(current) == 1 and current[0]["event_id"] == correction["event_id"]
     assert json.loads(current[0]["value_json"])["value"] == "ZoneB"

@@ -8,7 +8,7 @@ from threading import Event
 from typing import Any, Self
 
 from norn.canonical import corrections, outbox
-from norn.canonical.database import SCHEMA_VERSION, Database
+from norn.canonical.database import SCHEMA_VERSION, Database, single_file
 from norn.canonical.registry import Registry, WriteRequest
 from norn.canonical.sources import SourceSpan, SourceStore, safe_path
 from norn.contracts.budgets import QueryBudget
@@ -472,6 +472,7 @@ class Engine:
         destination.mkdir(parents=True)
         try:
             self._fill_backup(destination)
+            single_file(destination / "canonical.sqlite3")
         except BaseException:
             # Only the directory made above. A partial copy must neither look like a backup nor
             # block a retry.

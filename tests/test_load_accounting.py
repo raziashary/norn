@@ -33,4 +33,4 @@ def test_a_small_run_counts_every_read_and_leaves_no_process(tmp_path):
     assert result["cells"]["readers_only"]["reads"]["answered"] == 80
     assert result["cells"]["readers_only"]["writer"] is None
     assert multiprocessing.active_children() == []
-    assert result["environment"]["journal_mode"] == "delete"
+    assert result["environment"]["journal_mode"] == "wal"

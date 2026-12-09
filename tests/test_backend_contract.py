@@ -46,18 +46,17 @@ def test_a_second_writer_waits_five_seconds_and_gets_a_norn_error(engine):
     assert count(engine) == 1
 
 
-def test_a_recall_that_meets_a_committing_writer_fails_at_once_with_the_busy_code(engine):
+def test_a_recall_is_answered_while_a_writer_holds_the_write_lock(engine):
     engine.write(request())
     engine.project()
     asked = RecallRequest("parked", clock(valid=TUESDAY))
     with Engine(engine.root, HOST) as reader:
         assert reader.recall(asked).serialize()["evidence"]
-        # The lock a committing writer holds: no other connection may read.
+        # Write-ahead logging: the writer's lock no longer stops a reader.
         engine.db.connection.execute("BEGIN EXCLUSIVE")
         try:
             started = time.monotonic()
-            with pytest.raises(NornError, match="STORE_QUERY_UNAVAILABLE"):
-                reader.recall(asked).serialize()
+            assert reader.recall(asked).serialize()["evidence"]
         finally:
             engine.db.connection.execute("ROLLBACK")
         assert time.monotonic() - started < 4

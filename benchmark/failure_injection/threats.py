@@ -171,11 +171,11 @@ BOUNDARIES = (
             BUDGET + "test_a_scan_limit_below_the_corpus_is_reported_and_not_called_complete",
             BUDGET + "test_a_query_cancelled_before_it_starts_is_refused",
             BUDGET + "test_a_query_cancelled_midway_returns_a_normal_document_with_no_evidence",
-            BUDGET + "test_a_query_past_its_deadline_exits_zero_with_no_evidence",
+            BUDGET + "test_a_query_past_its_deadline_exits_four_with_no_evidence",
             BUDGET + "test_a_failed_model_call_is_counted_with_its_whole_reservation",
             BUDGET + "test_a_failed_model_call_closes_its_worker_and_is_not_retried",
         ),
-        untested="queues and fairness; reads under a writer fail (R59)",
+        untested="queues, admission and fairness",
     ),
     Boundary(
         "operator output",

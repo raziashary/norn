@@ -9,7 +9,8 @@ BACKENDS: dict[str, dict[str, str]] = {
         "state": "IN_USE",
         "role": "canonical records, projections and journal",
         "writers": "one at a time; a second one waits up to five seconds, then fails",
-        "journal_mode": "delete",
+        "readers": "do not wait for a writer",
+        "journal_mode": "wal",
         "deployment": "one machine, local filesystem",
     },
     "faiss": {

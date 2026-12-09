@@ -38,6 +38,13 @@ def statements(sql: str) -> Iterator[str]:
     require(not buffer.strip(), "INVALID_MIGRATION")
 
 
+def single_file(path: Path) -> None:
+    """Fold any write-ahead log back in, so a copied database file is complete by itself."""
+    with closing(sqlite3.connect(path)) as connection:
+        mode = connection.execute("PRAGMA journal_mode=DELETE").fetchone()[0]
+        require(mode == "delete", "BACKUP_INTEGRITY")
+
+
 def immutable_trigger(table: str, operation: str) -> str:
     return (
         f'CREATE TRIGGER "immutable_{table}_{operation}" '
@@ -91,12 +98,23 @@ class Database:
                         self.connection.execute("UPDATE migration_state SET dirty=0")
                     raise
             self._verify(target)
+            if target == SCHEMA_VERSION:
+                self._use_wal()
         except sqlite3.Error:
             self.connection.close()
             raise NornError("STORE_INTEGRITY", "storage") from None
         except BaseException:
             self.connection.close()
             raise
+
+    def _use_wal(self) -> None:
+        """Readers do not wait for a writer. Only a current, verified store is switched."""
+        if self.connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
+            return
+        try:
+            self.connection.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.OperationalError:
+            return  # another connection holds the file; a later open switches it
 
     def _migrate(self, current: int, target: int, backup: Path | None) -> None:
         with self.transaction():
@@ -229,7 +247,9 @@ class Database:
 
         try:
             with closing(sqlite3.connect(destination)) as backup:
-                self.connection.backup(backup, pages=256, progress=progress)
+                # One step: a writer cannot make a stepped copy start over.
+                self.connection.backup(backup, pages=-1, progress=progress)
+                backup.execute("PRAGMA journal_mode=DELETE")
                 require(
                     backup.execute("PRAGMA integrity_check").fetchone()[0] == "ok",
                     "BACKUP_INTEGRITY",
