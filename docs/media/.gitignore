@@ -1,0 +1,3 @@
+# The demo video and its GIF are rendered locally and kept out of git (tens of MB).
+*.mp4
+*.gif

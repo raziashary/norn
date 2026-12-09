@@ -1,0 +1,85 @@
+{
+  "intro": "Norn is a research pilot on synthetic data. Each row is a question the project asked, what it measured and what it kept. A null result is a result: it keeps the simpler method.",
+  "rows": [
+    {
+      "phase": "P03",
+      "question": "Does ranked recall (R0 to R3) find the right source text?",
+      "outcome": "INCONCLUSIVE",
+      "kept": "R0 to R3 recall, field support only",
+      "finding": "540 paired observations on synthetic cases. Broader semantic accuracy, agent use and production proof are absent.",
+      "evidence": "E-P03-003"
+    },
+    {
+      "phase": "P04",
+      "question": "Does a shared binding of several functional views beat plain recall?",
+      "outcome": "INCONCLUSIVE",
+      "kept": "Binding as an investigation, not a default",
+      "finding": "Matched single-view controls erase the gain that came from decomposition. An annotation defect is disclosed.",
+      "evidence": "E-P04-005"
+    },
+    {
+      "phase": "P05",
+      "question": "Do learned codes separate similar episodes better than the baseline?",
+      "outcome": "NULL",
+      "kept": "The baseline (T0)",
+      "finding": "Held-out retrieval, scored once: T1 minus T0 was +0.095 with an interval from 0.000 to 0.262. The frozen margin was not met.",
+      "evidence": "E-P05-004, ADR-0028"
+    },
+    {
+      "phase": "P06",
+      "question": "Does typed graph activation add recall?",
+      "outcome": "NULL",
+      "kept": "No graph (G0); graph disabled and truthful",
+      "finding": "G3 minus G0 was +0.044 and G5 minus G0 +0.050, against a frozen +0.10. Privacy incidents: 0 in 80 distinct queries.",
+      "evidence": "E-P06-019, ADR-0031"
+    },
+    {
+      "phase": "P07",
+      "question": "Do decoder proposals and salience improve slot recall?",
+      "outcome": "NULL",
+      "kept": "Exact stored facets (CDZ-A) and no salience (S0)",
+      "finding": "Decoder proposals gave +0.037 slot recall at 10, interval from -0.151 to 0.224, against a required +0.05 with a lower end above 0.",
+      "evidence": "E-P07-001, ADR-0033"
+    },
+    {
+      "phase": "P08",
+      "question": "Can reviewed consolidation answer counts better than recall?",
+      "outcome": "NO ADVANTAGE",
+      "kept": "Reviewed counts (C1) as a capability; C2 off",
+      "finding": "Counts were exact on 0.80 of 100 synthetic families and wrong on every paraphrase-poisoned family. No advantage over recall at an equal budget.",
+      "evidence": "E-P08-001, ADR-0035"
+    },
+    {
+      "phase": "P10",
+      "question": "Can vectors be stored smaller?",
+      "outcome": "MEASURED",
+      "kept": "float32",
+      "finding": "fp16 kept recall at 10 of 0.999 at half the bytes, and was slower here. No compressed capability is served.",
+      "evidence": "E-P10-001, E-P10-002"
+    },
+    {
+      "phase": "P11",
+      "question": "Can the store serve reads while it is written?",
+      "outcome": "PARTIAL",
+      "kept": "Write-ahead log, reads from the last publication, explicit upgrade",
+      "finding": "Reads under a writer return retrieval only. No queue, external store or replica. Not ready for production use.",
+      "evidence": "E-P11-001, E-P12-002"
+    },
+    {
+      "phase": "P12",
+      "question": "Does the privacy envelope hold against hostile writers?",
+      "outcome": "PARTIAL",
+      "kept": "Deny, purge of the live store, restore ledger",
+      "finding": "Reworded copies count as separate sources, and purge covers only the live store. Not ready for untrusted writers.",
+      "evidence": "E-P12-001, E-P12-002"
+    },
+    {
+      "phase": "P13",
+      "question": "Does the sealed, reproducible study confirm any of it?",
+      "outcome": "NOT RUN",
+      "kept": "Nothing claimed",
+      "finding": "Not authorized yet. No frozen threshold or locked result exists.",
+      "evidence": "MDP phase P13"
+    }
+  ]
+}

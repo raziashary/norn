@@ -222,6 +222,10 @@ reads `STALE`.
 | `journal`, `backup` | Read the commit journal and copy the store |
 | `graph-status`, `resolve-time` | Report the graph state and resolve "yesterday" against a clock |
 
+A local explorer runs the same commands on a synthetic demo store: write and correct records, recall
+with the index state and an as-of date, deny and purge a canary with a scan before and after, and read the
+research outcomes. It needs no model, key or network. See [visualizer/README.md](visualizer/README.md).
+
 ### Retrieval arms
 
 | Arm | Method | Needs local models |
@@ -310,6 +314,7 @@ What Norn does not do today:
 | `src/norn/embedding`, `features` | Binding, training, decoder, salience features |
 | `src/norn/integration`, `cli.py` | The engine facade and the command line |
 | `benchmark/` | Fixtures, arms, metrics, statistics and attested runs |
+| `visualizer/` | A local explorer over a synthetic store, and the script that records its demo video |
 | `tests/` | Tests, including controls built to fail |
 | `docs/` | Blueprint, plan, decisions, evidence and progress |
 

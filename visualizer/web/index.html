@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<title>Norn visualizer: memory with its evidence</title>
+<meta name="description" content="A local app over a synthetic Norn store. Write a record, recall it with the source text, correct it, and erase it from the live store.">
+<meta name="theme-color" content="#262624">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23d97757'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to the content</a>
+<div class="app" id="app">
+  <aside class="sidebar" aria-label="Sections" data-enter>
+    <a class="brand" href="#/memory" aria-label="Norn, memory">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>
+      <span>Norn</span>
+    </a>
+    <nav id="nav" class="nav" aria-label="Views"></nav>
+    <div class="nav-sep"></div>
+    <section class="store" aria-label="Demo store">
+      <div class="nav-title"><span>Demo store</span></div>
+      <div class="store-chips">
+        <span class="chip" title="Namespace">synthetic/pilot/local</span>
+        <span class="chip green">No model calls</span>
+        <span class="chip">Synthetic data</span>
+      </div>
+    </section>
+    <div class="sidebar-foot">
+      <button class="ghost" id="reset" type="button">Reset demo store</button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch between dark and light"></button>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <div class="scroll" id="view" tabindex="-1" aria-live="polite"></div>
+  </main>
+  <aside class="panel" id="panel" aria-label="Inspector"></aside>
+</div>
+<div class="toasts" id="toasts" role="status"></div>
+<dialog id="confirm" class="dialog">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-body"></p>
+    <div class="row end">
+      <button class="btn" value="cancel">Keep it</button>
+      <button class="btn danger" value="ok" id="confirm-ok">Confirm</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
