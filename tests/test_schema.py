@@ -20,7 +20,7 @@ def test_populated_upgrade_verified_backup_restore_and_immutable_rows(tmp_path):
     registry = Registry(old, SourceStore(root / "blobs"), access)
     receipt = registry.ingest(request())
     old.close()
-    upgraded = Database(path)
+    upgraded = Database(path, upgrade=True)
     assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert upgraded.connection.execute("SELECT id FROM events").fetchone()[0] == receipt["event_id"]
     backup = upgraded.connection.execute("SELECT backup_ref FROM schema_migrations WHERE version=2")
@@ -94,6 +94,7 @@ def seeded_v4_store(tmp_path):
 
 def test_migration_005_backfills_support_times_with_verified_backup_and_indexes(tmp_path):
     root, first, extra = seeded_v4_store(tmp_path)
+    Database(root / "canonical.sqlite3", upgrade=True).close()
     with Engine(root, HOST) as upgraded:
         connection = upgraded.db.connection
         assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
@@ -142,13 +143,14 @@ def test_failed_005_upgrade_leaves_the_v4_store_intact_and_retryable(tmp_path, m
     with monkeypatch.context() as patch:
         patch.setattr(Database, "_immutability", injected)
         with pytest.raises(NornError, match="CANONICAL_TRANSACTION_FAILED"):
-            Database(path)
+            Database(path, upgrade=True)
     with sqlite3.connect(path, isolation_level=None) as raw:
         assert raw.execute("PRAGMA user_version").fetchone()[0] == 4
         assert raw.execute("SELECT dirty FROM migration_state").fetchone()[0] == 0
         assert raw.execute("SELECT count(*) FROM atom_support").fetchone()[0] == 3
         names = {r[0] for r in raw.execute("SELECT name FROM sqlite_master")}
         assert "atom_support_times" not in names and "atoms_by_event" not in names
+    Database(path, upgrade=True).close()
     with Engine(root, HOST) as retried:
         assert retried.read(first["event_id"], clock()).serialize()["atoms"]
     # A stray object with a 005 name is refused before any migration work starts.
@@ -156,7 +158,7 @@ def test_failed_005_upgrade_leaves_the_v4_store_intact_and_retryable(tmp_path, m
     with sqlite3.connect(other / "canonical.sqlite3", isolation_level=None) as raw:
         raw.execute("CREATE INDEX atoms_by_event ON atoms(ns,event_id)")
     with pytest.raises(NornError, match="SCHEMA_CATALOG_MISMATCH"):
-        Database(other / "canonical.sqlite3")
+        Database(other / "canonical.sqlite3", upgrade=True)
 
 
 def test_a_missing_or_altered_index_is_a_catalog_mismatch(engine):

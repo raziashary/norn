@@ -46,6 +46,7 @@ from benchmark.runs.runner import arm_spec
 from benchmark.runs.validate import gold_from, require_attestation, result_from
 from benchmark.statistics.calibration import zero_incident_bound
 from benchmark.statistics.paired import PairedValue, adjust_family, paired_difference
+from norn.canonical.database import Database
 from norn.contracts.budgets import QueryBudget
 from norn.contracts.errors import NornError, require
 from norn.contracts.identity import canonical, digest
@@ -464,6 +465,8 @@ def run_graph_pilot(
             copies = {name: work / qid[:24] / name for name in ("base", *tracks)}
             for target in copies.values():
                 shutil.copytree(origin, target)
+                # The source run may predate the current schema; only this copy is upgraded.
+                Database(target / "canonical.sqlite3", upgrade=True).close()
             request = interpret(public, "R2")
             walked: dict[str, dict[str, Any]] = {}
             with Engine(

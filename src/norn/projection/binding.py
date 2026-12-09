@@ -19,6 +19,7 @@ from norn.embedding.numerics import array
 from norn.features.salience import NeutralSalience
 from norn.features.views import derive
 from norn.projection.local import artifacts, replay
+from norn.projection.purge import purged
 from norn.retrieval import exact
 from norn.retrieval.contracts import EligibleCorpus, RecallRequest, Record
 
@@ -210,12 +211,15 @@ def readback(
     output = {}
     loaded: dict[str, dict[str, Any]] = {}
     total_bytes = 0
+    gone = purged(engine, "binding_artifacts")
     for row in rows:
         if keys is not None and row["record_key"] not in keys:
             continue
         if budget:
             budget.checkpoint()
         artifact = row["artifact_digest"]
+        if artifact in gone:
+            continue  # erased on request; its event is denied and never eligible
         if artifact not in loaded:
             raw = store.read(artifact)
             total_bytes += len(raw)

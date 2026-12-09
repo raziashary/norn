@@ -9,7 +9,11 @@ from norn.integration.engine import Engine
 _COUNTS = {
     "events": "SELECT count(*) FROM events WHERE ns=?",
     "denials": "SELECT count(*) FROM deletion_requests WHERE ns=?",
-    "pending_purges": "SELECT count(*) FROM purge_obligations WHERE ns=? AND status='PENDING'",
+    "pending_purges": (
+        "SELECT count(*) FROM purge_obligations o WHERE o.ns=? AND NOT EXISTS "
+        "(SELECT 1 FROM purge_receipts r WHERE r.ns=o.ns AND r.request_id=o.request_id "
+        "AND r.artifact=o.artifact AND r.selector=o.selector AND r.phase='ERASED')"
+    ),
     "grant_decisions": "SELECT count(*) FROM scope_grants WHERE ns=?",
 }
 

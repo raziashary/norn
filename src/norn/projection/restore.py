@@ -22,13 +22,15 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from norn.canonical.database import Database
 from norn.canonical.sources import safe_path
 from norn.contracts.errors import NornError, require
 from norn.contracts.identity import canonical, digest
 from norn.governance.access import HostIdentity
 from norn.integration.engine import Engine
+from norn.projection.purge import erase, purged
 
-SCHEMA = 2
+SCHEMA = 3
 MAXIMUM_ROWS = 100_000
 RECEIPT = "restore_receipt.json"
 _ROWS = {
@@ -48,6 +50,10 @@ _ROWS = {
         "SELECT d.id AS derivation, d.output_id AS output, d.revision, i.input_id AS input "
         "FROM derivations d JOIN derivation_inputs i ON i.ns=d.ns AND i.derivation_id=d.id "
         "WHERE d.ns=? ORDER BY d.created_at, d.id, i.rowid LIMIT ?"
+    ),
+    "purged": (
+        "SELECT DISTINCT request_id AS id FROM purge_receipts WHERE ns=? "
+        "ORDER BY request_id LIMIT ?"
     ),
     "tombstones": (
         "SELECT t.object_id AS object, d.reason FROM tombstones t JOIN deletion_requests d "
@@ -160,7 +166,14 @@ def _carry_lineage(
 
 
 def _apply(engine: Engine, held: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
-    applied = {"derivations": 0, "denials": 0, "withdrawn": 0, "labels": 0, "revocations": 0}
+    applied = {
+        "derivations": 0,
+        "denials": 0,
+        "withdrawn": 0,
+        "labels": 0,
+        "revocations": 0,
+        "purges": 0,
+    }
     skipped: dict[str, list[Any]] = {"grants": [], "labels": [], "absent_targets": []}
     _carry_lineage(engine, held["derivations"], applied, skipped)
     known = {row["id"] for row in state["denials"]}
@@ -180,6 +193,15 @@ def _apply(engine: Engine, held: dict[str, Any], state: dict[str, Any]) -> dict[
             request_id = "restore-" + digest(row["object"].encode())[:32]
             engine.deny(row["object"], request_id, row["reason"])
             applied["withdrawn"] += 1
+    # A backup older than a purge holds the bytes again: erase them again in this copy.
+    for row in held["purged"]:
+        if engine.db.connection.execute(
+            "SELECT 1 FROM deletion_requests WHERE ns=? AND id=?", (engine.access.ns, row["id"])
+        ).fetchone():
+            erase(engine, row["id"])
+            applied["purges"] += 1
+        else:
+            skipped["absent_targets"].append(row["id"])
     before = _latest(state["labels"], "source")
     for key, row in sorted(_latest(held["labels"], "source").items()):
         current = before[key]["scope"] if key in before else "*"
@@ -232,6 +254,8 @@ def restore(
     try:
         _copy(backup, staging)
         _intact(staging / "canonical.sqlite3")
+        # An older backup is upgraded in this copy only; the restore itself needs ADMIN.
+        Database(staging / "canonical.sqlite3", upgrade=True).close()
         with Engine(staging, host, model_root=model_root, enable_models=enable_models) as engine:
             state = ledger(engine)
             # One ledger restricts one namespace; another's later denials would not be applied.
@@ -247,9 +271,12 @@ def restore(
                 and entries["commit_seq"] >= state["commit_seq"],
                 "STALE_SECURITY_LEDGER",
             )
+            erased = purged(engine, "source_blobs")
             for version in engine.db.connection.execute(
                 "SELECT id, byte_length FROM source_versions"
             ).fetchall():
+                if version["id"] in erased:
+                    continue
                 require(
                     len(engine.sources.read(version["id"])) == version["byte_length"],
                     "BACKUP_READBACK",
@@ -258,7 +285,7 @@ def restore(
             projections: str | list[str] = "NOT_BUILT"
             if engine.access.eligible("ADMIN") and engine.access.eligible("READ"):
                 projections = list(engine.project()["capabilities"])
-        # Opening an older backup writes a pre-upgrade copy beside the database. It holds none of
+        # Upgrading an older backup writes a pre-upgrade copy beside the database. It holds none of
         # the restrictions above, and the backup it came from still exists.
         for path in staging.glob("canonical.sqlite3.before-upgrade-*"):
             path.unlink()

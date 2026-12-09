@@ -10,6 +10,7 @@ from typing import Any, NoReturn
 from norn import __version__
 from norn.canonical.corrections import CorrectionRequest, retract
 from norn.canonical.database import SCHEMA_VERSION
+from norn.canonical.migrate import upgrade
 from norn.canonical.registry import WriteRequest
 from norn.consolidation import invalidation, proposals, review
 from norn.consolidation.aggregates import AggregateSpec
@@ -26,6 +27,7 @@ from norn.integration import continuity
 from norn.integration.context import context
 from norn.integration.engine import Engine
 from norn.projection.contracts import BACKENDS
+from norn.projection.purge import purge as purge_content
 from norn.projection.restore import ledger, restore
 from norn.retrieval.contracts import RecallRequest
 from norn.telemetry.audit import audit
@@ -200,6 +202,12 @@ def parser() -> argparse.ArgumentParser:
     deny.add_argument("--request-id", required=True)
     deny.add_argument("--reason", required=True)
     commands.add_parser("audit", help="Namespace counts without text, names or identifiers")
+    commands.add_parser("upgrade", help="Migrate an older store; needs ADMIN")
+    purging = commands.add_parser(
+        "purge", help="Irreversibly erase what a denial names, after a verified backup"
+    )
+    purging.add_argument("--request-id", required=True)
+    purging.add_argument("--backup", type=Path, required=True)
     purge = commands.add_parser("purge-status")
     purge.add_argument("request_id")
     retraction = commands.add_parser("retract")
@@ -332,13 +340,15 @@ def execute(args: argparse.Namespace) -> object:
             "denoising": "FEATURE_NOT_SUPPORTED",
             "local_models": "EXPLICIT_ENABLE_AND_PINNED_ASSETS_REQUIRED",
             "external_workers": "FEATURE_NOT_SUPPORTED",
-            "physical_purge": "PENDING_ONLY",
+            "physical_purge": "EXPLICIT_LOCAL_STORE_ONLY",
             "consolidation": "C1_REVIEWED_ONLY",
             "runtime_schema": SCHEMA_VERSION,
             "backends": BACKENDS,
         }
     require(args.store is not None, "STORE_REQUIRED")
     host = HostIdentity(Namespace(args.tenant, args.workspace, args.partition), args.principal)
+    if args.command == "upgrade":
+        return upgrade(args.store, host)
     if args.command == "restore":
         with args.ledger.open("rb") as stream:
             raw = stream.read(16_777_217)
@@ -422,6 +432,8 @@ def execute(args: argparse.Namespace) -> object:
                 return engine.deny(args.selector, args.request_id, args.reason)
             case "audit":
                 return audit(engine)
+            case "purge":
+                return purge_content(engine, args.request_id, args.backup)
             case "purge-status":
                 return purge_status(engine.registry, args.request_id)
             case "retract":

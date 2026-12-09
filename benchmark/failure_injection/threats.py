@@ -29,6 +29,7 @@ FAULTS = "test_fault_matrix.py::"
 BUDGET = "test_resource_exhaustion.py::"
 AUDIT = "test_telemetry_privacy.py::"
 RESTORE = "test_restore.py::"
+PURGE = "test_purge.py::"
 
 BOUNDARIES = (
     Boundary(
@@ -75,6 +76,8 @@ BOUNDARIES = (
             "restore",
             "audit",
             "purge-status",
+            "purge",
+            "upgrade",
             "binding-project",
         ),
         (PATHS + "test_the_other_tenants_identifiers_answer_like_unknown_ones",),
@@ -85,8 +88,10 @@ BOUNDARIES = (
             PATHS + "test_export_and_restore_need_administration",
             PATHS + "test_an_atom_cannot_collect_more_relations_than_a_read_returns",
             AUDIT + "test_a_refused_attempt_is_counted_for_the_operator",
+            PATHS + "test_opening_an_older_store_is_refused_before_anything_is_written",
+            PURGE + "test_an_older_store_is_not_upgraded_by_opening_it",
+            PURGE + "test_purge_needs_admin_and_a_recorded_denial",
         ),
-        (PATHS + "test_undefended_opening_an_older_store_upgrades_it_before_any_access_check",),
         untested="timing channels; namespace-wide counters visible with READ (R41)",
     ),
     Boundary(
@@ -122,7 +127,16 @@ BOUNDARIES = (
         "a subject whose record was denied",
         "later reads, held packets, backups",
         "denied content is released again",
-        ("deny", "read", "recall", "continuity", "consolidate", "restore", "security-ledger"),
+        (
+            "deny",
+            "read",
+            "recall",
+            "continuity",
+            "consolidate",
+            "restore",
+            "security-ledger",
+            "purge",
+        ),
         (ERASURE + "test_every_reader_releases_the_record_before_the_denial_and_none_after",),
         (
             RESTORE + "test_a_derivation_recorded_after_the_backup_is_denied_with_its_input",
@@ -130,6 +144,8 @@ BOUNDARIES = (
             RESTORE + "test_a_store_holding_another_tenant_is_not_restored",
             ERASURE + "test_a_denial_while_publication_is_down_stays_denied_after_the_rebuild",
             ERASURE + "test_a_binding_projection_releases_nothing_after_a_denial",
+            PURGE + "test_purge_removes_the_bytes_that_denial_only_hid",
+            PURGE + "test_restoring_an_older_backup_erases_the_content_again",
         ),
         (
             ERASURE + "test_undefended_denied_bytes_stay_on_disk",
@@ -137,7 +153,7 @@ BOUNDARIES = (
             RESTORE + "test_undefended_a_shortened_ledger_with_a_new_digest_is_not_detected",
             RESTORE + "test_undefended_a_correction_made_after_the_backup_is_lost_with_its_effect",
         ),
-        untested="physical purge; anything learned from a record",
+        untested="disk blocks and older backups after a purge; anything learned from a record",
     ),
     Boundary(
         "storage faults",

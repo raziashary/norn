@@ -13,6 +13,7 @@ from norn.contracts.identity import canonical, digest, stable_id
 from norn.contracts.time import QueryClock, aware, stamp
 from norn.embedding.assets import fingerprint
 from norn.embedding.baseline import LocalModels, vector
+from norn.projection.purge import purged
 from norn.retrieval import dense, exact, lexical
 from norn.retrieval.contracts import EligibleCorpus, RecallRequest
 
@@ -90,10 +91,13 @@ def readback(
     store = artifacts(engine)
     result: dict[str, dict[str, Any]] = {}
     bytes_read = 0
+    gone = purged(engine, "projection_artifacts")
     with store.cached():
         for row in rows:
             if keys is not None and row["record_key"] not in keys:
                 continue
+            if row["artifact_digest"] in gone:
+                continue  # erased on request; its record is denied and never eligible
             if budget is not None:
                 budget.checkpoint()
             raw = store.read(row["artifact_digest"])

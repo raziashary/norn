@@ -528,15 +528,19 @@ class Engine:
                 )
                 if not live_page:
                     break
+            from norn.projection.local import readback
+            from norn.projection.purge import purged
+
+            erased = purged(restored, "source_blobs")
             for version in restored.db.connection.execute(
                 "SELECT id,byte_length FROM source_versions"
             ):
+                if version["id"] in erased:
+                    continue
                 require(
                     len(restored.sources.read(version["id"])) == version["byte_length"],
                     "BACKUP_READBACK",
                 )
-            from norn.projection.local import readback
-
             for manifest in restored.db.connection.execute(
                 "SELECT id FROM projection_manifests WHERE ns=?", (self.access.ns,)
             ):

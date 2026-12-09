@@ -81,6 +81,7 @@ def test_a_restore_keeps_later_restrictions_and_reports_what_it_left_out(tmp_pat
         "withdrawn": 0,
         "labels": 1,
         "revocations": 2,
+        "purges": 0,
     }
     assert receipt["not_applied"]["grants"] == [["newcomer", "*", "READ"]]
     assert receipt["commits_after_backup"] > 0
@@ -358,6 +359,7 @@ def test_an_older_backup_leaves_no_unrestricted_copy_in_the_restored_store(tmp_p
     Registry(old, SourceStore(root / "blobs"), access).ingest(request())
     old.close()
     shutil.copytree(root, tmp_path / "live")
+    Database(tmp_path / "live" / "canonical.sqlite3", upgrade=True).close()
     with Engine(tmp_path / "live", HOST) as engine:
         event = engine.db.connection.execute("SELECT id FROM events").fetchone()[0]
         engine.deny(event, "deny-1", "wrong")

@@ -1,6 +1,7 @@
-"""Rehearse a schema upgrade on a copy before the real store is opened.
+"""Upgrade a store on request, and rehearse the upgrade on a copy first.
 
-Opening an older store upgrades it in place (after writing a backup beside it). ``rehearse``
+Opening an older store refuses ``UPGRADE_REQUIRED``. ``upgrade`` checks ADMIN against the old
+store before it changes anything, then migrates (writing a backup beside it). ``rehearse``
 answers what that upgrade does to the rows you have, without writing to the original: it opens it
 read-only, copies it, upgrades the copy and compares every table that existed before.
 """
@@ -13,6 +14,7 @@ from typing import Any
 from norn.canonical.database import SCHEMA_VERSION, Database
 from norn.canonical.sources import safe_path
 from norn.contracts.errors import require
+from norn.governance.access import DENIED, HostIdentity
 
 # The upgrade itself writes here.
 BOOKKEEPING = {"schema_migrations", "migration_state"}
@@ -47,6 +49,23 @@ def differences(before: sqlite3.Connection, after: sqlite3.Connection) -> dict[s
     return report
 
 
+def upgrade(root: Path, host: HostIdentity) -> dict[str, Any]:
+    database = root / "canonical.sqlite3"
+    safe_path(database)
+    require(database.is_file(), "STORE_NOT_FOUND")
+    with closing(_read_only(database)) as original:
+        version = int(original.execute("PRAGMA user_version").fetchone()[0])
+        require(1 <= version <= SCHEMA_VERSION, "UNSUPPORTED_SCHEMA")
+        granted = original.execute(
+            "SELECT decision FROM scope_grants WHERE ns=? AND principal_id=? AND scope='*' "
+            "AND operation='ADMIN' ORDER BY security_epoch DESC LIMIT 1",
+            (host.namespace.key, host.principal),
+        ).fetchone()
+    require(granted is not None and granted[0] == "GRANT", DENIED)
+    Database(database, upgrade=True).close()
+    return {"from_version": version, "to_version": SCHEMA_VERSION}
+
+
 def rehearse(database: Path, workspace: Path) -> dict[str, Any]:
     safe_path(database)
     safe_path(workspace)
@@ -59,7 +78,7 @@ def rehearse(database: Path, workspace: Path) -> dict[str, Any]:
         require(1 <= version <= SCHEMA_VERSION, "UNSUPPORTED_SCHEMA")
         with closing(sqlite3.connect(copy)) as target:
             original.backup(target)
-        Database(copy).close()
+        Database(copy, upgrade=True).close()
         with closing(_read_only(copy)) as upgraded:
             report = differences(original, upgraded)
     return {

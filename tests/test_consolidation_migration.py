@@ -26,8 +26,8 @@ def tables(connection: sqlite3.Connection) -> set[str]:
     return {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 
 
-def test_a_fresh_store_is_version_seven_with_append_only_consolidation_tables(engine):
-    assert SCHEMA_VERSION == 7 and MIGRATIONS[-1] == "007_consolidation.sql"
+def test_a_fresh_store_has_append_only_consolidation_tables(engine):
+    assert MIGRATIONS[6] == "007_consolidation.sql"
     assert TABLES <= tables(engine.db.connection)
     triggers = {
         r[0]
@@ -45,9 +45,10 @@ def test_a_populated_v6_store_upgrades_after_a_backup_that_still_opens_at_six(tm
     first = Registry(old, SourceStore(root / "blobs"), access).ingest(request())
     assert not TABLES & tables(old.connection)
     old.close()
+    Database(root / "canonical.sqlite3", upgrade=True).close()
     with Engine(root, HOST) as upgraded:
         connection = upgraded.db.connection
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert upgraded.read(first["event_id"], clock()).serialize()["outcome"] == "SUPPORTED"
         backup = connection.execute(
             "SELECT backup_ref FROM schema_migrations WHERE version=7"

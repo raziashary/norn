@@ -25,16 +25,14 @@ def test_global_attempt_and_deadline_accounting():
         budget.checkpoint()
 
 
-def test_cancelled_query_has_safe_unavailable_envelope(engine):
+def test_a_query_cancelled_before_it_starts_is_refused_without_echoing_it(engine):
     engine.write(request())
     engine.project()
     stop = Event()
     stop.set()
-    result = engine.recall(
-        RecallRequest("CANARY_API_KEY_PRIVATE", clock()), cancelled=stop
-    ).serialize()
-    assert result["status"] == "VERIFICATION_UNAVAILABLE" and result["reason"] == "QUERY_CANCELLED"
-    assert not result["evidence"] and "CANARY_API_KEY_PRIVATE" not in str(result)
+    with pytest.raises(NornError, match="QUERY_CANCELLED") as refused:
+        engine.recall(RecallRequest("CANARY_API_KEY_PRIVATE", clock()), cancelled=stop)
+    assert "CANARY_API_KEY_PRIVATE" not in str(refused.value.envelope())
     good = engine.recall(RecallRequest("Alex", clock(), predicates=("parked_in",))).serialize()
     assert good["status"] == "SUPPORTED"
 

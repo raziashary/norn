@@ -14,7 +14,7 @@ from norn.integration.engine import Engine
 
 
 def approved(engine):
-    ids = [write(engine, f"d{i}") for i in range(3)]
+    ids = [write(engine, f"d{i}", hour=i) for i in range(3)]
     proposal = propose(engine, SPEC, clock())
     decide(engine, proposal, "APPROVED", "checked", clock())
     assert serve(engine, proposal, clock())["state"] == "APPROVED"
@@ -48,7 +48,7 @@ def test_new_evidence_does_not_stale_the_stated_support_set(engine):
 
 
 def test_a_denied_source_withholds_everything_and_leaves_a_purge_obligation(engine):
-    ids = [write(engine, f"d{i}") for i in range(3)]
+    ids = [write(engine, f"d{i}", hour=i) for i in range(3)]
     out = summarize(
         engine,
         SPEC,

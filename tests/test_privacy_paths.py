@@ -143,19 +143,20 @@ def test_export_and_restore_need_administration(engine, tmp_path):
     assert not list(tmp_path.glob("restored*"))
 
 
-def test_undefended_opening_an_older_store_upgrades_it_before_any_access_check(tmp_path):
+def test_opening_an_older_store_is_refused_before_anything_is_written(tmp_path):
     root = tmp_path / "old"
     path = root / "canonical.sqlite3"
     old = legacy_writer(Database(path, create=True, target=4))
     access = Access(old, HOST)
     access.bootstrap()
-    event = Registry(old, SourceStore(root / "blobs"), access).ingest(request())["event_id"]
+    Registry(old, SourceStore(root / "blobs"), access).ingest(request())
     old.close()
     before = hashlib.sha256(path.read_bytes()).hexdigest()
-    with Engine(root, HostIdentity(HOST.namespace, "stranger")) as stranger:
-        assert refusal(lambda: stranger.read(event, clock())) == HIDDEN
-    assert hashlib.sha256(path.read_bytes()).hexdigest() != before
-    assert list(root.glob("canonical.sqlite3.before-upgrade-*"))
+    assert refusal(lambda: Engine(root, HostIdentity(HOST.namespace, "stranger"))) == (
+        "UPGRADE_REQUIRED"
+    )
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == before
+    assert not list(root.glob("canonical.sqlite3.before-upgrade-*"))
 
 
 def command(monkeypatch, capsys, engine, principal, *arguments):

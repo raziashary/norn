@@ -67,6 +67,7 @@ def test_populated_schema2_upgrade_has_restorable_backup(tmp_path):
     access.bootstrap()
     receipt = Registry(db, SourceStore(root / "blobs"), access).ingest(request())
     db.close()
+    Database(root / "canonical.sqlite3", upgrade=True).close()
     with Engine(root, HOST) as upgraded:
         backup = upgraded.db.connection.execute(
             "SELECT backup_ref FROM schema_migrations WHERE version=3"

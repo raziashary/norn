@@ -48,13 +48,13 @@ def names(connection: sqlite3.Connection) -> set[str]:
 
 
 def test_the_catalog_is_version_six_and_a_fresh_store_has_every_graph_table(tmp_path):
-    assert SCHEMA_VERSION == 7 and MIGRATIONS[5] == "006_graph.sql"
+    assert MIGRATIONS[5] == "006_graph.sql"
     path = tmp_path / "fresh" / "canonical.sqlite3"
     Database(path, create=True).close()
     reopened = Database(path)  # a second open re-verifies catalog, digests and triggers
     try:
         connection = reopened.connection
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert GRAPH_TABLES <= names(connection)
         assert connection.execute("SELECT count(*) FROM relation_types").fetchone()[0] == 13
         causal = connection.execute(
@@ -69,9 +69,10 @@ def test_the_catalog_is_version_six_and_a_fresh_store_has_every_graph_table(tmp_
 
 def test_a_populated_v5_store_upgrades_after_a_verified_backup_and_keeps_its_rows(tmp_path):
     root, first, extra = seeded_v5_store(tmp_path)
+    Database(root / "canonical.sqlite3", upgrade=True).close()
     with Engine(root, HOST) as upgraded:
         connection = upgraded.db.connection
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         backup_ref = connection.execute(
             "SELECT backup_ref FROM schema_migrations WHERE version=6"
         ).fetchone()[0]
@@ -96,18 +97,19 @@ def test_a_failed_upgrade_leaves_the_v5_store_intact_and_retryable(tmp_path, mon
     with monkeypatch.context() as patch:
         patch.setattr(Database, "_immutability", injected)
         with pytest.raises(NornError, match="CANONICAL_TRANSACTION_FAILED"):
-            Database(path)
+            Database(path, upgrade=True)
     with sqlite3.connect(path, isolation_level=None) as raw:
         assert raw.execute("PRAGMA user_version").fetchone()[0] == 5
         assert raw.execute("SELECT dirty FROM migration_state").fetchone()[0] == 0
         assert not GRAPH_TABLES & names(raw)
+    Database(path, upgrade=True).close()
     with Engine(root, HOST) as retried:
         assert retried.read(first["event_id"], clock()).serialize()["atoms"]
     other, _f, _e = seeded_v5_store(tmp_path / "other")
     with sqlite3.connect(other / "canonical.sqlite3", isolation_level=None) as raw:
         raw.execute("CREATE TABLE graph_edges (stray TEXT)")
     with pytest.raises(NornError, match="SCHEMA_CATALOG_MISMATCH"):
-        Database(other / "canonical.sqlite3")
+        Database(other / "canonical.sqlite3", upgrade=True)
 
 
 def test_the_upgrade_refuses_to_run_when_the_backup_cannot_be_verified(tmp_path, monkeypatch):
@@ -120,7 +122,7 @@ def test_the_upgrade_refuses_to_run_when_the_backup_cannot_be_verified(tmp_path,
     with monkeypatch.context() as patch:
         patch.setattr(Database, "backup", refused)
         with pytest.raises(NornError, match="BACKUP_INTEGRITY"):
-            Database(path)
+            Database(path, upgrade=True)
     with sqlite3.connect(path, isolation_level=None) as raw:
         assert raw.execute("PRAGMA user_version").fetchone()[0] == 5
         assert raw.execute("SELECT dirty FROM migration_state").fetchone()[0] == 0
@@ -129,6 +131,7 @@ def test_the_upgrade_refuses_to_run_when_the_backup_cannot_be_verified(tmp_path,
 
 def test_a_restored_backup_is_a_working_v5_store_that_upgrades_again(tmp_path):
     root, first, _extra = seeded_v5_store(tmp_path)
+    Database(root / "canonical.sqlite3", upgrade=True).close()
     with Engine(root, HOST) as upgraded:
         backup_ref = upgraded.db.connection.execute(
             "SELECT backup_ref FROM schema_migrations WHERE version=6"
@@ -137,8 +140,10 @@ def test_a_restored_backup_is_a_working_v5_store_that_upgrades_again(tmp_path):
     (restored).mkdir()
     shutil.copy(backup_ref, restored / "canonical.sqlite3")
     shutil.copytree(root / "blobs", restored / "blobs")
+    Database(restored / "canonical.sqlite3", upgrade=True).close()
     with Engine(restored, HOST) as again:
-        assert again.db.connection.execute("PRAGMA user_version").fetchone()[0] == 7
+        version = again.db.connection.execute("PRAGMA user_version").fetchone()[0]
+        assert version == SCHEMA_VERSION
         assert again.read(first["event_id"], clock()).serialize()["atoms"]
 
 
@@ -180,6 +185,7 @@ def _edge(connection, edge_id, **overrides):
 
 def test_the_edge_constraints_accept_a_good_edge_and_refuse_each_bad_one(tmp_path):
     root, _first, _extra = seeded_v5_store(tmp_path)
+    Database(root / "canonical.sqlite3", upgrade=True).close()
     with Engine(root, HOST) as engine:
         connection = engine.db.connection
         _edge(connection, "edge_good")  # positive control: the same helper succeeds

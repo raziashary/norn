@@ -15,7 +15,7 @@ from norn.contracts.identity import digest
 from norn.contracts.time import Clock, aware, stamp, wall_clock
 
 APPLICATION_ID = 0x4E4F524E
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 MIGRATIONS = (
     "schema.sql",
     "002_governance.sql",
@@ -24,6 +24,7 @@ MIGRATIONS = (
     "005_indexes_support_time.sql",
     "006_graph.sql",
     "007_consolidation.sql",
+    "008_purge.sql",
 )
 MUTABLE_TABLES = {"namespaces", "migration_state"}
 
@@ -61,6 +62,7 @@ class Database:
         create: bool = False,
         target: int = SCHEMA_VERSION,
         clock: Clock = wall_clock,
+        upgrade: bool = False,
     ):
         require(target in range(1, SCHEMA_VERSION + 1), "UNSUPPORTED_SCHEMA")
         safe_path(path)
@@ -79,6 +81,8 @@ class Database:
             app = self.connection.execute("PRAGMA application_id").fetchone()[0]
             require((not existed and current == 0) or app == APPLICATION_ID, "FOREIGN_STORE")
             require(0 <= current <= target, "UNSUPPORTED_SCHEMA")
+            # Refused before anything is written: upgrading is a separate, authorized step.
+            require(not current or current == target or upgrade, "UPGRADE_REQUIRED")
             if current:
                 self._verify(current)
             if current < target:

@@ -20,6 +20,7 @@ from benchmark.runs.binding_report import observe
 from benchmark.runs.loss_diagnostics import verified_manifest
 from benchmark.runs.manifest import code_digest, file_digest, hardware, load, write_once
 from benchmark.statistics.paired import PairedValue, adjust_family, paired_difference
+from norn.canonical.database import Database
 from norn.contracts.errors import require
 from norn.contracts.identity import canonical, digest
 from norn.embedding import checkpoint
@@ -224,6 +225,8 @@ def prepare(
                 shutil.copyfile(source / relative, target)
                 artifacts[relative] = origin["artifacts"][relative]
             shutil.copytree(source / "stores" / role / qid, root / "stores" / role / qid)
+            # The source run may predate the current schema; only this copy is upgraded.
+            Database(root / "stores" / role / qid / "canonical.sqlite3", upgrade=True).close()
     jobs = {(j["arm"], j["seed"]): j for j in training["jobs"]}
     require(set(jobs) == {(a, s) for a in TRAINED for s in CONFIG["seeds"]}, "HELDOUT_JOBS_MISSING")
     checkpoints = {}

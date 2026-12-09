@@ -66,9 +66,9 @@ def test_failed_upgrade_rolls_back_without_bricking_the_store(tmp_path, monkeypa
     with monkeypatch.context() as patch:
         patch.setattr(Database, "_immutability", broken)
         with pytest.raises(NornError, match="INJECTED_MIGRATION_FAILURE"):
-            Database(path)
+            Database(path, upgrade=True)
     # The marker must not outlive a rolled-back transaction; a later healthy attempt succeeds.
-    upgraded = Database(path)
+    upgraded = Database(path, upgrade=True)
     assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     upgraded.close()
 

@@ -1,8 +1,8 @@
 """P11-T12: what happens to reads while writes arrive.
 
-Recall refuses a store that is newer than its published projection, so a writer that does not
-republish takes reads away, and one that republishes takes some of them away. Three reader
-processes recall against one local store in three cells; every outcome is counted by code.
+Recall answers from the last publication and says how far behind it is (ADR-0041); before that it
+refused a store newer than its publication, which the committed ``p11_load.json`` measured. Three
+reader processes recall against one local store in three cells; every outcome is counted by code.
 Parameters are frozen in ``docs/development/evidence/p11_plan.md``. This reaches the system
 through ``norn`` only.
 """

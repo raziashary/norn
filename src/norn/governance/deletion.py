@@ -183,11 +183,25 @@ def purge_status(registry: Registry, request_id: str) -> dict[str, object]:
         (registry.ns, request_id),
     ).fetchall()
     require(bool(rows), "NOT_AUTHORIZED_OR_NOT_FOUND")
+    erased = {
+        (str(row[0]), str(row[1]))
+        for row in registry.db.connection.execute(
+            "SELECT artifact,selector FROM purge_receipts "
+            "WHERE ns=? AND request_id=? AND phase='ERASED'",
+            (registry.ns, request_id),
+        )
+    }
     obligations = [dict(row) for row in rows]
+    for row in obligations:
+        if (row["artifact"], row["selector"]) in erased:
+            row["status"] = "ERASED"
+    pending = [row for row in obligations if row["status"] == "PENDING"]
     return {
         "request_id": request_id,
         "serving_denied": True,
-        "physical_purge_complete": False,
+        # Never true while a backup generation is outstanding, which Norn cannot verify.
+        "physical_purge_complete": not pending,
+        "live_store_purged": all(row["artifact"] == "backup_generations" for row in pending),
         "obligations": obligations,
         "manifest_digest": digest(canonical(obligations).encode()),
     }
