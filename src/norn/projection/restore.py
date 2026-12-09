@@ -97,6 +97,9 @@ def _latest(rows: list[dict[str, Any]], *key: str) -> dict[tuple[str, ...], dict
 def _copy(backup: Path, staging: Path) -> None:
     staging.mkdir(parents=True)
     shutil.copyfile(backup / "canonical.sqlite3", staging / "canonical.sqlite3")
+    if (backup / "packet.key").is_file():
+        safe_path(backup / "packet.key")
+        shutil.copyfile(backup / "packet.key", staging / "packet.key")
     for folder in ("blobs", "projections"):
         source = backup / folder
         if not source.is_dir():

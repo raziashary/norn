@@ -6,16 +6,21 @@ The local CLI is an OS/filesystem-trusted operator, not a network authenticator.
 
 import sqlite3
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from norn.canonical.database import Database
 from norn.canonical.outbox import allocate, publish
+from norn.canonical.sources import safe_path
 from norn.contracts.errors import NornError, require
 from norn.contracts.identity import Namespace, canonical, label
+from norn.contracts.time import stamp
 from norn.governance.eligibility import SCOPE_ALL, Eligibility
 
 DENIED = "NOT_AUTHORIZED_OR_NOT_FOUND"
 POLICY = "synthetic-pilot-v1"
+REFUSAL_LOG = "refusals.jsonl"
+MAX_REFUSAL_LOG_BYTES = 1_048_576
 
 
 @dataclass(frozen=True)
@@ -109,8 +114,27 @@ class Access:
         ).fetchone()
         return row is not None and self.acl_allows(operation, object_id)
 
+    def refused(self, operation: str) -> None:
+        """Note a refused attempt for the operator: time, principal and operation, no ids.
+
+        Best effort and bounded: a log that cannot be written never turns a refusal into
+        success. Wall time, so an injected recording clock is not advanced by a refusal.
+        """
+        path = self.db.path.parent / REFUSAL_LOG
+        line = {"at": stamp(datetime.now(UTC)), "principal": self.host.principal}
+        try:
+            safe_path(path)
+            if path.exists() and path.stat().st_size >= MAX_REFUSAL_LOG_BYTES:
+                return
+            with path.open("a", encoding="utf-8", newline="\n") as stream:
+                stream.write(canonical({**line, "operation": operation}) + "\n")
+        except OSError, NornError:
+            return
+
     def check(self, operation: str, object_id: str | None = None) -> int:
-        require(self.eligible(operation, object_id), DENIED)
+        if not self.eligible(operation, object_id):
+            self.refused(operation)
+            raise NornError(DENIED)
         return int(
             self.db.connection.execute(
                 "SELECT security_epoch FROM namespaces WHERE ns=?", (self.ns,)
@@ -119,8 +143,9 @@ class Access:
 
     def require_observer(self, *claims: str) -> None:
         """Only ADMIN may state that something was directly observed (ADR-0041)."""
-        if "DIRECT_OBSERVATION" in claims:
-            require(self.eligible("ADMIN"), "ORIGIN_NOT_PERMITTED")
+        if "DIRECT_OBSERVATION" in claims and not self.eligible("ADMIN"):
+            self.refused("ADMIN")
+            raise NornError("ORIGIN_NOT_PERMITTED")
 
     def recheck(self, operation: str, epoch: int, object_id: str | None = None) -> int:
         """Re-verify a read at query time; a label or grant change since ``epoch`` is reported as

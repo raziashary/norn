@@ -43,12 +43,38 @@ def test_a_context_too_large_to_resume_is_not_packed(engine):
         continuity.pack(engine, current, goal="too much")
 
 
+def atom_of(engine, packet):
+    """The atom behind the packet's first handle, looked up in the store the test owns."""
+    return engine.db.connection.execute(
+        "SELECT id FROM atoms WHERE ns=? AND event_id=?",
+        (engine.access.ns, packet["handles"][0]["event_id"]),
+    ).fetchone()[0]
+
+
+def test_a_packet_holds_nothing_a_guess_can_be_tested_against(engine):
+    packet = first_turn(engine)
+    atom = atom_of(engine, packet)
+    row = engine.registry.source_for_atom(atom)
+    held = json.dumps(packet)
+    for revealing in (atom, row["version_id"], row["digest"], row["source_id"]):
+        assert revealing not in held
+    assert set(packet["handles"][0]) == {"event_id", "ref", "assertion_status", "applicability"}
+
+
+def test_a_packet_does_not_resume_once_the_store_key_is_gone(engine):
+    packet = first_turn(engine)
+    assert continuity.resume(engine, packet, clock())["items"][0]["state"] == "CURRENT"
+    (engine.root / continuity.KEY_FILE).unlink()
+    got = continuity.resume(engine, packet, clock())
+    assert got["items"][0]["state"] == "UNAVAILABLE" and "ZoneA" not in json.dumps(got)
+
+
 def test_a_correction_between_turns_shows_as_changed(engine):
     packet = first_turn(engine)
     engine.write(
         request("fix", place="ZoneB"),
         correction=CorrectionRequest(
-            packet["handles"][0]["atom_id"], "SUPERSEDES", "parking", TUESDAY, None, "wrong-zone"
+            atom_of(engine, packet), "SUPERSEDES", "parking", TUESDAY, None, "wrong-zone"
         ),
     )
     got = continuity.resume(engine, packet, clock())
@@ -58,14 +84,19 @@ def test_a_correction_between_turns_shows_as_changed(engine):
 
 def test_a_denial_between_turns_leaves_no_text_or_reason_after_a_restart(engine):
     packet = first_turn(engine)
+    atom = atom_of(engine, packet)
+    version = engine.registry.source_for_atom(atom)["version_id"]
     engine.deny(
-        stable_id("source", engine.access.ns, packet["handles"][0]["source_version"]),
+        stable_id("source", engine.access.ns, version),
         "erase",
         "synthetic-control",
     )
     with Engine(engine.root, engine.access.host) as later:
         got = continuity.resume(later, packet, clock())
-    assert got["items"] == [{"atom_id": packet["handles"][0]["atom_id"], "state": "UNAVAILABLE"}]
+    handle = packet["handles"][0]
+    assert got["items"] == [
+        {"event_id": handle["event_id"], "ref": handle["ref"], "state": "UNAVAILABLE"}
+    ]
     assert "ZoneA" not in json.dumps(got)
 
 
@@ -111,7 +142,7 @@ def test_a_damaged_packet_is_refused(engine, damage):
 
 def test_a_forged_handle_shows_nothing_of_the_real_source(engine):
     packet = first_turn(engine)
-    packet["handles"][0]["sha256"] = "0" * 64
+    packet["handles"][0]["ref"] = "0" * 64
     got = continuity.resume(engine, packet, clock())
     assert got["items"][0]["state"] == "UNAVAILABLE" and "ZoneA" not in json.dumps(got)
 

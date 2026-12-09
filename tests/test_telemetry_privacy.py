@@ -32,6 +32,8 @@ KEYS = {
     "denials",
     "pending_purges",
     "grant_decisions",
+    "refused_attempts",
+    "refusal_log_full",
 }
 
 
@@ -51,7 +53,8 @@ def test_the_audit_view_counts_without_naming(engine):
     view = audit(engine)
     assert set(view) == KEYS and view["publication"] == "BEHIND"
     assert (view["events"], view["denials"]) == (1, 1) and view["pending_purges"] > 0
-    assert all(type(v) is int for k, v in view.items() if k != "publication")
+    texts = {"publication", "refusal_log_full"}
+    assert all(type(v) is int for k, v in view.items() if k not in texts)
     for secret in (CANARY, "canary", receipt["event_id"], HOST.namespace.tenant):
         assert not occurrences(secret, view)
     with Engine(engine.root, HostIdentity(HOST.namespace, "principal-canary")) as reader:
@@ -106,13 +109,16 @@ def test_only_the_asset_fetcher_can_reach_a_network():
     assert reaching == {"embedding/assets.py"}
 
 
-def test_undefended_a_refused_attempt_leaves_no_record(engine):
+def test_a_refused_attempt_is_counted_for_the_operator(engine):
     engine.write(request())
-    before = (audit(engine), engine.journal())
+    before, journal = audit(engine), engine.journal()
     with Engine(engine.root, HostIdentity(HOST.namespace, "stranger")) as stranger:
         with pytest.raises(NornError, match="NOT_AUTHORIZED_OR_NOT_FOUND"):
             stranger.journal()
-    assert (audit(engine), engine.journal()) == before
+    after = audit(engine)
+    assert after["refused_attempts"] == before["refused_attempts"] + 1
+    # The note is operator telemetry, never a canonical record.
+    assert engine.journal() == journal and after["commit_seq"] == before["commit_seq"]
 
 
 def test_the_local_commands_open_no_connection(engine, monkeypatch):

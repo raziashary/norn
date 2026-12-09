@@ -84,11 +84,9 @@ BOUNDARIES = (
             PATHS + "test_a_grant_lost_between_ranking_and_release_releases_nothing",
             PATHS + "test_export_and_restore_need_administration",
             PATHS + "test_an_atom_cannot_collect_more_relations_than_a_read_returns",
+            AUDIT + "test_a_refused_attempt_is_counted_for_the_operator",
         ),
-        (
-            PATHS + "test_undefended_opening_an_older_store_upgrades_it_before_any_access_check",
-            AUDIT + "test_undefended_a_refused_attempt_leaves_no_record",
-        ),
+        (PATHS + "test_undefended_opening_an_older_store_upgrades_it_before_any_access_check",),
         untested="timing channels; namespace-wide counters visible with READ (R41)",
     ),
     Boundary(

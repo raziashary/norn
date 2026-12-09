@@ -493,6 +493,10 @@ class Engine:
             if len(path.name) == 64:
                 self.sources.read(path.name)
                 shutil.copyfile(path, blobs / path.name)
+        key = self.root / "packet.key"
+        if key.is_file():
+            safe_path(key)
+            shutil.copyfile(key, destination / "packet.key")
         projection_root = self.root / "projections"
         if projection_root.exists():
             projection_store = SourceStore(projection_root)

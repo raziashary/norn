@@ -5,19 +5,28 @@ every handle again from the canonical store under current access, so a correctio
 revocation recorded between the turns is visible, and a packet is never a source of truth. The
 packet comes back from the caller and is checked as untrusted input.
 
-The caller keeps the packet, so Norn cannot purge it: identifiers, digests of the quoted spans
-and the omission count stay in it after a denial.
+A handle is an event id and a keyed seal over the atom and its citation. The key stays in the
+store, so a holder of the packet cannot test a guessed sentence against it (atom ids, source
+digests and offsets would each allow that). The caller keeps the packet, so Norn cannot purge
+it: event ids and the omission count stay in it after a denial.
 """
 
+import hashlib
+import hmac
+import os
+import secrets
+from pathlib import Path
 from typing import Any
 
+from norn.canonical.sources import safe_path
 from norn.contracts.errors import NornError, require
-from norn.contracts.identity import label
+from norn.contracts.identity import canonical, label
 from norn.contracts.time import QueryClock
 from norn.integration.context import HANDLE_FIELDS, NOTICE
 from norn.integration.engine import Engine
 
-SCHEMA = 1
+SCHEMA = 2
+KEY_FILE = "packet.key"
 MAX_ITEMS = 64
 MAX_ATTEMPTS = 8
 MAX_NOTE = 500
@@ -35,7 +44,31 @@ _KEYS = {
     "unverified_attempts",
     "packed",
 }
-_HANDLE = {*HANDLE_FIELDS, "assertion_status", "applicability"}
+_HANDLE = {"event_id", "ref", "assertion_status", "applicability"}
+
+
+def _key(root: Path, *, create: bool) -> bytes | None:
+    """The store's seal key; only packing creates it."""
+    path = root / KEY_FILE
+    safe_path(path)
+    if create:
+        try:
+            with open(path, "xb", opener=lambda p, f: os.open(p, f, 0o600)) as stream:
+                stream.write(secrets.token_bytes(32))
+        except FileExistsError:
+            pass
+    try:
+        key = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    require(len(key) == 32, "PACKET_KEY_INTEGRITY")
+    return key
+
+
+def _seal(engine: Engine, key: bytes, handle: dict[str, Any]) -> str:
+    covered = [engine.access.ns, engine.access.host.principal]
+    covered.extend(handle[name] for name in HANDLE_FIELDS)
+    return hmac.new(key, canonical(covered).encode(), hashlib.sha256).hexdigest()
 
 
 def _note(value: object) -> None:
@@ -51,6 +84,9 @@ def pack(
     require(len(attempts) <= MAX_ATTEMPTS, "INVALID_PACKET")
     for attempt in attempts:
         _note(attempt)
+    engine.access.check("READ")
+    key = _key(engine.root, create=True)
+    assert key is not None  # created above
     return {
         "schema": SCHEMA,
         "namespace": engine.access.ns,
@@ -61,7 +97,8 @@ def pack(
         "gaps": list(current["missing_fields"]),
         "handles": [
             {
-                **item["handle"],
+                "event_id": item["handle"]["event_id"],
+                "ref": _seal(engine, key, item["handle"]),
                 "assertion_status": item["assertion_status"],
                 "applicability": item["applicability"],
             }
@@ -96,16 +133,14 @@ def _checked(engine: Engine, packet: object) -> dict[str, Any]:
     require(type(handles) is list and len(handles) <= MAX_ITEMS, "INVALID_PACKET")
     for handle in handles:
         require(type(handle) is dict and set(handle) == _HANDLE, "INVALID_PACKET")
-        for name in _HANDLE - {"start_byte", "end_byte"}:
+        for name in _HANDLE:
             label(handle[name])
-        require(
-            type(handle["start_byte"]) is int and type(handle["end_byte"]) is int, "INVALID_PACKET"
-        )
     return packet
 
 
 def _reread(engine: Engine, handle: dict[str, Any], clock: QueryClock) -> dict[str, Any]:
-    gone = {"atom_id": handle["atom_id"], "state": "UNAVAILABLE"}
+    gone = {"event_id": handle["event_id"], "ref": handle["ref"], "state": "UNAVAILABLE"}
+    key = _key(engine.root, create=False)
     try:
         event = engine.read(handle["event_id"], clock).serialize()
     except NornError as error:
@@ -114,27 +149,27 @@ def _reread(engine: Engine, handle: dict[str, Any], clock: QueryClock) -> dict[s
             return gone
         raise
     for atom in event["atoms"]:
-        if atom["atom_id"] != handle["atom_id"]:
-            continue
         for citation in atom["citations"]:
-            if all(
-                citation[name] == handle[name]
-                for name in ("source_version", "start_byte", "end_byte", "sha256")
+            found = {"event_id": handle["event_id"], "atom_id": atom["atom_id"]}
+            found.update({name: citation[name] for name in HANDLE_FIELDS if name in citation})
+            if key is None or not hmac.compare_digest(
+                _seal(engine, key, found).encode(), handle["ref"].encode()
             ):
-                same = (
-                    atom["assertion_status"] == handle["assertion_status"]
-                    and atom["applicability"] == handle["applicability"]
-                )
-                return {
-                    "atom_id": atom["atom_id"],
-                    "state": "CURRENT" if same else "CHANGED",
-                    "handle": {name: handle[name] for name in HANDLE_FIELDS},
-                    "value": atom["value"],
-                    "origin": atom["origin"],
-                    "assertion_status": atom["assertion_status"],
-                    "applicability": atom["applicability"],
-                    "quoted_source": citation["text"],
-                }
+                continue
+            same = (
+                atom["assertion_status"] == handle["assertion_status"]
+                and atom["applicability"] == handle["applicability"]
+            )
+            return {
+                "atom_id": atom["atom_id"],
+                "state": "CURRENT" if same else "CHANGED",
+                "handle": found,
+                "value": atom["value"],
+                "origin": atom["origin"],
+                "assertion_status": atom["assertion_status"],
+                "applicability": atom["applicability"],
+                "quoted_source": citation["text"],
+            }
     return gone
 
 

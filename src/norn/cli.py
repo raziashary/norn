@@ -5,7 +5,7 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from norn import __version__
 from norn.canonical.corrections import CorrectionRequest, retract
@@ -133,8 +133,19 @@ def parse_write(raw: object, host: HostIdentity) -> tuple[WriteRequest, Correcti
     )
 
 
+TIMED_OUT = {"QUERY_DEADLINE", "QUERY_CANCELLED"}
+
+
+class _Parser(argparse.ArgumentParser):
+    """Argument errors use the same JSON envelope as every other refusal."""
+
+    def error(self, message: str) -> NoReturn:
+        # The message can quote argument values, so it is not repeated.
+        raise NornError("INVALID_ARGUMENTS")
+
+
 def parser() -> argparse.ArgumentParser:
-    result = argparse.ArgumentParser(description=__doc__)
+    result = _Parser(description=__doc__)
     result.add_argument("--store", type=Path)
     result.add_argument("--tenant", default="synthetic")
     result.add_argument("--workspace", default="pilot")
@@ -427,20 +438,34 @@ def execute(args: argparse.Namespace) -> object:
     raise NornError("FEATURE_NOT_SUPPORTED")
 
 
+def _envelope(error: NornError) -> None:
+    print(json.dumps(error.envelope(), sort_keys=True))
+
+
 def main() -> int:
-    args = parser().parse_args()
+    """Exit 0 answered, 2 refused, 3 storage or internal failure, 4 deadline or cancellation."""
     try:
+        args = parser().parse_args()
         result = execute(args)
         print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
-        return 0
+        # A recall cut short still prints what it knows, but is not a success.
+        cut = isinstance(result, dict) and result.get("reason") in TIMED_OUT
+        return 4 if cut else 0
     except NornError as error:
-        print(json.dumps(error.envelope(), sort_keys=True))
-        return 2
+        _envelope(error)
+        return 4 if error.code in TIMED_OUT else 2
     except ValueError, TypeError, KeyError, UnicodeError, RecursionError:
-        print(json.dumps(NornError("INVALID_REQUEST").envelope(), sort_keys=True))
+        _envelope(NornError("INVALID_REQUEST"))
         return 2
     except sqlite3.Error, OSError:
-        print(json.dumps(NornError("STORAGE_UNAVAILABLE", "storage").envelope(), sort_keys=True))
+        _envelope(NornError("STORAGE_UNAVAILABLE", "storage"))
+        return 3
+    except KeyboardInterrupt:
+        _envelope(NornError("QUERY_CANCELLED", "interrupted"))
+        return 4
+    except Exception as error:
+        # The type name only: an exception message can carry source text.
+        _envelope(NornError("INTERNAL_ERROR", type(error).__name__))
         return 3
 
 
