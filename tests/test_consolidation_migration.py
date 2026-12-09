@@ -65,7 +65,7 @@ def test_a_populated_v6_store_upgrades_after_a_backup_that_still_opens_at_six(tm
 
 def test_a_backup_carries_approved_aggregates(tmp_path, engine):
     for index in range(2):
-        write(engine, f"d{index}")
+        write(engine, f"d{index}", hour=index)
     proposal = propose(engine, SPEC, clock())
     decide(engine, proposal, "APPROVED", "checked", clock())
     destination = tmp_path / "copy" / "canonical.sqlite3"

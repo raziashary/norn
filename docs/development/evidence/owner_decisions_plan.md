@@ -92,3 +92,36 @@ erasure from backups, no external benchmark comparison, no security certificatio
 Targeted tests per unit; then `ruff check`, `ruff format --check src benchmark tests`, `mypy`,
 both document checks, the full suite, a `norn` command-line smoke through write, project, write,
 recall, deny, purge, and the P11 load run repeated for the reads-under-writer figure.
+
+## Changes after the start adversary (Claude Haiku 5.5, high effort, 20 findings)
+
+These replace the text above where they differ.
+
+- **Purge scope (finding 1).** Purge erases only what the denial names directly: a source's events,
+  atoms and blobs; an event's atoms; an atom; an entity's atoms when the entity itself is the
+  selector. Records hidden only because they share an entity, a relation or lineage with it (a
+  correction, for example) are listed as hidden and not erased. Denying them directly erases them.
+- **Purge mechanics (2, 3, 12, 17).** One `BEGIN IMMEDIATE` transaction drops and recreates the
+  exact immutability triggers, replaces values with valid placeholders and writes `INTENT` rows.
+  Files are removed after it, then `ERASED` rows are written. A missing file is accepted only where
+  an intent row exists. Erased columns: `atoms.object_value`, `atoms.qualifiers`,
+  `assertion_events.reason` of erased atoms, `entity_aliases.label`, `events.occurrence`,
+  consolidation statements. Kept and stated: identifiers, digests, predicates, the denial reason.
+  The claim is "removed from the store's own files, checked by canary", never physical erasure of
+  the disk.
+- **Restore (4).** The ledger carries purged request ids and restore erases them again in the new
+  store.
+- **Checkpoints (5).** Binding checkpoints are shared and are never removed; the report lists them.
+- **Stale serving (6, 9).** Coverage is `DEGRADED` with `projection_state: STALE`; every count is
+  taken after eligibility. One read transaction covers a recall, and a denial committed during it
+  fails the query as `QUERY_SECURITY_CHANGED`.
+- **Publication (7).** Refused after an access change (epoch) or a denial with a later sequence.
+- **WAL and upgrade (8, 16).** A refused open writes nothing; WAL is set only on a store already at
+  the current schema; backups are single self-contained files taken in one step.
+- **Packet (10).** The seal covers principal, event, atom and citation, so resume finds exactly one
+  citation. Backup and restore carry `packet.key`. Packets already issued keep their digests.
+- **Refusal log (11).** Written only where a check raises; it holds time, principal and operation,
+  no object ids; it stops at 1 MB and `audit` says so.
+- **Cards (13).** P11-T09 becomes DEFERRED, not DONE: the local purge is built, but the card asks
+  for external generations that do not exist.
+- **Approval (18).** A dissenting report counts as a distinct report, as the owner's wording says.

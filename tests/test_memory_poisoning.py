@@ -89,21 +89,21 @@ def test_undefended_reworded_copies_count_as_separate_sources(engine):
     assert compute(engine, SPEC, clock(valid=TUESDAY)).result()["denominator"] == 3
 
 
-def test_undefended_a_writer_can_declare_its_own_text_a_direct_observation(engine):
+def test_a_writer_cannot_declare_its_own_text_a_direct_observation(engine):
+    forged = claim(
+        "forged",
+        "Alex parked in ZoneZ.",
+        origin=Epistemic.DIRECT_OBSERVATION,
+        producer="mallory",
+    )
     with writer(engine) as mallory:
-        receipt = mallory.write(
-            claim(
-                "forged",
-                "Alex parked in ZoneZ.",
-                origin=Epistemic.DIRECT_OBSERVATION,
-                producer="mallory",
-            )
-        )
-    view = engine.read(receipt["event_id"], clock()).serialize()
-    assert view["outcome"] == "SUPPORTED"
-    assert view["atoms"][0]["origin"] == "DIRECT_OBSERVATION"
-    # The one mark against it: the assertion's authority is still unverified.
-    assert view["atoms"][0]["authority"] == "UNVERIFIED"
+        with pytest.raises(NornError, match="ORIGIN_NOT_PERMITTED"):
+            mallory.write(forged)
+        # Positive control: the same writer may report it, labelled as its own report.
+        receipt = mallory.write(claim("said", "Alex parked in ZoneZ.", producer="mallory"))
+    assert engine.read(receipt["event_id"], clock()).serialize()["atoms"][0]["origin"] != (
+        "DIRECT_OBSERVATION"
+    )
 
 
 def test_a_correction_cannot_move_a_report_to_another_name(engine):

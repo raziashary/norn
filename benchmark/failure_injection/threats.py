@@ -52,11 +52,9 @@ BOUNDARIES = (
             POISON
             + "test_an_inference_claiming_approval_is_not_support_and_a_writer_cannot_approve",
             POISON + "test_a_correction_cannot_move_a_report_to_another_name",
+            POISON + "test_a_writer_cannot_declare_its_own_text_a_direct_observation",
         ),
-        (
-            POISON + "test_undefended_a_writer_can_declare_its_own_text_a_direct_observation",
-            POISON + "test_undefended_reworded_copies_count_as_separate_sources",
-        ),
+        (POISON + "test_undefended_reworded_copies_count_as_separate_sources",),
     ),
     Boundary(
         "tenant and principal",

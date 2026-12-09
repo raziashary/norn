@@ -77,7 +77,8 @@ def declare_repost(registry: Registry, atom_id: str, repeats_atom: str) -> None:
     """Record that ``atom_id`` repeats ``repeats_atom``; the pair then counts once."""
     require(atom_id != repeats_atom, "INVALID_ORIGIN_LINK")
     with registry.db.transaction() as connection:
-        registry.access.check("WRITE")
+        # ADMIN: a declared repost lowers counts and can make an approval stale (ADR-0041).
+        registry.access.check("ADMIN")
         registry.source_for_atom(atom_id)
         registry.source_for_atom(repeats_atom)
         known = connection.execute(

@@ -95,6 +95,13 @@ class Registry:
         self.access.check("WRITE")
         self.access.check("READ")
         require(request.producer == self.access.host.principal, "UNTRUSTED_PRODUCER")
+        claims = [
+            claim
+            for atom in request.atoms
+            for claim in (atom.epistemic.origin, atom.epistemic.external)
+            if claim is not None
+        ]
+        self.access.require_observer(*claims)
         payload_digest = digest(
             canonical([request.payload(), correction.payload() if correction else None]).encode()
         )
@@ -124,6 +131,7 @@ class Registry:
             # so a slower writer cannot commit a later sequence with an earlier instant.
             now = self.db.now()
             self.access.check("WRITE")
+            self.access.require_observer(*(a.fixture.epistemic.external for a in extracted))
             prior = connection.execute(
                 "SELECT payload_digest,event_id FROM deliveries "
                 "WHERE ns=? AND producer=? AND delivery=?",

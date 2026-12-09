@@ -117,6 +117,11 @@ class Access:
             ).fetchone()[0]
         )
 
+    def require_observer(self, *claims: str) -> None:
+        """Only ADMIN may state that something was directly observed (ADR-0041)."""
+        if "DIRECT_OBSERVATION" in claims:
+            require(self.eligible("ADMIN"), "ORIGIN_NOT_PERMITTED")
+
     def recheck(self, operation: str, epoch: int, object_id: str | None = None) -> int:
         """Re-verify a read at query time; a label or grant change since ``epoch`` is reported as
         QUERY_SECURITY_CHANGED, a tombstone keeps its own immediate denial."""

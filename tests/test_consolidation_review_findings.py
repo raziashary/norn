@@ -54,7 +54,7 @@ def test_a_hidden_report_does_not_join_two_visible_ones(engine):
 
 
 def test_approval_refuses_a_count_that_omits_what_the_approver_can_read(engine):
-    atoms = [write(engine, f"d{i}") for i in range(3)]
+    atoms = [write(engine, f"d{i}", hour=i) for i in range(3)]
     with Engine(engine.root, hide(engine, atoms[0])) as reader:
         partial = propose(reader, SPEC, clock())
     with pytest.raises(NornError, match="INCOMPLETE_SUPPORT"):
@@ -66,7 +66,7 @@ def test_approval_refuses_a_count_that_omits_what_the_approver_can_read(engine):
 
 def test_evidence_written_after_the_proposal_does_not_block_its_approval(engine):
     write(engine, "a")
-    write(engine, "b")
+    write(engine, "b", hour=1)
     proposal = propose(engine, SPEC, clock())
     write(engine, "later")
     decide(engine, proposal, "APPROVED", "checked", clock())
@@ -127,7 +127,7 @@ def test_a_failed_summary_is_never_stored_without_its_rejection(engine):
 
 
 def test_a_denied_support_puts_the_approval_on_the_rederivation_list(engine):
-    atoms = [write(engine, f"d{i}") for i in range(3)]
+    atoms = [write(engine, f"d{i}", hour=i) for i in range(3)]
     proposal = propose(engine, SPEC, clock())
     decide(engine, proposal, "APPROVED", "checked", clock())
     assert pending_rederivation(engine, clock()) == []
@@ -139,7 +139,7 @@ def test_a_reader_who_cannot_see_a_copy_link_is_withheld_and_never_told_stale(en
     hidden = write(engine, "hidden", scope="other")
     a = write(engine, "a")
     b = write(engine, "b")
-    write(engine, "c")
+    write(engine, "c", hour=1)
     declare_repost(engine.registry, a, hidden)
     declare_repost(engine.registry, b, hidden)
     proposal = propose(engine, SPEC, clock())
@@ -153,7 +153,7 @@ def test_denying_the_linking_report_withholds_and_a_new_count_serves(engine):
     hidden = write(engine, "hidden", scope="other")
     a = write(engine, "a")
     b = write(engine, "b")
-    write(engine, "c")
+    write(engine, "c", hour=1)
     declare_repost(engine.registry, a, hidden)
     declare_repost(engine.registry, b, hidden)
     old = propose(engine, SPEC, clock())

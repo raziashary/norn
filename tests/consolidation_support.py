@@ -15,7 +15,13 @@ LATER = datetime(2031, 1, 1, tzinfo=UTC)
 
 
 def report(
-    name, value="regressed", *, wording=None, scope="deploys", origin=Epistemic.USER_REPORTED
+    name,
+    value="regressed",
+    *,
+    wording=None,
+    scope="deploys",
+    origin=Epistemic.USER_REPORTED,
+    hour=0,
 ):
     """One report; distinct names give distinct source bytes unless ``wording`` repeats them."""
     text = wording or f"Deploy {name}: latency {value}."
@@ -28,13 +34,14 @@ def report(
         EpistemicState(origin),
         (("scope", scope),),
     )
+    when = TUESDAY + timedelta(hours=hour)
     return WriteRequest(
         "operator",
         name,
         name,
         text.encode(),
-        TimeValue(TimeKind.EXACT, TUESDAY),
-        TUESDAY,
+        TimeValue(TimeKind.EXACT, when),
+        when,
         (atom,),
     )
 

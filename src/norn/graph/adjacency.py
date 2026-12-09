@@ -89,6 +89,7 @@ def write_edge(registry: Registry, spec: EdgeSpec) -> str:
     ns, access = registry.ns, registry.access
     with registry.db.transaction() as connection:
         access.check("WRITE")
+        access.require_observer(spec.epistemic)
         for node in (spec.source, spec.target):
             access.check("READ", node.id)
             row = connection.execute(

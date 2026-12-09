@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+from datetime import timedelta
 
 from conftest import REPO, TUESDAY
 
@@ -25,14 +26,14 @@ def run(tmp_path, *arguments, body=None):
     return done.returncode, json.loads(done.stdout or done.stderr)
 
 
-def event(name):
+def event(name, hour=0):
     text = f"Deploy {name}: latency regressed."
     return {
         "schema_version": 1,
         "delivery": name,
         "occurrence": name,
         "content": text,
-        "event_time": {"kind": "EXACT", "start": TUESDAY.isoformat()},
+        "event_time": {"kind": "EXACT", "start": (TUESDAY + timedelta(hours=hour)).isoformat()},
         "observed_at": TUESDAY.isoformat(),
         "atoms": [
             {
@@ -50,8 +51,8 @@ def event(name):
 
 def test_propose_review_and_show_through_the_command_line(tmp_path):
     assert run(tmp_path, "init")[0] == 0
-    for name in ("one", "two"):
-        assert run(tmp_path, "write", body=event(name))[0] == 0
+    for hour, name in enumerate(("one", "two")):
+        assert run(tmp_path, "write", body=event(name, hour))[0] == 0
     code, made = run(
         tmp_path,
         "consolidate",

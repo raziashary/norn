@@ -49,6 +49,25 @@ def reevaluate(engine: Engine, row: sqlite3.Row, clock: QueryClock) -> Aggregate
     return compute(engine, stored_spec(row), clock, restrict=stored_pairs(engine, row["id"]))
 
 
+def _distinct_reports(engine: Engine, aggregate: Aggregate) -> int:
+    """Counted reports that differ in producer, value or event time.
+
+    Counts stay per report; this only stops one account repeating one value at one time from
+    reaching approval alone. Other accounts or times pass it (ADR-0041).
+    """
+    seen = set()
+    for support in aggregate.supports:
+        if support.role not in {"SUPPORT", "EXCEPTION"}:
+            continue
+        row = engine.db.connection.execute(
+            "SELECT e.producer,a.object_value,e.event_time FROM atoms a "
+            "JOIN events e ON a.ns=e.ns AND a.event_id=e.id WHERE a.ns=? AND a.id=?",
+            (engine.access.ns, support.atom_id),
+        ).fetchone()
+        seen.add(tuple(row))
+    return len(seen)
+
+
 def decide(engine: Engine, proposal: str, decision: str, reason: str, clock: QueryClock) -> None:
     """An ADMIN approves or rejects. Approval re-checks, in one transaction, that the stored
     supports still give the result and that they are everything the approver could read when the
@@ -76,6 +95,11 @@ def decide(engine: Engine, proposal: str, decision: str, reason: str, clock: Que
             require(whole.result_digest() == row["result_digest"], "INCOMPLETE_SUPPORT")
             require(aggregate.denominator >= MIN_SOURCES, "INSUFFICIENT_SOURCES")
             require(not aggregate.ids("CONFLICT"), "LIVE_CONFLICT")
+            require(not aggregate.ids("UNKNOWN"), "UNKNOWN_SUPPORT")
+            require(
+                _distinct_reports(engine, aggregate) >= MIN_SOURCES,
+                "INSUFFICIENT_DISTINCT_REPORTS",
+            )
         connection.execute(
             "INSERT INTO consolidation_reviews VALUES(?,?,?,?,?,?)",
             (ns, proposal, decision, engine.access.host.principal, engine.db.now(), reason),
