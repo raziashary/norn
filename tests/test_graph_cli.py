@@ -169,16 +169,18 @@ def scenario(python: str, root: Path, model_root: Path | None = None) -> dict[st
     again = invoke("graph-status", principal="reader", expected=2)
     assert again["error"] == "NOT_AUTHORIZED_OR_NOT_FOUND"
 
-    # A newer canonical state makes the old projection stale: the status says so and the recall
-    # withholds its answer instead of claiming the older snapshot is current or that nothing exists.
+    # A newer canonical state makes the old projection stale: the status says so, and the recall
+    # answers from the older publication while saying how far behind it is (ADR-0041).
     write("wednesday", 21, "ZoneB")
     stale = invoke("graph-status")
     assert (
         stale["projection"]["state"] == "STALE" and "graph" not in stale["projection"]["published"]
     )
-    outage = recall("R0")
-    assert outage["status"] == "VERIFICATION_UNAVAILABLE" and outage["evidence"] == []
-    assert outage["reason"] == "PROJECTION_NOT_READY"
+    behind = recall("R0")
+    assert (behind["projection_state"], behind["coverage"]) == ("STALE", "DEGRADED")
+    # The new record is dated after the time asked about, so no eligible record is unindexed.
+    assert behind["unindexed_records"] == 0 and behind["evidence"]
+    assert "ZoneB" not in json.dumps(behind["evidence"])
     return {"refused": refused, "python": python, "models": model_root is not None}
 
 

@@ -3,6 +3,8 @@
 import json
 import shutil
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from threading import Event
 from typing import Any, Self
@@ -85,6 +87,12 @@ class Engine:
             self.close_models()
         finally:
             self.db.close()
+
+    @contextmanager
+    def read_snapshot(self) -> Iterator[None]:
+        """One consistent read of the canonical store; see ``Access.read_snapshot``."""
+        with self.access.read_snapshot(), self.sources.cached():
+            yield
 
     def close_models(self) -> None:
         if self.local_models is not None:

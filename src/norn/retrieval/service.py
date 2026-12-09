@@ -53,14 +53,22 @@ class RecallView:
 def recall(engine: Engine, request: RecallRequest, *, cancelled: Event | None = None) -> RecallView:
     budget = QueryBudget(request.deadline_ms, cancelled if cancelled is not None else Event())
     try:
+        budget.checkpoint()  # cancelled before it started: refused, with no document
         with budget.sqlite_guard(engine.db.connection):
-            return _run(engine, request, budget)
+            with engine.read_snapshot():
+                view, answered = _run(engine, request, budget)
+            # Outside the snapshot, so the release is checked against the store as it is now.
+            view.serialize()
+            if answered:
+                budget.checkpoint()
+            return view
     except BaseException:
         engine.close_models()
         raise
 
 
-def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> RecallView:
+def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> tuple[RecallView, bool]:
+    """The view, and whether it claims an answer that the deadline must still cover."""
     epoch = engine.access.check("READ")
     snapshot = (
         request.clock.snapshot
@@ -191,10 +199,7 @@ def _run(engine: Engine, request: RecallRequest, budget: QueryBudget) -> RecallV
         }
     )
     view = RecallView(engine, request, verified_hits, snapshot, epoch, data)
-    view.serialize()
-    if data["status"] != "VERIFICATION_UNAVAILABLE":
-        budget.checkpoint()
-    return view
+    return view, data["status"] != "VERIFICATION_UNAVAILABLE"
 
 
 def assemble_hits(

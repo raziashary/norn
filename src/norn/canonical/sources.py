@@ -4,6 +4,8 @@ import os
 import re
 import stat
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
@@ -49,6 +51,7 @@ class SourceSpan:
         )
 
 
+MAX_CACHED_BYTES = 33_554_432
 STAGING_PREFIX = ".pending-"
 STAGING_MAX_AGE_SECONDS = 3600
 
@@ -81,6 +84,8 @@ class SourceStore:
     def __init__(self, root: Path, *, binary: bool = False):
         # Canonical sources are UTF-8 text; derived artifacts may be binary.
         self.binary = binary
+        self._cache: dict[str, bytes] | None = None
+        self._cached_bytes = 0
         safe_path(root)
         self.root = root.absolute()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -89,7 +94,11 @@ class SourceStore:
     def _path(self, version: str) -> Path:
         require(re.fullmatch(r"[0-9a-f]{64}", version) is not None, "INVALID_DIGEST")
         path = self.root / version
-        safe_path(path)
+        if self._cache is None:
+            safe_path(path)
+        else:
+            # The folders above were checked when the cached read opened.
+            require(not _is_link(path), "UNSAFE_SOURCE_PATH")
         return path
 
     def stage(self, content: bytes) -> StagedSource:
@@ -151,7 +160,22 @@ class SourceStore:
             removed += 1
         return removed
 
+    @contextmanager
+    def cached(self) -> Iterator[None]:
+        """Content-addressed bytes never change, so one verified read serves a whole query."""
+        if self._cache is not None:
+            yield
+            return
+        safe_path(self.root)
+        self._cache, self._cached_bytes = {}, 0
+        try:
+            yield
+        finally:
+            self._cache = None
+
     def read(self, version: str) -> bytes:
+        if self._cache is not None and version in self._cache:
+            return self._cache[version]
         path = self._path(version)
         try:
             with path.open("rb") as stream:
@@ -164,6 +188,9 @@ class SourceStore:
         except FileNotFoundError:
             raise NornError("SOURCE_UNAVAILABLE", "source") from None
         require(digest(content) == version, "SOURCE_INTEGRITY")
+        if self._cache is not None and self._cached_bytes + len(content) <= MAX_CACHED_BYTES:
+            self._cache[version] = content
+            self._cached_bytes += len(content)
         return content
 
     def span(self, version: str, start: int, end: int) -> SourceSpan:

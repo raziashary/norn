@@ -5,6 +5,8 @@ The local CLI is an OS/filesystem-trusted operator, not a network authenticator.
 """
 
 import sqlite3
+from collections.abc import Hashable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -38,6 +40,8 @@ class Access:
         self.db = database
         self.host = host
         self.ns = host.namespace.key
+        # Answers kept for the length of one read snapshot, and never outside one.
+        self._memo: dict[Hashable, object] | None = None
         self._scoped = (
             database.connection.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='object_scopes'"
@@ -84,6 +88,37 @@ class Access:
             seq = allocate(connection, self.ns)
             publish(connection, self.ns, seq, "BOOTSTRAP", [])
 
+    def _moment(self) -> tuple[int, int]:
+        """What changes when access can have changed: the security epoch and the denials."""
+        row = self.db.connection.execute(
+            "SELECT security_epoch,(SELECT count(*) FROM deletion_requests WHERE ns=?) "
+            "FROM namespaces WHERE ns=?",
+            (self.ns, self.ns),
+        ).fetchone()
+        return (0, 0) if row is None else (int(row[0]), int(row[1]))
+
+    @contextmanager
+    def read_snapshot(self) -> Iterator[None]:
+        """One consistent view of the store, in which a permission answer cannot change.
+
+        Inside it each question is asked once. A denial or access change committed meanwhile
+        is invisible to the view, so the block fails if one arrived.
+        """
+        connection = self.db.connection
+        if connection.in_transaction:
+            yield
+            return
+        before = self._moment()
+        connection.execute("BEGIN")
+        self._memo = {}
+        try:
+            yield
+        finally:
+            self._memo = None
+            if connection.in_transaction:
+                connection.execute("COMMIT")  # nothing was written
+        require(self._moment() == before, "QUERY_SECURITY_CHANGED")
+
     def _gate(self, operation: str) -> bool:
         row = self.db.connection.execute(
             "SELECT decision FROM scope_grants WHERE ns=? AND principal_id=? AND scope='*' "
@@ -94,7 +129,13 @@ class Access:
 
     @property
     def labels(self) -> Eligibility:
-        return Eligibility(self.db.connection, self.ns, self.host.principal, scoped=self._scoped)
+        return Eligibility(
+            self.db.connection,
+            self.ns,
+            self.host.principal,
+            scoped=self._scoped,
+            memo=self._memo,
+        )
 
     def acl_allows(self, operation: str, object_id: str) -> bool:
         """Label eligibility only (no tombstone), for callers that drop rather than deny."""
@@ -103,6 +144,14 @@ class Access:
     def eligible(self, operation: str, object_id: str | None = None) -> bool:
         """The single non-raising rule; ``check`` is this plus the raising public contract."""
         require(operation in {"READ", "WRITE", "ADMIN"})
+        if self._memo is None:
+            return self._eligible(operation, object_id)
+        key = ("eligible", operation, object_id)
+        if key not in self._memo:
+            self._memo[key] = self._eligible(operation, object_id)
+        return bool(self._memo[key])
+
+    def _eligible(self, operation: str, object_id: str | None) -> bool:
         if not self._gate(operation):
             return False
         if object_id is None:
@@ -135,11 +184,16 @@ class Access:
         if not self.eligible(operation, object_id):
             self.refused(operation)
             raise NornError(DENIED)
-        return int(
+        if self._memo is not None and "epoch" in self._memo:
+            return int(str(self._memo["epoch"]))
+        epoch = int(
             self.db.connection.execute(
                 "SELECT security_epoch FROM namespaces WHERE ns=?", (self.ns,)
             ).fetchone()[0]
         )
+        if self._memo is not None:
+            self._memo["epoch"] = epoch
+        return epoch
 
     def require_observer(self, *claims: str) -> None:
         """Only ADMIN may state that something was directly observed (ADR-0041)."""

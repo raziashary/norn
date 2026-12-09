@@ -68,6 +68,13 @@ def _unindexed(engine: Engine, request: RecallRequest, snapshot: int) -> bool:
 def eligible(
     engine: Engine, request: RecallRequest, checkpoint: Callable[[], None] | None = None
 ) -> EligibleCorpus:
+    with engine.read_snapshot():
+        return _eligible(engine, request, checkpoint)
+
+
+def _eligible(
+    engine: Engine, request: RecallRequest, checkpoint: Callable[[], None] | None
+) -> EligibleCorpus:
     epoch = engine.access.check("READ")
     connection = engine.db.connection
     ns = engine.access.ns

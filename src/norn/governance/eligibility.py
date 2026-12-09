@@ -1,6 +1,7 @@
 """Per-object read eligibility from source scope labels (ADR-0029 P06-Q7, design section 2).
 
-Pure, non-raising and uncached: every call reads the current grants and labels. The rule:
+Pure and non-raising. Every call reads the current grants and labels, except inside a read
+snapshot (``Access.read_snapshot``), where they cannot change and are asked once. The rule:
 
 * A source carries one label (default ``'*'``, newest ``object_scopes`` row wins).
 * An operation on label S is allowed iff the newest ``scope_grants`` row for the principal,
@@ -18,6 +19,7 @@ consulted, so a label GRANT alone never opens a namespace whose '*' grant is rev
 
 import json
 import sqlite3
+from collections.abc import Callable, Hashable
 
 SCOPE_ALL = "*"
 _SOURCE_OF_SPAN = (
@@ -28,13 +30,30 @@ _SOURCE_OF_SPAN = (
 
 class Eligibility:
     def __init__(
-        self, connection: sqlite3.Connection, ns: str, principal: str, *, scoped: bool = True
+        self,
+        connection: sqlite3.Connection,
+        ns: str,
+        principal: str,
+        *,
+        scoped: bool = True,
+        memo: dict[Hashable, object] | None = None,
     ):
+        self.memo = memo
         # ``scoped`` is False on a store older than schema 6, which has no labels: every source
         # is then '*' and only the namespace grant decides, exactly as before.
         self.connection, self.ns, self.principal, self.scoped = connection, ns, principal, scoped
 
+    def _once[T](self, key: Hashable, ask: Callable[[], T]) -> T:
+        if self.memo is None:
+            return ask()
+        if key not in self.memo:
+            self.memo[key] = ask()
+        return self.memo[key]  # type: ignore[return-value]
+
     def decision(self, operation: str, label: str) -> bool:
+        return self._once(("decision", operation, label), lambda: self._decision(operation, label))
+
+    def _decision(self, operation: str, label: str) -> bool:
         row = self.connection.execute(
             "SELECT decision FROM scope_grants WHERE ns=? AND principal_id=? AND scope=? "
             "AND operation=? ORDER BY security_epoch DESC LIMIT 1",
@@ -45,6 +64,9 @@ class Eligibility:
         return label != SCOPE_ALL and self.decision(operation, SCOPE_ALL)
 
     def source_label(self, source_id: str) -> str:
+        return self._once(("label", source_id), lambda: self._source_label(source_id))
+
+    def _source_label(self, source_id: str) -> str:
         if not self.scoped:
             return SCOPE_ALL
         row = self.connection.execute(
@@ -179,4 +201,4 @@ class Eligibility:
         return sorted(denied)
 
     def denied_sources_json(self, operation: str) -> str:
-        return json.dumps(self.denied_sources(operation))
+        return self._once(("denied", operation), lambda: json.dumps(self.denied_sources(operation)))

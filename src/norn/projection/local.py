@@ -90,26 +90,27 @@ def readback(
     store = artifacts(engine)
     result: dict[str, dict[str, Any]] = {}
     bytes_read = 0
-    for row in rows:
-        if keys is not None and row["record_key"] not in keys:
-            continue
-        if budget is not None:
-            budget.checkpoint()
-        raw = store.read(row["artifact_digest"])
-        bytes_read += len(raw)
-        require(bytes_read <= 67_108_864, "PROJECTION_ARTIFACT_BUDGET")
-        if budget is not None:
-            budget.artifact(len(raw))
-        payload = decode_artifact(raw)
-        require(
-            type(payload) is dict
-            and payload.get("record_key") == row["record_key"]
-            and payload.get("span_digest") == row["span_digest"],
-            "PROJECTION_READBACK",
-        )
-        if current_revision and manifest["capability"] == "dense":
-            vector(payload["vector"])
-        result[row["record_key"]] = payload
+    with store.cached():
+        for row in rows:
+            if keys is not None and row["record_key"] not in keys:
+                continue
+            if budget is not None:
+                budget.checkpoint()
+            raw = store.read(row["artifact_digest"])
+            bytes_read += len(raw)
+            require(bytes_read <= 67_108_864, "PROJECTION_ARTIFACT_BUDGET")
+            if budget is not None:
+                budget.artifact(len(raw))
+            payload = decode_artifact(raw)
+            require(
+                type(payload) is dict
+                and payload.get("record_key") == row["record_key"]
+                and payload.get("span_digest") == row["span_digest"],
+                "PROJECTION_READBACK",
+            )
+            if current_revision and manifest["capability"] == "dense":
+                vector(payload["vector"])
+            result[row["record_key"]] = payload
     return result
 
 
