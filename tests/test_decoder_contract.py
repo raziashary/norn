@@ -25,7 +25,9 @@ def planted(n=96, seed=3):
     return codes, targets, np.ones((n, dec.FACETS))
 
 
-def decision(epochs=30, headroom=5, probe=0.01):
+def decision(epochs=30, headroom=5, probe=1.0):
+    """A generous probe: tests that train on the real clock must not fail on a loaded machine.
+    The cap itself is tested with an injected clock."""
     return dec.eligibility(headroom, probe, epochs)
 
 
@@ -117,7 +119,7 @@ def test_eligibility_is_decided_before_training_and_an_ineligible_branch_does_no
             dec.train(codes, targets, mask, refused)
     with pytest.raises(NornError, match=dec.NOT_ELIGIBLE):
         dec.train(codes, targets, mask, None)  # type: ignore[arg-type]
-    dec.train(codes, targets, mask, ok)  # the control
+    dec.train(codes, targets, mask, decision(epochs=10, headroom=3))  # the control
 
 
 def test_the_probe_based_wall_cap_stops_training():
