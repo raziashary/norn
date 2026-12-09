@@ -185,7 +185,7 @@ One run per size on one Windows machine: read the differences as indicative, not
 | ID | Sev | Location | Finding | Status | Reason deferred |
 |---|---|---|---|---|---|
 | P1-F6 | medium | `src/norn/canonical/migrations` | No index on `atoms(ns, object_ref)` | deferred | Schema migration; changes stored data |
-| P1-F7 | medium | `src/norn/retrieval/exact.py` | Recall rebuilds the eligible corpus per query | deferred | Design change to what ranking sees |
+| P1-F7 | medium | `src/norn/retrieval/exact.py` | Recall rebuilds the eligible corpus per query | deferred | Design change to what ranking sees; repeated reads within one query were removed later (ADR-0041, E-P12-002) |
 | P1-F12 | low | `src/norn` | Long functions and files | deferred | Outside this pass's theme |
 
 ## 11. Notes for the next pass

@@ -6,12 +6,13 @@ Evidence: E-P11-001. This is not a service level, a durability result or a state
 
 ## Backend
 
-One backend serves: SQLite in its rollback-journal (`delete`) mode on a local filesystem, one writer at a time. A reader
+One backend serves: SQLite on a local filesystem, one writer at a time. It ran in rollback-journal mode when this was
+measured; since ADR-0041 it runs WAL with synchronous FULL and backups are single files (see "After ADR-0041" below). A reader
 sees only committed work, and a second writer gives up after five seconds with `CANONICAL_TRANSACTION_FAILED` (before
 this phase it leaked a raw SQLite error). faiss is installed for offline studies only. No external vector, graph or
 cache store exists. `norn capabilities` lists this under `backends`.
 
-The MDP and the blueprint describe WAL in places. The code does not run WAL; switching is an owner decision.
+The sections down to "After ADR-0041" describe the store as it was on the first measurement; later sections update them.
 
 ## Reads while writes arrive
 
@@ -45,7 +46,31 @@ was made.
 Not measured: process memory, backlog or queue lag (there is no queue), convergence after a write, purge windows and
 recovery objectives.
 
+## After ADR-0041 (9 December 2026)
+
+Same probe, same machine, run again after the owner's decisions were built (`p11_load_wal.json`; code at 336d80a plus
+documents). SQLite WAL, recall answers from the last publication and says how far behind it is, and one read snapshot
+serves each recall.
+
+| Cell | Planned | Issued | Returned | Failed | Writer |
+|---|---|---|---|---|---|
+| readers_only | 1200 | 1157 | 1157 | 0 | none |
+| appending | 1200 | 477 | 477 | 0 | 873 appends |
+| appending_and_republishing | 1200 | 952 | 952 | 0 | 67 appends, 67 publications |
+
+Before: 150 of 150, 0 of 198 and 47 of 154. Every cell still ended at its 180 s cap, so no cell completed 1,200 reads.
+Latency, from the one cell with at least 1,000 returned reads (readers_only, three processes on four CPUs): p50 461 ms,
+p95 489 ms, p99 536 ms. Reads in the `appending` cell are slower (477 in the same time) because every appended record is
+unindexed and recall reads the whole eligible corpus; publishing clears that backlog. As before, every returned recall
+was `NOT_ESTABLISHED` because the probe names no predicate: this measures retrieval, not answers.
+
+One profile of a recall on a 200-record store, before and after the read snapshot: 4.8 s to 0.70 s, and 3.4 s at 1,000
+records (lexical arm, one machine, one run each, scratch script, no receipt). Recall still reads every eligible event
+before ranking (R58). This is not a capacity or service-level claim.
+
 ## Upgrades
+
+Opening an older store now refuses `UPGRADE_REQUIRED` and writes nothing; `norn upgrade` checks ADMIN first (R61).
 
 `canonical/migrate.py` copies a store, upgrades the copy and compares every row of every table that existed before. On
 synthetic one-event stores at schema 1 through 6, every row was unchanged at schema 7 and the original file's bytes did

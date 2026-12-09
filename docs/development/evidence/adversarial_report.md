@@ -5,6 +5,8 @@ Local single machine, synthetic data, disposable stores, no network or provider 
 `tests/test_threat_inventory.py` checks that every `norn` command appears in it and every named
 test exists. Passing tests show the listed attacks failed here. They are not a security guarantee.
 
+**Update, 9 December 2026 (ADR-0041, E-P12-002).** The table and the notes below describe the system as it was attacked. Since then: only ADMIN writes `DIRECT_OBSERVATION` or declares a repost; opening an older store is refused and writes nothing (R61); refused attempts are logged (R63); a deadline or cancellation exits 4 and unexpected errors print one JSON envelope (R62); handed-out packets carry sealed digests (R56); `norn purge` removes denied content from the live store (R64). Still true: reworded copies count as separate sources, denial alone leaves bytes on disk, a handed-out context keeps its text, the restore ledger is unsigned.
+
 ## Boundary to test
 
 | Boundary | Held under test | Not defended (failed negative control) | Not tested |

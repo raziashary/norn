@@ -2594,7 +2594,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk.
 - **Entry:** P08-T08; only retained or explicitly exploratory arms enabled.
 - **Exit:** Real next-turn consumer, corrections/as-of/deletion/case switching and source-compatible external tracks measured independently of generator quality.
-- **State:** BLOCKED (8 of 13 cards DONE, E-P09-001 and E-P09-002; T05, T06 and T10 to T12 need network access or a dependency decision; ADR-0036, plan in [p09_plan](evidence/p09_plan.md)).
+- **State:** DEFERRED (8 of 13 cards DONE, E-P09-001 and E-P09-002; T05, T06 and T10 to T12 deferred by the owner, ADR-0041, so the external-track part of the exit is not met; ADR-0036, plan in [p09_plan](evidence/p09_plan.md)).
 
 <a id="p09-t01"></a>
 
@@ -2673,7 +2673,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T05 — Adapt LongMemEval with source-compatible locators
 
 - [ ] **P09-T05**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `benchmark/adapters/longmemeval.py`, `tests/test_longmemeval_adapter.py`.
 - **Depends:** P09-T04.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2683,7 +2683,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No benchmark counts/version assumed from old blueprint; unsupported task or incompatible source declared rather than relabeled.
 - **Gate:** G-TRANSFER. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_longmemeval_adapter.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. BLOCKED: the dataset download needs network access that ADR-0030 does not give.
+- **Evidence:** NOT_RUN. BLOCKED: the dataset download needs network access that ADR-0030 does not give. Deferred 9 December 2026 (ADR-0041): reason: the owner closed the external benchmarks and comparators as unavailable, so no result is claimed for them; owner: project owner; destination: a later benchmark round that grants network access and a dependency decision.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t06"></a>
@@ -2691,7 +2691,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T06 — Adapt agentic trajectory benchmark track
 
 - [ ] **P09-T06**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `benchmark/adapters/trajectories.py`, `tests/test_trajectory_adapter.py`.
 - **Depends:** P09-T05.
 - **Source:** Longitudinal interactive agent memory; External benchmarks; Bitemporal reasoning; Confidence and selective risk; [design](#read-flow).
@@ -2701,7 +2701,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Public QA score cannot be called long-horizon agent memory proof; unavailable resource remains unsupported.
 - **Gate:** G-TRANSFER. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_trajectory_adapter.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN. BLOCKED: the trajectory dataset needs network access that ADR-0030 does not give.
+- **Evidence:** NOT_RUN. BLOCKED: the trajectory dataset needs network access that ADR-0030 does not give. Deferred 9 December 2026 (ADR-0041): reason: the owner closed the external benchmarks and comparators as unavailable, so no result is claimed for them; owner: project owner; destination: a later benchmark round that grants network access and a dependency decision.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p09-t07"></a>
@@ -2763,7 +2763,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T10 — Verify and adapt multi-vector comparator R4
 
 - [ ] **P09-T10**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `benchmark/adapters/colbert.py`, `benchmark/adapters/comparator_pins.py`, `tests/test_colbert_adapter.py`.
 - **Depends:** P09-T09.
 - **Source:** Retrieval comparator families; comparative fairness; external validity; [design](#evaluation).
@@ -2773,7 +2773,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Gold access, incompatible source locator, hidden model fallback and unequal undisclosed context invalidate results; unsupported arm cannot be scored as a real run.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; owning planned `tests/test_colbert_adapter.py` and pinned official comparator CLI in isolated approved environment. Bind exact commands before execution.
-- **Evidence:** NOT_RUN. BLOCKED: R4 needs a downloaded implementation and checkpoint and a dependency decision; unsupported disposition in `evidence/comparator_capabilities.md` awaits owner review.
+- **Evidence:** NOT_RUN. BLOCKED: R4 needs a downloaded implementation and checkpoint and a dependency decision; unsupported disposition in `evidence/comparator_capabilities.md` awaits owner review. Deferred 9 December 2026 (ADR-0041): reason: the owner closed the external benchmarks and comparators as unavailable, so no result is claimed for them; owner: project owner; destination: a later benchmark round that grants network access and a dependency decision.
 - **Completion:** Actual supported adapter proof or explicit owner-reviewed unavailable disposition; no fabricated implementation/performance claim.
 
 <a id="p09-t11"></a>
@@ -2781,7 +2781,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T11 — Verify and adapt official HippoRAG2 comparator R5
 
 - [ ] **P09-T11**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `benchmark/adapters/hipporag2.py`, `benchmark/adapters/comparator_pins.py`, `tests/test_hipporag_adapter.py`.
 - **Depends:** P09-T10.
 - **Source:** Retrieval comparator families; native system comparison; [design](#evaluation).
@@ -2791,7 +2791,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Oracle graph supplied only to R5/Norn, private evaluator imports, hidden provider use and source-version mismatch fail controlled pairing.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; `tests/test_hipporag_adapter.py` plus recorded upstream commands in isolated pinned environment, provider calls only explicitly enabled.
-- **Evidence:** NOT_RUN. BLOCKED: R5 needs the upstream package, models and extraction calls; unsupported disposition awaits owner review.
+- **Evidence:** NOT_RUN. BLOCKED: R5 needs the upstream package, models and extraction calls; unsupported disposition awaits owner review. Deferred 9 December 2026 (ADR-0041): reason: the owner closed the external benchmarks and comparators as unavailable, so no result is claimed for them; owner: project owner; destination: a later benchmark round that grants network access and a dependency decision.
 - **Completion:** Supported actual pipeline consumer or explicit reviewed unavailable disposition; R5 absence limits final superiority scope.
 
 <a id="p09-t12"></a>
@@ -2799,7 +2799,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P09-T12 — Adapt graph comparator R6 in matched and native tracks
 
 - [ ] **P09-T12**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `benchmark/adapters/graph_native.py`, `benchmark/adapters/comparator_pins.py`, `tests/test_graph_native_adapter.py`.
 - **Depends:** P09-T11.
 - **Source:** Retrieval comparator families; common-input and native product comparisons; [design](#evaluation).
@@ -2809,7 +2809,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Crippling native ingestion or giving the candidate hidden oracle structure cannot be advertised fair native comparison; unsupported configurations remain explicit.
 - **Gate:** G-RESEARCH.
 - **Commands:** UNIT + INTEGRATION + MEASURE; `tests/test_graph_native_adapter.py` and exact approved official CLI/config paths before execution.
-- **Evidence:** NOT_RUN. BLOCKED: no external graph system is approved or fetched; unsupported disposition awaits owner review.
+- **Evidence:** NOT_RUN. BLOCKED: no external graph system is approved or fetched; unsupported disposition awaits owner review. Deferred 9 December 2026 (ADR-0041): reason: the owner closed the external benchmarks and comparators as unavailable, so no result is claimed for them; owner: project owner; destination: a later benchmark round that grants network access and a dependency decision.
 - **Completion:** Verified actual comparator path or explicit reviewed unsupported disposition; no universal graph superiority from missing/unequal arms.
 
 <a id="p09-t13"></a>
@@ -2976,7 +2976,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Storage design replication sharding coherence; Failure containment; Recovery and migration.
 - **Entry:** P10-T07; backend and resource approvals.
 - **Exit:** External stores are explicit approved treatments; outbox replay snapshots erasure restore and shutdown verified under faults with measured workload limits.
-- **State:** BLOCKED.
+- **State:** DEFERRED (5 of 14 cards DONE, E-P11-001; the other 9 deferred by the owner, ADR-0041: no external store exists, so the external-store part of the exit is not met).
 
 <a id="p11-t01"></a>
 
@@ -3001,7 +3001,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T02 — Implement approved external vector projection adapter
 
 - [ ] **P11-T02**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/vector.py`, `tests/test_vector_projection.py`.
 - **Depends:** P11-T01.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3011,7 +3011,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Poisoned payload, wrong model and missing record cannot publish READY; disabled mode starts no service.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_vector_projection.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: no external vector backend approved (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: no external vector backend approved (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t03"></a>
@@ -3019,7 +3019,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T03 — Implement approved typed graph projection adapter
 
 - [ ] **P11-T03**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/graph.py`, `tests/test_graph_projection.py`.
 - **Depends:** P11-T02.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3029,7 +3029,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No raw Cypher from query, duplicate replay edge multiplicity or unrestricted neighbor leakage.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_graph_projection.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: no graph backend approved and the graph is disabled (ADR-0031) (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: no graph backend approved and the graph is disabled (ADR-0031) (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t04"></a>
@@ -3037,7 +3037,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T04 — Implement optional cache with current authorization
 
 - [ ] **P11-T04**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/cache.py`, `tests/test_cache_projection.py`.
 - **Depends:** P11-T03.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3047,7 +3047,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Stale revocation/TTL/Redis replication cannot authorize reads or canonical durability.
 - **Gate:** G-ACL. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_cache_projection.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: no cache backend approved (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: no cache backend approved (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t05"></a>
@@ -3055,7 +3055,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T05 — Own durable worker lease fence retry and dead letter
 
 - [ ] **P11-T05**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/worker.py`, `src/norn/projection/delivery.py`, `tests/test_delivery.py`.
 - **Depends:** P11-T04.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3065,7 +3065,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Permission/validation/corruption not retried as network fault; no retry storm or unbounded queue.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_delivery.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: delivery state needs new tables, a schema change for the owner (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: delivery state needs new tables, a schema change for the owner (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t06"></a>
@@ -3073,7 +3073,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T06 — Publish coherent capability snapshots and watermarks
 
 - [ ] **P11-T06**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/publish.py`, `tests/test_external_snapshots.py`.
 - **Depends:** P11-T05.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3083,7 +3083,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Per-index progress/counts cannot impersonate global consistent snapshot; partition-local seq not global order.
 - **Gate:** G-SNAPSHOT. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_external_snapshots.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: nothing external to publish (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: nothing external to publish (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t07"></a>
@@ -3091,7 +3091,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T07 — Rebuild shadow indexes and switch safely
 
 - [ ] **P11-T07**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/rebuild.py`, `tests/test_rebuild.py`.
 - **Depends:** P11-T06.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3101,7 +3101,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Mixed geometry/incomplete shadow cannot serve; old-generation cleanup needs retention authorization.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_rebuild.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: serving an older publication during a rebuild is an owner decision (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: serving an older publication during a rebuild is an owner decision (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t08"></a>
@@ -3127,7 +3127,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T09 — Propagate purge receipts through all derived artifacts
 
 - [ ] **P11-T09**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/purge.py`, `tests/test_external_purge.py`.
 - **Depends:** P11-T08.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3137,7 +3137,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No complete erasure from tombstone alone, stale backup restore or unverified model unlearning.
 - **Gate:** G-DELETION. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_external_purge.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: physical erasure is destructive and the schema allows only pending obligations (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: physical erasure is destructive and the schema allows only pending obligations (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: an explicit local purge now exists (E-P12-002), but no external generation exists to acknowledge a purge; owner: project owner; destination: with the first external store.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t10"></a>
@@ -3163,7 +3163,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T11 — Measure replica lag partition and shard locality
 
 - [ ] **P11-T11**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `benchmark/failure_injection/partitions.py`, `benchmark/runs/topology.py`, `tests/test_partition_behavior.py`.
 - **Depends:** P11-T10.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3173,7 +3173,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Different data models not called replicas; cross-partition sequence cannot fabricate global order or completeness.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_partition_behavior.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: no replica or shard approved (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: no replica or shard approved (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t12"></a>
@@ -3199,7 +3199,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P11-T13 — Prove graceful cancel drain and owned cleanup
 
 - [ ] **P11-T13**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `src/norn/projection/lifecycle.py`, `tests/test_shutdown.py`.
 - **Depends:** P11-T12.
 - **Source:** Storage design replication sharding coherence; Failure containment; Recovery and migration; [design](#operations).
@@ -3209,7 +3209,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Do not stop pre-existing services or orphan worker after timeout; no false completed ack.
 - **Gate:** G-OPS. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_shutdown.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** NOT_RUN: depends on the delivery state of P11-T05 (`evidence/p11_plan.md`, ADR-0039).
+- **Evidence:** NOT_RUN: depends on the delivery state of P11-T05 (`evidence/p11_plan.md`, ADR-0039). Deferred 9 December 2026 (ADR-0041): reason: the owner decided external stores and workers are not needed for this pilot; owner: project owner; destination: reopened only with a measured need the local store cannot meet.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p11-t14"></a>
@@ -3239,7 +3239,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Source headings:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats.
 - **Entry:** P11-T14; early security gates remain required throughout.
 - **Exit:** All declared trust boundaries and storage faults have actual consumer controls; remaining windows/unsupported cases reported without universal guarantees.
-- **State:** BLOCKED.
+- **State:** DEFERRED (7 of 9 cards DONE, E-P12-001; T02 and T07 deferred by the owner, ADR-0041; their negative proofs are not met).
 
 <a id="p12-t01"></a>
 
@@ -3264,7 +3264,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P12-T02 — Test prompt injection and forged authority end to end
 
 - [ ] **P12-T02**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `tests/test_memory_poisoning.py`, `benchmark/failure_injection/poisoning.py`.
 - **Depends:** P12-T01.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3274,7 +3274,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** Repetition/consolidation/model agreement cannot launder poison into independent evidence.
 - **Gate:** G-SECURITY. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_memory_poisoning.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P12-001: orders in sources grant nothing, but the negative proof fails: reworded copies count as independent sources (R52) and a writer can declare its own text observed. Both need an owner decision on the write contract.
+- **Evidence:** E-P12-001: orders in sources grant nothing, but the negative proof fails: reworded copies count as independent sources (R52) and a writer can declare its own text observed. Both need an owner decision on the write contract. Deferred 9 December 2026 (ADR-0041): reason: the owner chose to close P12 with this proof unmet; owner: project owner; destination: a later security round with an authorized model in the loop.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t03"></a>
@@ -3354,7 +3354,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 ### P12-T07 — Stress aggregate budgets retry storms and fairness
 
 - [ ] **P12-T07**
-- **State:** BLOCKED.
+- **State:** DEFERRED.
 - **Files:** `tests/test_resource_exhaustion.py`, `benchmark/failure_injection/exhaustion.py`.
 - **Depends:** P12-T06.
 - **Source:** Failure containment security privacy and operations; Memory poisoning and trust promotion; Internal-validity threats; [design](#security).
@@ -3364,7 +3364,7 @@ Command profile DOC is runnable now: `python docs/development/check_docs.py` and
 - **Negative proof:** No cascading retry ownership, private starvation or timeout presented complete.
 - **Gate:** G-BUDGET. Cross-cutting I1–I10 apply; later consumers keep their own obligations.
 - **Commands:** UNIT + INTEGRATION; MEASURE when changing a research result. Owning planned tests: `tests/test_resource_exhaustion.py`. Bind exact CLI/config/resource names in the evidence receipt before execution; planned paths are not runnable yet.
-- **Evidence:** E-P12-001: query limits, cancellation, deadline and a counted failed model call pass. No queue, admission control or fairness exists, and reads fail under a writer (R59).
+- **Evidence:** E-P12-001: query limits, cancellation, deadline and a counted failed model call pass. No queue, admission control or fairness exists, and reads fail under a writer (R59). Deferred 9 December 2026 (ADR-0041): reason: the owner chose to close P12 with this proof unmet; reads now continue under a writer, but no queue, admission control or fairness exists; owner: project owner; destination: a later serving round.
 - **Completion:** Owning positive/negative controls, actual consumer smoke, stack validation, evidence and review resolved. A file or proposal alone is not proof. Optional work may produce an explicit eligibility/unsupported disposition; it cannot claim an unexecuted algorithm was built or tested.
 
 <a id="p12-t08"></a>

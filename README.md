@@ -209,13 +209,16 @@ reads `STALE`.
 | `capabilities` | Reports what this build supports and what it refuses |
 | `init`, `write`, `read` | Create a store, append an event with atoms, read it as of a clock |
 | `project` | Build and verify the search projections |
-| `recall` | Answer from a verified snapshot with arm R0 to R3 |
+| `recall` | Answer with arm R0 to R3 from the last publication; says `STALE` when records or access rules are newer |
 | `binding-project`, `binding-recall` | Opt-in learned binding variants (B0 to B4, S3, S4) |
 | `continuity` | Pack attributed context for the next turn, and re-read it in a new process |
 | `retract` | End an assertion for a stated period and reason |
 | `consolidate` | Propose, review and show counts with sources; list stale ones |
 | `grant`, `revoke`, `deny` | Manage access; a denial stops serving at once |
 | `purge-status` | Show physical purge obligations |
+| `purge` | Irreversibly erase what a denial names (values, aliases and, where nothing live needs them, files) from the store, after a backup |
+| `upgrade` | Migrate a store from an older version; needs ADMIN |
+| `security-ledger`, `restore`, `audit` | Export restrictions, restore a backup with them, show operator counts |
 | `journal`, `backup` | Read the commit journal and copy the store |
 | `graph-status`, `resolve-time` | Report the graph state and resolve "yesterday" against a clock |
 
@@ -255,6 +258,7 @@ frozen for it, which is weaker than showing it cannot help.
 | P10 | Compressed vector codes against float32, 20,000 templated statements | Half-size floats kept 0.999 of the ten nearest and were slower here; smaller codes fitted on other sentences lost more: float32 stays | E-P10-001, ADR-0038 |
 | P11 | Reads while writes arrive, 200 records, one laptop | Recall took seconds; with a writer every 0.2 s no read was answered. Restore reapplies the denials and revocations in an exported ledger; writes after the backup are lost | E-P11-001 |
 | P12 | Attacks and faults through the engine and `norn` | Orders in sources grant nothing and no reader released a denied record. A writer can still declare its own text observed, reworded copies count as separate sources, and denied bytes stay on disk | E-P12-001 |
+| After P12 | The owner's fixes: admin-only observations, sealed packets, refusal log, explicit upgrade and purge, reads under a writer, faster recall | Recall of 200 records 4.8 s to 0.70 s in one scratch measurement on one laptop. Reworded copies still count and backups keep purged content | E-P12-002 |
 
 What comes next:
 

@@ -1,0 +1,71 @@
+{
+ "cells": {
+  "appending": {
+   "failures": [],
+   "reads": {
+    "answered": 477,
+    "answered_latency_ms": null,
+    "by_code": {
+     "NOT_ESTABLISHED": 477
+    },
+    "issued": 477,
+    "planned": 1200
+   },
+   "seconds": 182.476,
+   "writer": {
+    "appended": 873
+   }
+  },
+  "appending_and_republishing": {
+   "failures": [],
+   "reads": {
+    "answered": 952,
+    "answered_latency_ms": null,
+    "by_code": {
+     "NOT_ESTABLISHED": 952
+    },
+    "issued": 952,
+    "planned": 1200
+   },
+   "seconds": 182.205,
+   "writer": {
+    "appended": 67,
+    "published": 67
+   }
+  },
+  "readers_only": {
+   "failures": [],
+   "reads": {
+    "answered": 1157,
+    "answered_latency_ms": {
+     "p50": 461.186,
+     "p95": 489.331,
+     "p99": 536.272
+    },
+    "by_code": {
+     "NOT_ESTABLISHED": 1157
+    },
+    "issued": 1157,
+    "planned": 1200
+   },
+   "seconds": 180.935,
+   "writer": null
+  }
+ },
+ "environment": {
+  "cpu_count": 4,
+  "journal_mode": "wal",
+  "python": "3.14.7",
+  "sqlite": "3.50.4"
+ },
+ "parameters": {
+  "arm": "R0",
+  "cap_seconds": 180.0,
+  "events": 200,
+  "minimum_answered_for_latency": 1000,
+  "readers": 3,
+  "reads_per_reader": 400
+ },
+ "schema": 1,
+ "scope": "ONE_MACHINE; ONE_RUN; SYNTHETIC; LEXICAL_ARM; NOT_A_SERVICE_LEVEL"
+}

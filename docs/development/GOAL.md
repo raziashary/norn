@@ -30,7 +30,7 @@ Determine whether distinct functional views, aligned query-memory binding, contr
 | Outcome | Required capability / baseline | Owner and proof | State |
 |---|---|---|---|
 | O01 | Source-backed event/atom/edge identity and independent epistemic/time/scope contracts | P01 foundation complete, E-P01-003; later source/retrieval paths keep their own gates | DONE |
-| O02 | Current ACL, correction, historical knowledge and deletion controls | P01/P03 local controls verified; P11/P12 local controls with named failures (E-P12-001, R61, R63); P09 remains | IN_PROGRESS |
+| O02 | Current ACL, correction, historical knowledge and deletion controls | P01/P03 local controls verified; P11/P12 local controls and ADR-0041 changes (E-P12-001, E-P12-002, R52, R64); external transfer deferred | IN_PROGRESS |
 | O03 | Fair conventional strong baseline and evidence-qualified recall | P02/P03; E-P03-003; actual local field-support/measurement proof, scientific outcome INCONCLUSIVE | DONE |
 | O04 | Measured views/binding/loss/separation value or justified simpler winner | P04 DONE/E-P04-005, outcome INCONCLUSIVE; P05 DONE (E-P05-001 to E-P05-008, ADR-0028): held-out null, T0 retained as the simpler winner, learned codes carry no cross-pool identity; cards closed at the P05 end review; G-BINDING PASS, G-LEARNING and G-SEPARATION PARTIAL | IN_PROGRESS |
 | O05 | Measured graph activation benefit and false-association tradeoff | P06 DONE (E-P06-019 to E-P06-022, ADR-0031): null on the frozen margins, G0 retained, graph off; G-GRAPH/G-DIFFUSION; fixed-seed topology controls and path source proof | DONE_NULL |
