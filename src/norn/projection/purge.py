@@ -154,16 +154,30 @@ def _targets(engine: Engine, selector: str) -> Targets:
     ns = engine.access.ns
     found, versions = _direct(engine, selector)
     found.files["source_blobs"] = {v for v in versions if _blob_free(engine, v, found)}
-    for atom in found.atoms:
-        # Alias text copied from a span that no other atom reads.
+    for version in found.files["source_blobs"]:
+        # An alias label is a copy of text from its span, on whichever entity it names.
         found.aliases |= _ids(
             engine,
-            "SELECT x.id FROM atoms a JOIN entity_aliases x ON x.ns=a.ns "
-            "AND x.span_id=a.source_span_id AND x.entity_id=a.subject_ref "
-            "WHERE a.ns=? AND a.id=?",
+            "SELECT x.id FROM entity_aliases x JOIN source_spans s ON s.ns=x.ns "
+            "AND s.id=x.span_id WHERE x.ns=? AND s.version_id=?",
             ns,
-            atom,
+            version,
         )
+    # An entity with no external key whose every alias went holds nothing else of the source.
+    for entity in {
+        row[0]
+        for alias in found.aliases
+        for row in engine.db.connection.execute(
+            "SELECT entity_id FROM entity_aliases WHERE ns=? AND id=?", (ns, alias)
+        )
+    }:
+        key = engine.db.connection.execute(
+            "SELECT external_key FROM entities WHERE ns=? AND id=?", (ns, entity)
+        ).fetchone()
+        every = _ids(engine, "SELECT id FROM entity_aliases WHERE ns=? AND entity_id=?", ns, entity)
+        if key is not None and key[0] is None and every <= found.aliases:
+            found.objects.add(entity)
+    for atom in found.atoms:
         found.proposals |= _ids(
             engine,
             "SELECT p.id FROM consolidation_supports s JOIN consolidation_proposals p "

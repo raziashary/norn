@@ -89,3 +89,26 @@ def test_nothing_is_remembered_after_the_snapshot(engine):
         assert engine.access.eligible("READ", first["event_id"])
     engine.deny(first["event_id"], "after", "synthetic")
     assert not engine.access.eligible("READ", first["event_id"])
+
+
+@pytest.mark.parametrize("change", ["deny", "revoke"])
+def test_a_recall_fails_when_access_changes_while_it_runs(engine, monkeypatch, change):
+    from norn.retrieval import service
+
+    first = engine.write(request("first", place="ZoneA"))
+    engine.write(request("second", place="ZoneB"))
+    engine.project()
+    engine.access.grant("someone", "READ")
+    real = service.assemble_hits
+    with Engine(engine.root, HOST) as other:
+
+        def meanwhile(*args, **kwargs):
+            if change == "deny":
+                other.deny(first["event_id"], "meanwhile", "synthetic")
+            else:
+                other.access.grant("someone", "READ", revoke=True)
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(service, "assemble_hits", meanwhile)
+        with pytest.raises(NornError, match="QUERY_SECURITY_CHANGED"):
+            engine.recall(asked())

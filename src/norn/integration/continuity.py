@@ -44,19 +44,26 @@ _KEYS = {
     "unverified_attempts",
     "packed",
 }
-_HANDLE = {"event_id", "ref", "assertion_status", "applicability"}
+_HANDLE = {"event_id", "ref", "assertion_status", "applicability", "state_seal"}
 
 
 def _key(root: Path, *, create: bool) -> bytes | None:
     """The store's seal key; only packing creates it."""
     path = root / KEY_FILE
     safe_path(path)
-    if create:
+    if create and not path.exists():
+        # Written whole under another name, then linked: a reader never sees a short key, and
+        # two packers cannot replace each other's.
+        staged = path.with_name(f"{KEY_FILE}.{secrets.token_hex(8)}")
         try:
-            with open(path, "xb", opener=lambda p, f: os.open(p, f, 0o600)) as stream:
+            with open(staged, "xb", opener=lambda p, f: os.open(p, f, 0o600)) as stream:
                 stream.write(secrets.token_bytes(32))
-        except FileExistsError:
-            pass
+            try:
+                os.link(staged, path)
+            except FileExistsError:
+                pass
+        finally:
+            staged.unlink(missing_ok=True)
     try:
         key = path.read_bytes()
     except FileNotFoundError:
@@ -68,6 +75,13 @@ def _key(root: Path, *, create: bool) -> bytes | None:
 def _seal(engine: Engine, key: bytes, handle: dict[str, Any]) -> str:
     covered = [engine.access.ns, engine.access.host.principal]
     covered.extend(handle[name] for name in HANDLE_FIELDS)
+    return hmac.new(key, canonical(covered).encode(), hashlib.sha256).hexdigest()
+
+
+def _state_seal(engine: Engine, key: bytes, handle: dict[str, Any]) -> str:
+    """Binds the status a holder was told to its reference, so editing it is detected."""
+    covered = [engine.access.ns, engine.access.host.principal, "state"]
+    covered.extend(handle[name] for name in ("ref", "assertion_status", "applicability"))
     return hmac.new(key, canonical(covered).encode(), hashlib.sha256).hexdigest()
 
 
@@ -87,6 +101,15 @@ def pack(
     engine.access.check("READ")
     key = _key(engine.root, create=True)
     assert key is not None  # created above
+    handles = []
+    for item in current["items"]:
+        held = {
+            "event_id": item["handle"]["event_id"],
+            "ref": _seal(engine, key, item["handle"]),
+            "assertion_status": item["assertion_status"],
+            "applicability": item["applicability"],
+        }
+        handles.append({**held, "state_seal": _state_seal(engine, key, held)})
     return {
         "schema": SCHEMA,
         "namespace": engine.access.ns,
@@ -95,15 +118,7 @@ def pack(
         "status": current["status"],
         "reason": current["reason"],
         "gaps": list(current["missing_fields"]),
-        "handles": [
-            {
-                "event_id": item["handle"]["event_id"],
-                "ref": _seal(engine, key, item["handle"]),
-                "assertion_status": item["assertion_status"],
-                "applicability": item["applicability"],
-            }
-            for item in current["items"]
-        ],
+        "handles": handles,
         "eligible_not_included": current["eligible_not_included"],
         "unverified_attempts": list(attempts),
         "packed": {name: current[name] for name in ("snapshot", "knowledge_at", "valid_at")},
@@ -141,6 +156,13 @@ def _checked(engine: Engine, packet: object) -> dict[str, Any]:
 def _reread(engine: Engine, handle: dict[str, Any], clock: QueryClock) -> dict[str, Any]:
     gone = {"event_id": handle["event_id"], "ref": handle["ref"], "state": "UNAVAILABLE"}
     key = _key(engine.root, create=False)
+    if key is not None:
+        require(
+            hmac.compare_digest(
+                _state_seal(engine, key, handle).encode(), handle["state_seal"].encode()
+            ),
+            "INVALID_PACKET",
+        )
     try:
         event = engine.read(handle["event_id"], clock).serialize()
     except NornError as error:

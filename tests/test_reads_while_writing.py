@@ -123,3 +123,13 @@ def test_a_dense_only_arm_is_incomplete_while_a_record_has_no_vector(tmp_path):
         assert "Alex parked in ZoneL." in stored_texts(fused)
     finally:
         engine.close()
+
+
+def test_a_journal_page_wholly_past_the_snapshot_is_a_gap_not_a_loop(engine, monkeypatch):
+    from norn.canonical import outbox
+    from norn.contracts.budgets import QueryBudget
+
+    engine.write(request("first"))
+    monkeypatch.setattr(outbox, "read_page", lambda *args: [{"commit_seq": 99}])
+    with pytest.raises(NornError, match="JOURNAL_GAP"):
+        local.replay(engine, 1, QueryBudget(5_000))

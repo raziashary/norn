@@ -230,3 +230,22 @@ def test_the_cli_upgrades_and_purges(tmp_path, capsys, monkeypatch):
     code, done = run("purge", "--request-id", "erase", "--backup", str(tmp_path / "copy"))
     assert code == 0 and done["live_store_purged"], done
     assert holding(root) == set()
+
+
+def test_a_denied_source_takes_its_event_blob_and_alias_labels_with_it(engine, tmp_path):
+    from norn.canonical.identity import register_entity
+
+    secret = engine.write(request("secret", place=CANARY))
+    engine.write(request("other", place="ZoneB"))
+    # An alias copies text from its span, here onto an entity of its own.
+    register_entity(engine.registry, secret["atom_ids"][0], CANARY)
+    engine.project()
+    source = engine.registry.source_for_atom(secret["atom_ids"][0])["source_id"]
+    engine.deny(source, "erase", "synthetic")
+    assert holding(engine.root)
+    result = purging.purge(engine, "erase", tmp_path / "backup")
+    assert holding(engine.root) == set()
+    assert result["erased"]["source_blobs"] == 1 and result["live_store_purged"]
+    labels = engine.db.connection.execute("SELECT label FROM entity_aliases").fetchall()
+    assert CANARY not in {row[0] for row in labels}
+    assert answered(engine) == {"Alex parked in ZoneB."}

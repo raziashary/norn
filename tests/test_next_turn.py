@@ -58,7 +58,13 @@ def test_a_packet_holds_nothing_a_guess_can_be_tested_against(engine):
     held = json.dumps(packet)
     for revealing in (atom, row["version_id"], row["digest"], row["source_id"]):
         assert revealing not in held
-    assert set(packet["handles"][0]) == {"event_id", "ref", "assertion_status", "applicability"}
+    assert set(packet["handles"][0]) == {
+        "event_id",
+        "ref",
+        "assertion_status",
+        "applicability",
+        "state_seal",
+    }
 
 
 def test_a_packet_does_not_resume_once_the_store_key_is_gone(engine):
@@ -143,8 +149,9 @@ def test_a_damaged_packet_is_refused(engine, damage):
 def test_a_forged_handle_shows_nothing_of_the_real_source(engine):
     packet = first_turn(engine)
     packet["handles"][0]["ref"] = "0" * 64
-    got = continuity.resume(engine, packet, clock())
-    assert got["items"][0]["state"] == "UNAVAILABLE" and "ZoneA" not in json.dumps(got)
+    with pytest.raises(NornError, match="INVALID_PACKET") as refused:
+        continuity.resume(engine, packet, clock())
+    assert "ZoneA" not in json.dumps(refused.value.envelope())
 
 
 def test_a_revocation_during_the_reread_withholds_the_whole_answer(engine, monkeypatch):
@@ -237,3 +244,22 @@ def test_write_project_exit_and_resume_through_the_command_line(tmp_path):
     )
     assert refused["error"] == "CONTEXT_SCOPE_MISMATCH"
     assert "ZoneA" not in json.dumps(refused)
+
+
+def test_a_status_edited_in_the_packet_is_refused_not_shown_as_current(engine):
+    packet = first_turn(engine)
+    first = engine.write(
+        request("fix", place="ZoneB"),
+        correction=CorrectionRequest(
+            atom_of(engine, packet), "SUPERSEDES", "parking", TUESDAY, None, "fix"
+        ),
+    )
+    assert first
+    assert continuity.resume(engine, packet, clock())["items"][0]["state"] == "CHANGED"
+    edited = json.loads(json.dumps(packet))
+    handle = edited["handles"][0]
+    live = engine.read(handle["event_id"], clock()).serialize()["atoms"][0]
+    handle["assertion_status"] = live["assertion_status"]
+    handle["applicability"] = live["applicability"]
+    with pytest.raises(NornError, match="INVALID_PACKET"):
+        continuity.resume(engine, edited, clock())

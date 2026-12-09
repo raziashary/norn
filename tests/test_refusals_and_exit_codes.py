@@ -93,3 +93,21 @@ def test_a_one_millisecond_recall_exits_four_through_the_real_command(tmp_path):
     code, said = run(tmp_path, "recall", body=body)
     assert code == 4, said
     assert "QUERY_DEADLINE" in (said.get("reason"), said.get("error"))
+
+
+def test_a_storage_failure_exits_three_and_other_refusals_two(monkeypatch, capsys):
+    from norn import cli
+    from norn.contracts.errors import NornError
+
+    for error, expected in (
+        (NornError("PURGE_BUSY", "storage", retryable=True), 3),
+        (NornError("INVALID_REQUEST"), 2),
+    ):
+
+        def refuse(_args, error=error):
+            raise error
+
+        monkeypatch.setattr(cli, "execute", refuse)
+        monkeypatch.setattr(sys, "argv", ["norn", "capabilities"])
+        assert cli.main() == expected
+        assert json.loads(capsys.readouterr().out)["error"] == error.code

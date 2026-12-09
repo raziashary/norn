@@ -314,11 +314,13 @@ def replay(engine: Engine, seq: int, budget: QueryBudget) -> str:
         require(seq <= 100_000, "JOURNAL_REPLAY_BUDGET")
         page = outbox.read_page(engine.db.connection, ns, after, 1000)
         require(bool(page), "JOURNAL_GAP")
+        before = after
         for entry in page:
             if int(str(entry["commit_seq"])) > seq:
                 break  # written after this build's snapshot
             require(entry["commit_seq"] == after + 1, "JOURNAL_GAP")
             after += 1
             journal.append(entry)
+        require(after > before, "JOURNAL_GAP")  # a page with nothing at or below seq
         require(after <= seq, "PROJECTION_SUPERSEDED")
     return digest(canonical(journal).encode())

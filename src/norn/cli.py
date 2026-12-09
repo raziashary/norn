@@ -465,7 +465,9 @@ def main() -> int:
         return 4 if cut else 0
     except NornError as error:
         _envelope(error)
-        return 4 if error.code in TIMED_OUT else 2
+        if error.code in TIMED_OUT:
+            return 4
+        return 3 if error.stage == "storage" else 2
     except ValueError, TypeError, KeyError, UnicodeError, RecursionError:
         _envelope(NornError("INVALID_REQUEST"))
         return 2
