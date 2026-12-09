@@ -1,5 +1,17 @@
 # Architecture and research decision log
 
+## ADR-0041 — Owner decisions on every open question (9 December 2026)
+
+- **Status:** ANSWERED by the owner through the question tool, 9 December 2026.
+- **Question:** How should the open questions left by P08 to P12 and refactor pass 1 be settled?
+- **Why:** Several cards were blocked and risks R52 to R63 waited for the owner.
+- **Options:** Presented per question with a recommendation; the answers are below.
+- **Recommendation / decision:** Carry them out as planned in `evidence/owner_decisions_plan.md`.
+- **What affects what:** Write permissions, approval rules, the CLI exit and error contract, the continuity packet schema, SQLite journal mode, recall staleness, projection artifact format, recall performance, schema 8 (explicit upgrade and purge), and the state of the blocked P09, P11 and P12 cards.
+- **My answer (editable):** (1) Only ADMIN may write `DIRECT_OBSERVATION`. (2) Same account, value and event time applies only at approval: counts stay per report and approval needs 2 reports that differ in one of the three. (This replaced the earlier answers "count per producer" and "producer, value and time" after their effect on the P08 data was shown.) (3) WAL, and recall serves the last published index marked stale. (4) Fix recall speed now. (5) Close the external benchmarks and comparators as unavailable. (6) External stores, workers and replicas are not needed for the local pilot. (7) An explicit admin purge for denied records after a verified backup. (8) P13 not yet. (9) A denied correction keeps hiding the report it corrected. (10) Reposts need ADMIN; seal packet digests; add the refused-access log and the explicit upgrade if they are not too much work or too disruptive (judged: neither is). (11) Non-zero exit on timeout or cancel and one JSON error format. (12) Restore ledger stays unsigned. (13) The work marked done with limits and the dependency rewrites of ADR-0036 and ADR-0038 to ADR-0040 are accepted. (14) Binary vector artifacts and unknowns block approval. (15) Defer P12-T02 and P12-T07 with their limits written down. (16) Push to `main` once the full suite and review pass.
+- **Authority:** Owner, 9 December 2026.
+- **Verification:** `evidence/owner_decisions_plan.md` committed before code; its controls; the end review; the full suite.
+
 ## ADR-0040 — P12 adversarial program design (9 December 2026)
 
 - **Status:** ANSWERED by delegation (ADR-0030; ADR-0034 answer 4). The owner may edit the answer below. Reviewed by the start adversary (Claude Haiku 5.5, high effort, 18 findings folded into `evidence/p12_plan.md`).
